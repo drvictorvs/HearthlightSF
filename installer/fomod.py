@@ -27,7 +27,7 @@ def note(p):
     if i:t+=['nexusmods.com/starfield/mods/%d'%i]
     t+=['The original mod is needed. Let this patch win over it.','','FILES']+['  '+f for f in fs]
     if lic=='GPL':t+=['','LICENCE','The files are under the GNU GPL 3.0, like the original.' if k!='Transit Report' else 'The files are under the GNU GPL 3.0 or later, like the original\'s code.',
-        {'Transit Report':'Changed: the look, the layout of the loading screen and its scripts, and\nHearthlight\'s own badge. The original\'s artwork is not included.','OSF Settings':'Changed: the colour of the lettering. Its scripts are as they were.'}[k],'The source of the changes is in the separate file "Hearthlight - GPL source".','The licence is in Docs\\Hearthlight\\GPL-3.0.txt.']+(['github.com/JerKnuts/Transit-Report'] if k=='Transit Report' else ['github.com/ozooma10/osf-settings'])
+        {'Transit Report':'Changed: the look, the layout of the loading screen and its scripts, and\nHearthlight\'s own badge. The original\'s artwork is not included.','OSF Settings':'Changed: the colour of the lettering. Its scripts are as they were.'}[k],'The source of the changes is at github.com/drvictorvs/HearthlightSF.','The licence is in Docs\\Hearthlight\\GPL-3.0.txt.']+(['github.com/JerKnuts/Transit-Report'] if k=='Transit Report' else ['github.com/ozooma10/osf-settings'])
     if lic=='CC':t+=['','LICENCE','The files are under Creative Commons Attribution-ShareAlike 4.0, like the','original: creativecommons.org/licenses/by-sa/4.0','Changed: the look of the ship information menu.']
     return '\n'.join(t)+'\n'
 def build():

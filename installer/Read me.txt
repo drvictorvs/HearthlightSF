@@ -74,8 +74,8 @@ CREDITS - ART, LETTERING AND SOUND
 
 LICENCES
   HearthlightFX.dll, the two shaders and the patches for Transit Report and
-  OSF Settings are under the GNU GPL 3.0. Their source is in the separate
-  file "Hearthlight - GPL source". The licence and the exceptions of the
+  OSF Settings are under the GNU GPL 3.0. Their source is at
+  github.com/drvictorvs/HearthlightSF. The licence and the exceptions of the
   libraries are in this folder.
   The patch for Spacefaring Economy is under CC BY-SA 4.0.
   The Libre Franklin letters inside fonts_en.gfx and fonts_en.swf are under
