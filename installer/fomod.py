@@ -1,0 +1,86 @@
+"""Builds the installer: python3 fomod.py
+Core and the optional parts come from the finished tree of the game's own menus (C), the patches from the themed copies of other mods' files (M).
+Only patches whose licence or author allows it belong in the list."""
+import os,sys,shutil,subprocess,hashlib,re,zlib
+from xml.sax.saxutils import escape as X,quoteattr as Q
+sys.path[:0]=['/work/core'];from diffed import C,M,norm
+V='2.8.6';ART='/work/core/pictures/'
+L=lambda *n:[x+s for x in n for s in('','_lrg')]
+swf=lambda *n:['Interface/%s.swf'%x for x in n];gfx=lambda *n:['Interface/%s.gfx'%x for x in n]
+P='SFSE\\Plugins\\';I='Interface\\'
+# key, name, author, Nexus id, may be shared, files, file that shows the mod is there, licence and note, picture
+PATCH=[
+ ('Transit Report','Transit Report','JerKnuts',18687,1,swf('loadingmenu','fadermenu'),P+'LSCNativeBridge.dll','GPL','transit','Its loading screen with statistics, experience, clock and badge.'),
+ ('OSF Settings','OSF Settings','ozooma10',18326,1,swf(*L('osfsettingsmenu')),P+'OSFSettings.dll','GPL','osf','Cream lettering in place of white. The rest of its page already takes this look from the game\'s settings menu.'),
+ ('Spacefaring Economy','Spacefaring Economy','rbt - S1NDERION',12022,1,swf(*L('spaceshipinfomenu')),'rbt_SpacefaringEconomy.esm','CC','economy','Its ship page with the added trade figures.'),
+ ('Transporter','Transporter','drvictorvs',0,1,swf(*L('transportercomponent','transportercountdown','transporter_sf_countdown')),P+'Transporter_SF.dll','','transporter','The menus of the Transporter mod.'),
+]
+FX=lambda k:k.startswith('SFSE/Plugins/HearthlightFX') or k.startswith('SFSE/Plugins/OSF/')
+LI=lambda k:k.startswith('SFSE/Plugins/Liftoff/');SH=lambda k:k.startswith('shadersfx/')
+def put(src,dst):
+    os.makedirs(os.path.dirname(dst),exist_ok=True);shutil.copyfile(src,dst)
+    b=open(dst,'rb').read()
+    if b[:3]==b'CWS':open(dst,'wb').write(b[:8]+zlib.compress(zlib.decompress(b[8:]),0))       # stored: the archive finds shared pictures
+crlf=lambda s:s.replace('\r\n','\n').replace('\n','\r\n').encode()
+def note(p):
+    k,n,a,i,free,fs,see,lic,pic,d=p;t=['HEARTHLIGHT %s - PATCH FOR %s'%(V,n.upper()),'','Themed versions of files from %s, by %s.'%(n,a)]
+    if i:t+=['nexusmods.com/starfield/mods/%d'%i]
+    t+=['The original mod is needed. Let this patch win over it.','','FILES']+['  '+f for f in fs]
+    if lic=='GPL':t+=['','LICENCE','The files are under the GNU GPL 3.0, like the original.' if k!='Transit Report' else 'The files are under the GNU GPL 3.0 or later, like the original\'s code.',
+        {'Transit Report':'Changed: the look, the layout of the loading screen and its scripts, and\nHearthlight\'s own badge. The original\'s artwork is not included.','OSF Settings':'Changed: the colour of the lettering. Its scripts are as they were.'}[k],'The source of the changes is in the separate file "Hearthlight - GPL source".','The licence is in Docs\\Hearthlight\\GPL-3.0.txt.']+(['github.com/JerKnuts/Transit-Report'] if k=='Transit Report' else ['github.com/ozooma10/osf-settings'])
+    if lic=='CC':t+=['','LICENCE','The files are under Creative Commons Attribution-ShareAlike 4.0, like the','original: creativecommons.org/licenses/by-sa/4.0','Changed: the look of the ship information menu.']
+    return '\n'.join(t)+'\n'
+def build():
+    W='/work/core/fomod/';shutil.rmtree(W,ignore_errors=True);os.makedirs(W+'fomod/images')
+    ps=[p for p in PATCH if p[4]];own={f for p in PATCH for f in p[5] if p[0]=='Transporter'}
+    for k,s in C.items():
+        if k.startswith('Docs/'):continue
+        d='Video/' if k.startswith('Video/') else 'Hearthlight FX/' if FX(k) else 'Liftoff theme/' if LI(k) else 'Warm tone shaders/' if SH(k) else None if k in own else 'Core/'
+        if d is None:continue
+        put(s,W+({'Video/':'Fireside video/'}.get(d,d))+k)
+    D=W+'Core/Docs/Hearthlight/';os.makedirs(D);open(D+'Read me.txt','wb').write(crlf(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'Read me.txt'),encoding='utf-8').read()))
+    for f in('GPL-3.0.txt','GPL exceptions.txt','Libre Franklin OFL 1.1.txt'):shutil.copyfile('/work/core/pkg/Docs/Hearthlight/'+f,D+f)
+    for p in ps:
+        for f in p[5]:put(M[f] if f in M else C[f],W+'Patches/%s/'%p[0]+f)
+        if p[0]!='Transporter':
+            q=W+'Patches/%s/Docs/Hearthlight/'%p[0];os.makedirs(q);open(q+'Patch - %s.txt'%p[0],'wb').write(crlf(note(p)))
+    # ---- the pages
+    used=set();o=[]
+    def plug(n,desc,folder='',pic='',see='',typ='Optional'):
+        o.append('          <plugin name=%s>'%Q(n));o.append('            <description>%s</description>'%X(desc))
+        if pic:used.add(pic);o.append('            <image path="fomod\\images\\%s.png"/>'%pic)
+        o.append('            <files>'+('<folder source=%s destination="" priority="10"/>'%Q(folder) if folder else '')+'</files>')
+        if see:o.append('            <typeDescriptor><dependencyType><defaultType name="Optional"/><patterns><pattern><dependencies operator="And"><fileDependency file=%s state="Active"/></dependencies><type name="Recommended"/></pattern></patterns></dependencyType></typeDescriptor>'%Q(see))
+        else:o.append('            <typeDescriptor><type name="%s"/></typeDescriptor>'%typ)
+        o.append('          </plugin>')
+    def step(n):o.append('    <installStep name=%s>\n      <optionalFileGroups order="Explicit">'%Q(n))
+    def group(n,t):o.append('        <group name=%s type="%s">\n        <plugins order="Explicit">'%(Q(n),t))
+    def eg():o.append('        </plugins>\n        </group>')
+    def es():o.append('      </optionalFileGroups>\n    </installStep>')
+    step('Menus and main menu');group('Always installed','SelectAll')
+    plug('Hearthlight menus and HUD','The theme for the game\'s own menus and HUD, normal and large text, with Libre Franklin as its lettering. Made for Starfield 1.16.244, English text.\n\nThe pictures here are renders of the mod\'s files with sample data.','', 'core',typ='Required');eg()
+    group('Behind the main menu','SelectExactlyOne')
+    plug('Fireside room','A lodge library with a burning fire while it snows outside. 4K, 60 frames per second, 120 MB.\n\nReplaces the main menu video, so leave it out if another mod\'s video should stay.','Fireside video','video',typ='Recommended')
+    plug('Keep the current video','The game\'s planet, or the video of another mod.','','keep');eg()
+    es()
+    step('Extras');group('Each one needs the mods named in its description','SelectAny')
+    plug('Hearthlight FX','Lamplight follows the mouse across the menus, and the view behind them is blurred.\n\nNeeds SFSE, Address Library for SFSE and OSF UI 2.x.','Hearthlight FX','fx',P+'OSFUI.dll')
+    plug('Warm tone shaders','The greys the menus still draw by themselves take a warm tone, and 1080p menu videos get a frosted pane.\n\nNeeds Luma (build ebe4a52) and Starfield Shader Injector. Leave this out with any other build of Luma.','Warm tone shaders','shaders')
+    plug('Theme for Liftoff','Liftoff\'s progress box, drawn to match the loading screen.\n\nNeeds Liftoff 1.2.0 or later.','Liftoff theme','liftoff',P+'Liftoff.dll');eg();es()
+    step('Patches for other mods');group('Tick only the mods you have installed','SelectAny')
+    for k,n,a,i,free,fs,see,lic,pic,d in ps:
+        plug(n,'%s\n\nNeeds %s by %s%s.%s'%(d,n,a,' (Nexus mod %d)'%i if i else '','' if see else '\n\nThe installer can\'t tell if you have this mod, so please check.'),'Patches\\'+k,pic,see)
+    eg();es()
+    x='<?xml version="1.0" encoding="UTF-8"?>\n<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">\n  <moduleName>Hearthlight</moduleName>\n  <moduleImage path="fomod\\images\\header.png"/>\n  <requiredInstallFiles>\n    <folder source="Core" destination="" priority="0"/>\n  </requiredInstallFiles>\n  <installSteps order="Explicit">\n'+'\n'.join(o)+'\n  </installSteps>\n</config>\n'
+    open(W+'fomod/ModuleConfig.xml','wb').write(crlf(x))
+    open(W+'fomod/info.xml','wb').write(crlf('<?xml version="1.0" encoding="UTF-8"?>\n<fomod>\n  <Name>Hearthlight</Name>\n  <Author>drvictorvs</Author>\n  <Version>%s</Version>\n  <Description>An interface theme for Starfield: walnut, brass, leather and lamplight.</Description>\n  <Groups>\n    <element>User Interface</element>\n  </Groups>\n</fomod>\n'%V))
+    for n in used|{'header'}:shutil.copyfile(ART+n+'.png',W+'fomod/images/%s.png'%n)
+    shutil.copyfile(ART+'header.png',W+'fomod/screenshot.png');return W
+def pack(W,out):
+    if os.path.exists(out):os.remove(out)
+    z=lambda *a:subprocess.run(['7z','a','-t7z','-bd','-bso0',*a],cwd=W,check=True);rest=[x for x in sorted(os.listdir(W)) if x not in('fomod','Fireside video')]
+    z('-m0=lzma','-mx=5','-ms=on',out,'fomod');z('-m0=lzma','-mx=1','-mfb=32','-md=192m','-ms=on','-mmt=2',out,*rest);z('-m0=copy',out,'Fireside video')
+OUT='/work/output/Hearthlight %s - Installer.7z'%V
+if __name__=='__main__':
+    W=build()
+    if 'pack' in sys.argv:pack(W,OUT)

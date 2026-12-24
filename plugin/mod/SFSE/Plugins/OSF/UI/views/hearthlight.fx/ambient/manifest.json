@@ -1,0 +1,16 @@
+{
+  "manifestVersion": 1,
+  "mod": "hearthlight.fx",
+  "title": "Hearthlight FX",
+  "description": "Noninteractive light on the Hearthlight wood and brass surround.",
+  "entry": "index.html",
+  "launcher": false,
+  "kind": "hud",
+  "width": 1920,
+  "height": 1080,
+  "transparent": true,
+  "openOnStart": true,
+  "capturesInput": false,
+  "pausesGame": false,
+  "order": 2
+}

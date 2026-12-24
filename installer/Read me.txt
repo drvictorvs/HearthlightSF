@@ -1,0 +1,87 @@
+HEARTHLIGHT 2.8.6
+An interface theme for Starfield 1.16.244 (English): walnut, brass,
+leather and lamplight, after old libraries and modern mountain lodges.
+
+The menus work with the game's own interface. No other mod is needed for
+them.
+
+INSTALL
+Install the archive with your mod manager and pick the parts you want:
+  Menus and HUD       every menu of the game, normal and large text, the
+                      interface text in sentence case, and Libre Franklin
+                      as the lettering
+  Main menu video     the fireside room (4K, 60 fps, loops), or keep the
+                      video you have
+  Hearthlight FX      light that follows the mouse, blur behind the menus.
+                      Needs SFSE, Address Library for SFSE and OSF UI 2.x
+  Warm tone shaders   a warm tone for neutral greys. Need Luma (build
+                      ebe4a52) and Starfield Shader Injector. Leave them
+                      out with another build of Luma
+  Theme for Liftoff   needs Liftoff 1.2.0 or later
+  Patches             themed versions of the menus of other mods
+
+In Mod Organizer 2, put Hearthlight below your other interface mods, and
+below Hearthlight the ones that need their own menus and have no patch
+here, such as StarUI. In other mod managers, let Hearthlight win over the
+first kind and lose to the second. To add or remove a part later, install
+the archive again.
+
+WITH OTHER INTERFACE MODS
+Two mods can't both supply the same menu:
+  There is a patch    tick it, and let Hearthlight win
+  Hearthlight wins    the menu has this look, without the other mod's
+                      additions
+  The other mod wins  the menu has its additions, without this look
+
+SOUND OF THE FIREPLACE
+The crackling is the video's own sound. The game's menu music plays over
+it. To hear only the fire, add this line under [General] in
+Documents\My Games\Starfield\StarfieldCustom.ini:
+  bPlayMainMenuMusic=0
+
+REMOVE
+Turn the mod off. Nothing is stored in saves.
+
+CREDITS - PATCHES
+  Transit Report, by JerKnuts (code GPL-3.0-or-later)
+      nexusmods.com/starfield/mods/18687
+      github.com/JerKnuts/Transit-Report
+  OSF Settings, by ozooma10 (GPL-3.0)
+      nexusmods.com/starfield/mods/18326
+      github.com/ozooma10/osf-settings
+  Spacefaring Economy, by rbt - S1NDERION (CC BY-SA 4.0)
+      nexusmods.com/starfield/mods/12022
+      creativecommons.org/licenses/by-sa/4.0
+      Changed here: the look of the ship information menu.
+
+CREDITS - SHADERS AND PLUGIN
+  Luma, by Ersh, Pumbo, Nukem, Lilium and ShortFuse (GPL-3.0)
+      nexusmods.com/starfield/mods/4821
+      github.com/EndlesslyFlowering/Starfield-Luma
+  CommonLibSF and commonlib-shared (GPL-3.0 with exceptions)
+      github.com/libxse/commonlibsf
+  OSF UI, by ozooma10 (GPL-3.0)
+      nexusmods.com/starfield/mods/17711
+  spdlog and JSON for Modern C++ (MIT)
+
+CREDITS - ART, LETTERING AND SOUND
+  Libre Franklin, by the Libre Franklin Project Authors (SIL OFL 1.1)
+      github.com/googlefonts/Libre-Franklin
+  Letters on the beam: Cinzel, by the Cinzel Project Authors (SIL OFL 1.1)
+  Wood, brass, onyx and marble surfaces: ambientCG (CC0), ambientcg.com
+  Room light and leather grain (Rob Tuytel): Poly Haven (CC0), polyhaven.com
+  Fire sound: "Fireplace" by ezwa, public domain, soundbible.com/1543
+
+LICENCES
+  HearthlightFX.dll, the two shaders and the patches for Transit Report and
+  OSF Settings are under the GNU GPL 3.0. Their source is in the separate
+  file "Hearthlight - GPL source". The licence and the exceptions of the
+  libraries are in this folder.
+  The patch for Spacefaring Economy is under CC BY-SA 4.0.
+  The Libre Franklin letters inside fonts_en.gfx and fonts_en.swf are under
+  the SIL Open Font License 1.1, also in this folder.
+  Starfield, its interface files and text belong to Bethesda Game Studios.
+
+MADE WITH AI
+  The artwork, the movie edits, the video, the shaders and the plugin were
+  made with Claude (Anthropic) and ChatGPT/Codex (OpenAI).

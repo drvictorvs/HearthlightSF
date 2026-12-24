@@ -1,0 +1,22 @@
+Fireside main menu 2.2, how it is made. The scripts expect to run in /work/fireside (see workspace.sh).
+
+1. tex.py, rug2.py: drawn surfaces (rug, atlas pages, lamp glass, plaid, planet picture, ship paint, dial, lettering).
+   tex.py needs the Cinzel 600 .woff in package/files (npm @fontsource/cinzel).
+2. room2.py (runs props.py, old.py, light2.py; Blender 5.3 bpy):
+     room2.py w=3840 spp=50 ad=.028 tiles=1                  the room in 12 tiles, each light in its own pass, about 50 min on 2 cores. A whole 4K picture in one go needs more than 8 GB
+     room2.py mask=1 cb=1 crop="(2600/3840,960/2160,3480/3840,1560/2160)" out=mask.exr     depth for the flames
+     room2.py w=3840 spp=40 ad=.035 pre=fix patch="[('name',x0,y0,x1,y1)]"     redo only some areas after a change. prep_room.py fades them in at the edges
+3. ext2.py w=3840 spp=40, then extpost.py: garden, firs, observatory.
+4. fire.c with a1-a4.cfg and b1.cfg (five layers of flames), prep_fire.py, audio.py: unchanged since 1.0.
+5. prep_time.py, prep_mask.py, prep_room.py (light balance and small local corrections).
+6. comp.c: draws the frames, writes the .bk2 and pipes to ffmpeg. QI=1 QF=3 SK=.45 ./comp full 0 1440 out.bk2 "ffmpeg ..."
+bk1.c writes Bink 1 (BIKi) video with Bink Audio. tables.h comes from FFmpeg's binkdata.h (LGPL 2.1+).
+Wood and brass photos: ambientCG (CC0), not included.
+tx/ holds the leather grain (from Poly Haven 'brown_leather', CC0), the beam's relief (from ambientCG Wood 049, CC0), the atlas pages and the lettering as used since 2.1, and the ivy leaves (leaf*.png, leafh*.png, drawn by leaftex.py).
+What made the difference in 2.1:
+- the noise filter gets raw albedo and normals. Smoothing those first wipes out the grain.
+- broad fill lights are hidden from reflections; small bright cards and points give metal and leather their glints.
+- old.py re-exports lib's plain wood(), so import its names one by one.
+New in 2.2 (room2.py): splitlog() builds each piece of firewood round its pith, firewood() lets them fall into the rack with pymunk so that they rest on each other, ivy() grows the plant.
+2.2 is the 2.1 picture with two areas rendered again:
+  room2.py w=3840 spp=90 ad=.018 fine=3 pre=fix patch="[('wood',3440,1180,3840,1760),('ivy',1500,220,2040,900)]"

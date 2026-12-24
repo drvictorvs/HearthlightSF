@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.swf
+*.gfx
+*.bk2
+*.ba2
+*.exe
+*.dll
+/menus/s1/art/*.z

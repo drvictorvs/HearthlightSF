@@ -1,0 +1,177 @@
+--- a/LoadingMenu.as
++++ b/LoadingMenu.as
+@@ -318,7 +318,7 @@
+             ribbonChild = this.LeftText_mc[ribbonName] as DisplayObject;
+             if(ribbonChild != null)
+             {
+-               ribbonChild.y -= 135;
++               ribbonChild.y -= 0;
+             }
+          }
+          this.LeftText_mc.LSCDebug_mc.y = 164;
+@@ -415,8 +415,8 @@
+                this.LeftText_mc.PlayerName_mc.visible = true;
+                this.LeftText_mc.Player_Level_Icon.Initialize(param1.data.uLevel,false,LEVEL_ICON_SCALE);
+                GlobalFunc.SetText(this.LeftText_mc.PlayerName_mc.text_tf,playerName);
+-               this.LeftText_mc.PlayerName_mc.x = this.StartPlayerNameLevel_x + (this.LeftText_mc.Player_Level_Icon.width - LEVEL_ICON_START_WIDTH);
+-               this.LeftText_mc.PlayerLevel_mc.x = this.StartPlayerNameLevel_x + (this.LeftText_mc.Player_Level_Icon.width - LEVEL_ICON_START_WIDTH);
++               this.LeftText_mc.PlayerName_mc.x = this.StartPlayerNameLevel_x + 0;
++               this.LeftText_mc.PlayerLevel_mc.x = this.StartPlayerNameLevel_x + 0;
+             }
+             else
+             {
+@@ -583,7 +583,8 @@
+          {
+             return;
+          }
+-         GlobalFunc.LockToSafeRect(this.LSCConfirmationPrompt,"BR",Math.max(this.SafeX,48),Math.max(this.SafeY,48),true);
++         this.LSCConfirmationPrompt.x = 1666 - (int(this.LSCOptions.spinner) == 2 ? 0 : 88);
++         this.LSCConfirmationPrompt.y = 988;
+       }
+       
+       private function LSCUpdateTip(snapshot:Object) : void
+@@ -740,7 +741,7 @@
+             this.LSCReadabilityPanel.mouseEnabled = false;
+             this.LeftText_mc.addChildAt(this.LSCReadabilityPanel,0);
+          }
+-         this.LSCReadabilityPanel.visible = int(this.LSCOptions.background) == 0 && !this.InMinimalMode && !this.LSCShortMode && this.LeftText_mc.visible;
++         this.LSCReadabilityPanel.visible = int(this.LSCOptions.background) == 127 && !this.InMinimalMode && !this.LSCShortMode && this.LeftText_mc.visible;
+          var g:Graphics = this.LSCReadabilityPanel.graphics;
+          g.clear();
+          if(!this.LSCReadabilityPanel.visible)
+@@ -778,7 +779,7 @@
+       
+       private function LSCCompactInitialLayout() : void
+       {
+-         var offset:Number = this.LSCStatPagesPresent ? 0 : 100;
++         var offset:Number = this.LSCStatPagesPresent ? 0 : 0;
+          for each(var name in ["PlayerName_mc","PlayerLevel_mc","Player_Level_Icon","LSCXPBack_mc","LSCXPFill_mc","LSCXPText_mc"])
+          {
+             var item:DisplayObject = this.LeftText_mc[name] as DisplayObject;
+@@ -791,6 +792,17 @@
+                item.y = Number(this.LSCIdentityBaseY[name]) + offset;
+             }
+          }
++         if(this.LeftText_mc.LoadScreenText_tf.textHeight > 104)
++         {
++            this.LeftText_mc.LoadScreenText_tf.getTextFormat().size = 20;
++            this.LeftText_mc.LoadScreenText_tf.setTextFormat(this.LeftText_mc.LoadScreenText_tf.getTextFormat());
++         }
++         if(this.LeftText_mc.LoadScreenText_tf.textHeight > 104)
++         {
++            this.LeftText_mc.LoadScreenText_tf.getTextFormat().size = 17;
++            this.LeftText_mc.LoadScreenText_tf.setTextFormat(this.LeftText_mc.LoadScreenText_tf.getTextFormat());
++         }
++         this.LeftText_mc.LoadScreenText_tf.y = 128.95 - this.LeftText_mc.LoadScreenText_tf.textHeight / 2;
+       }
+       
+       private function LSCApplyArtwork() : void
+@@ -1192,47 +1204,47 @@
+          var count:int = Math.min(4,selected.length);
+          var rows:int = Math.ceil(count / columns);
+          rows = 1;
+-         var width:Number = 1250 / columns;
++         var width:Number = 1316 / columns;
+          var height:Number = 116;
+-         var top:Number = 42;
++         var top:Number = -53.05;
+          var clock:String = this.LSCClock(snapshot);
+          var active:Boolean = !this.InMinimalMode && !this.LSCShortMode && this.LeftText_mc.visible && (groups.length > 0 || clock != "");
+          var back:MovieClip = this.LeftText_mc.LSCExtraBack_mc;
+          back.visible = active && groups.length > 0;
+          back.scaleX = 1;
+          back.scaleY = 1;
+-         back.x = 95;
++         back.x = 172.75;
+          back.y = top;
+          back.graphics.clear();
+-         back.graphics.lineStyle(1,9214366,0.45);
++         back.graphics.lineStyle(1,9214366,0);
+          back.graphics.moveTo(0,26);
+          back.graphics.lineTo(1260,26);
+          this.LeftText_mc.LSCSection_mc.visible = active && groups.length > 0;
+-         this.LeftText_mc.LSCSection_mc.x = 105;
+-         this.LeftText_mc.LSCSection_mc.y = top;
+-         this.LeftText_mc.LSCSection_mc.text_tf.width = 650;
++         this.LeftText_mc.LSCSection_mc.x = 1524.75;
++         this.LeftText_mc.LSCSection_mc.y = top + 21;
++         this.LeftText_mc.LSCSection_mc.text_tf.width = 212;
+          this.LeftText_mc.LSCSection_mc.text_tf.height = 26;
+-         GlobalFunc.SetText(this.LeftText_mc.LSCSection_mc.text_tf,"<font size=\"16\" color=\"#C9D0D2\">" + title + "</font>",true);
++         GlobalFunc.SetText(this.LeftText_mc.LSCSection_mc.text_tf,"<p align=\"right\"><font size=\"14\" color=\"#CDA768\">" + title + "</font></p>",true);
+          this.LeftText_mc.LSCPage_mc.visible = active && !expanded && groups.length > 1;
+          this.LeftText_mc.LSCPage_mc.x = 780;
+-         this.LeftText_mc.LSCPage_mc.y = top;
+-         this.LeftText_mc.LSCPage_mc.x = 640;
+-         this.LeftText_mc.LSCPage_mc.text_tf.width = 300;
++         this.LeftText_mc.LSCPage_mc.y = top + 48;
++         this.LeftText_mc.LSCPage_mc.x = 1524.75;
++         this.LeftText_mc.LSCPage_mc.text_tf.width = 212;
+          this.LeftText_mc.LSCPage_mc.text_tf.height = 26;
+-         GlobalFunc.SetText(this.LeftText_mc.LSCPage_mc.text_tf,"<p align=\"right\"><font size=\"14\" color=\"#8C999E\">" + "A/D | D-PAD   " + (page + 1).toString() + " / " + groups.length.toString() + "</font></p>",true);
++         GlobalFunc.SetText(this.LeftText_mc.LSCPage_mc.text_tf,"<p align=\"right\"><font size=\"13\" color=\"#A98B5C\">" + "A/D | D-PAD   " + (page + 1).toString() + " / " + groups.length.toString() + "</font></p>",true);
+          this.LeftText_mc.LSCLocalClock_mc.visible = active && clock != "";
+-         this.LeftText_mc.LSCLocalClock_mc.x = 955;
+-         this.LeftText_mc.LSCLocalClock_mc.y = top;
+-         this.LeftText_mc.LSCLocalClock_mc.text_tf.width = 400;
+-         this.LeftText_mc.LSCLocalClock_mc.text_tf.height = 26;
+-         GlobalFunc.SetText(this.LeftText_mc.LSCLocalClock_mc.text_tf,"<p align=\"right\"><font size=\"16\" color=\"#C9D0D2\">LOCAL TIME   " + this.LSCEscape(clock) + "</font></p>",true);
++         this.LeftText_mc.LSCLocalClock_mc.x = 1584.75;
++         this.LeftText_mc.LSCLocalClock_mc.y = 93.95;
++         this.LeftText_mc.LSCLocalClock_mc.text_tf.width = 150;
++         this.LeftText_mc.LSCLocalClock_mc.text_tf.height = 84;
++         GlobalFunc.SetText(this.LeftText_mc.LSCLocalClock_mc.text_tf,"<p align=\"center\"><font size=\"14\" color=\"#CDA768\">LOCAL TIME</font></p><p align=\"center\"><font size=\"19\"> </font></p><p align=\"center\"><font size=\"25\" color=\"#FFCF85\">" + this.LSCEscape(clock) + "</font></p>",true);
+          var i:int = 0;
+          while(i < 12)
+          {
+             var clip:MovieClip = this.LeftText_mc["LSCExtra" + i.toString() + "_mc"] as MovieClip;
+             clip.visible = active && i < count;
+-            clip.x = 105 + i % columns * width;
+-            clip.y = top + 34 + int(i / columns) * 66;
++            clip.x = 200.75 + i % columns * width;
++            clip.y = top + 22 + int(i / columns) * 66;
+             clip.text_tf.x = 0;
+             clip.text_tf.width = width - 18;
+             clip.text_tf.height = 80;
+@@ -1250,9 +1262,9 @@
+       
+       private function LSCMetricHTML(label:String, value:String, width:Number) : String
+       {
+-         var labelSize:int = label.length > 28 ? 16 : 18;
+-         var valueSize:int = Math.max(20,Math.min(30,Math.floor(width / Math.max(1,value.length) / 0.65)));
+-         return "<p><font size=\"" + labelSize.toString() + "\" color=\"#AEB9BE\">" + this.LSCEscape(label) + "</font></p><p><font size=\"" + valueSize.toString() + "\" color=\"#E0E5E7\">" + this.LSCEscape(value) + "</font></p>";
++         var labelSize:int = label.length > 28 ? 14 : 16;
++         var valueSize:int = Math.max(20,Math.min(28,Math.floor(width / Math.max(1,value.length) / 0.65)));
++         return "<p><font size=\"" + labelSize.toString() + "\" color=\"#CDA768\">" + this.LSCEscape(label) + "</font></p><p><font size=\"" + valueSize.toString() + "\" color=\"#FFE6BC\">" + this.LSCEscape(value) + "</font></p>";
+       }
+       
+       private function LSCMetricLabel(key:String) : String
+@@ -1811,13 +1823,13 @@
+          this.LeftText_mc.LSCXPBack_mc.visible = active && this.LSCEnabled("xp_bar");
+          this.LeftText_mc.LSCXPFill_mc.visible = active && this.LSCEnabled("xp_bar");
+          this.LeftText_mc.LSCXPText_mc.visible = active && this.LSCEnabled("xp_numbers");
+-         this.LeftText_mc.LSCXPBack_mc.height = 2;
+-         this.LeftText_mc.LSCXPFill_mc.height = 2;
+-         this.LeftText_mc.LSCXPBack_mc.x = this.LeftText_mc.PlayerName_mc.x - 10;
++         this.LeftText_mc.LSCXPBack_mc.height = 18.4;
++         this.LeftText_mc.LSCXPFill_mc.height = 12;
++         this.LeftText_mc.LSCXPBack_mc.x = this.LeftText_mc.PlayerName_mc.x - 13.4;
+          this.LeftText_mc.LSCXPFill_mc.x = this.LeftText_mc.LSCXPBack_mc.x;
+-         this.LeftText_mc.LSCXPBack_mc.width = 510;
+-         this.LeftText_mc.LSCXPFill_mc.width = 510 * (this.LSCNextXP > 0 ? Math.max(0,Math.min(1,this.LSCXP / this.LSCNextXP)) : 0);
+-         this.LeftText_mc.LSCXPText_mc.x = this.LeftText_mc.LSCXPBack_mc.x + 290;
++         this.LeftText_mc.LSCXPBack_mc.width = 514.8;
++         this.LeftText_mc.LSCXPFill_mc.width = 500 * (this.LSCNextXP > 0 ? Math.max(0,Math.min(1,this.LSCXP / this.LSCNextXP)) : 0);
++         this.LeftText_mc.LSCXPText_mc.x = this.LeftText_mc.LSCXPBack_mc.x + 284;
+          this.LeftText_mc.LSCXPText_mc.text_tf.width = 220;
+          GlobalFunc.SetText(this.LeftText_mc.LSCXPText_mc.text_tf,"<p align=\"right\"><font>$$XP " + Math.round(this.LSCXP) + " / " + Math.round(this.LSCNextXP) + "</font></p>",true);
+          this.LeftText_mc.LSCCredits_mc.visible = false;
+@@ -2487,7 +2499,7 @@
+          g.clear();
+          var m:Matrix = new Matrix();
+          m.createGradientBox(r.width,r.height,Math.PI / 2,r.x,r.y);
+-         g.beginGradientFill(GradientType.LINEAR,[132877,132877],[0,0.94],[60,255],m);
++         g.beginGradientFill(GradientType.LINEAR,[132877,132877],[0,0.55],[120,255],m);
+          g.drawRect(r.x,r.y,r.width,r.height);
+          g.endFill();
+          return true;

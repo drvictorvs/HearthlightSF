@@ -1,0 +1,45 @@
+html,body { background:transparent!important; width:100%; height:100%; margin:0; overflow:hidden; pointer-events:none; user-select:none; }
+main { position:absolute; left:0; top:0; width:1920px; height:1080px; overflow:hidden; transform-origin:0 0; pointer-events:none; contain:strict; }
+main[hidden],main.still #reflection,main.still #dust,main.unlit .rail,main.unlit #lamp {display:none}
+main div {position:absolute;pointer-events:none}
+#bezel {
+ inset:22px;
+ box-shadow:inset 0 0 4px 1px rgba(15,6,2,.58),inset 0 1px 14px 3px rgba(10,5,1,.42),inset 0 3px 48px rgba(14,8,3,.26);
+ clip-path:polygon(51px 0,calc(100% - 51px) 0,100% 51px,100% calc(100% - 51px),calc(100% - 51px) 100%,51px 100%,0 calc(100% - 51px),0 51px)
+}
+.rail,#lamp {transition:transform 65ms linear,opacity 90ms linear;opacity:0}
+.horizontal {left:-238px;width:476px;height:38px;background:
+ radial-gradient(ellipse 42px 1.3px at 50% 19px,#fff9d1f0,transparent),
+ radial-gradient(ellipse 164px 2px at 50% 19px,#ffda8c9c,transparent),
+ radial-gradient(ellipse 224px 18px at 50% 12px,#ffb25b52,transparent)}
+#top{top:0}#base{bottom:0;scale:1 -1}
+.vertical {top:-206px;width:35px;height:412px;background:
+ radial-gradient(ellipse 1.25px 56px at 19px 50%,#fff4cbe3,transparent),
+ radial-gradient(ellipse 2px 155px at 19px 50%,#ffc96387,transparent),
+ radial-gradient(ellipse 18px 201px at 10px 50%,#ffad534b,transparent)}
+#west{left:0}#east{right:0;scale:-1 1}
+#lamp {width:690px;height:520px;left:-345px;top:-260px;
+ background:radial-gradient(ellipse,#ffcb7f14 0,#eda2550c 35%,transparent 69%)}
+#reflection {top:0;left:-240px;width:240px;height:28px;
+ background:radial-gradient(ellipse 13px 1px at 50% 4px,#fffeed,transparent),
+ radial-gradient(ellipse 118px 1.5px at 50% 4px,#ffe4a4bf,transparent),
+ radial-gradient(ellipse 75px 14px at 50% 5px,#ffc57145,transparent);
+ animation:sweep 17s infinite ease-in-out}
+@keyframes sweep {0%,69%{opacity:0; transform:translateX(280px)} 74%{opacity:.7} 88%,100%{opacity:0;transform:translateX(1920px)}}
+#dust {inset:0}
+#dust i {position:absolute;display:block;border-radius:50%;background:#ffe7b7;box-shadow:0 0 6px 1px #ffb659b0;
+ animation:drift var(--life) infinite linear;animation-delay:var(--offset);opacity:0}
+@keyframes drift {0%{transform:translate(0,45px);opacity:0} 32%{opacity:.71} 58%{opacity:.29} 79%{opacity:.6} 100%{transform:translate(var(--dx),-65px);opacity:0}}
+#glaze{display:none}
+[data-scene=chart] #bezel,[data-scene=chart] .rail,[data-scene=chart] #dust,[data-scene=chart] #reflection,
+[data-scene=title] #bezel,[data-scene=title] .rail,[data-scene=pause] #bezel,[data-scene=pause] .rail,
+[data-scene=pause] #reflection,[data-scene=ship] #dust,[data-scene=cabinet] #dust{display:none}
+[data-scene=title] #glaze{display:block;inset:0 auto 0 0;width:460px;
+ background:radial-gradient(ellipse 232px 264px at 150px 529px,#00000046,transparent),
+ linear-gradient(111deg,transparent 18%,#ffe5b409 25%,transparent 26%,transparent 30%,#efc48e06 31%,transparent 42%);
+ mask-image:linear-gradient(to right,black 0 63%,transparent)}
+[data-scene=title] #reflection{inset:0 auto 0 0;width:90px;height:auto;
+ background:linear-gradient(90deg,transparent,#ffeecd0b 45%,#fff3cc15 55%,transparent);
+ animation:sheen 19s infinite ease-in-out}
+@keyframes sheen {0%,65%{opacity:0;transform:translateX(-180px) skewX(-16deg)}75%{opacity:.8}92%,100%{opacity:0;transform:translateX(393px) skewX(-16deg)}}
+@media(prefers-reduced-motion:reduce){#dust,#reflection{display:none}.rail,#lamp{transition:none}}

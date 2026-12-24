@@ -1,0 +1,105 @@
+![Hearthlight](docs/header.jpg)
+
+# Hearthlight
+
+An interface theme for Starfield: walnut, brass, leather and lamplight, after old libraries and modern mountain lodges. It covers every menu of the game and the HUD, in normal and large text.
+
+Status: 2.8.6, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
+
+This repository holds the source: the artwork, the scripts that put it into the menus, the main menu's video room, the plugin, the shaders and the installer. The finished menus aren't here because they contain Bethesda's files. You build them from your own copy of the game.
+
+| | |
+|---|---|
+| ![Main menu](docs/main-menu.jpg) | ![HUD with an open container](docs/hud.jpg) |
+| ![Inventory](docs/inventory.jpg) | ![Ship](docs/ship.jpg) |
+| ![Skills](docs/skills.jpg) | ![Loading screen](docs/loading-screen.jpg) |
+
+These are renders of the mod's files with sample data, not screenshots.
+
+## Parts
+
+| Part | Needs |
+|---|---|
+| Menus and HUD, with Libre Franklin as the lettering | nothing else |
+| Fireside room, a 4K video behind the main menu | nothing else |
+| Hearthlight FX: lamplight that follows the mouse, blur behind the menus | [SFSE](https://www.nexusmods.com/starfield/mods/106), [Address Library](https://www.nexusmods.com/starfield/mods/3256), [OSF UI](https://www.nexusmods.com/starfield/mods/17711) 2.x |
+| Warm tone shaders | [Luma](https://www.nexusmods.com/starfield/mods/4821) build ebe4a52, Starfield Shader Injector |
+| Theme for Liftoff | [Liftoff](https://github.com/drvictorvs/Liftoff-SF) 1.2.0 or later |
+| Patches for [Transit Report](https://www.nexusmods.com/starfield/mods/18687), [OSF Settings](https://www.nexusmods.com/starfield/mods/18326), [Spacefaring Economy](https://www.nexusmods.com/starfield/mods/12022) and [Transporter](https://github.com/drvictorvs/Transporter-SF) | the mod in question |
+
+Two mods can't both supply the same menu. For a mod that needs its own menus and has no patch here, such as StarUI, let that mod win.
+
+## What is where
+
+| Folder | Contents |
+|---|---|
+| `art/` | Every frame, panel, gauge and badge as a height field, lit in Blender. Finished pictures in `art/out/` |
+| `menus/` | Puts the art into the game's menu movies. `build.sh` runs all steps |
+| `menus/s1/`, `menus/hl/` | First pass (colours, lettering, buttons) and second pass (panels, gauges, letters, icons) |
+| `menus/font/` | Libre Franklin in the game's font file |
+| `menus/rev/` | Reads from `Starfield.exe` which pictures the game can draw |
+| `fireside/` | The room behind the main menu: Blender scene, fire simulation, Bink video writer. `Notes.txt` has the steps |
+| `plugin/`, `shaders/` | Hearthlight FX and the two shaders |
+| `transit-report/` | Scripts and pictures of the Transit Report patch, and what changed from the original |
+| `liftoff-theme/` | The theme for Liftoff, ready to use |
+| `installer/` | Writes and tests the FOMOD installer |
+| `bench/` | Runs whole menus outside the game with sample data |
+
+## Build
+
+The scripts run on Linux with Python 3.13, a C compiler, Java and `7z`:
+
+```
+pip install numpy scipy opencv-python pillow cairocffi fonttools unicorn capstone pefile bpy
+./workspace.sh
+```
+
+`workspace.sh` copies everything to `/work`, where the scripts expect it. Then add what can't be included:
+
+| Put | At |
+|---|---|
+| The game's `interface` folder, unpacked from `Starfield - Interface.ba2` | `/work/input/mods/Vanilla Interface/interface/` |
+| `Starfield - Interface.ba2` | `/work/input/Starfield/Data/` |
+| `Starfield.exe`, for the check at the end | anywhere under `/work/input/` |
+| [JPEXS Free Flash Decompiler](https://github.com/jindrapetrik/jpexs-decompiler) | `/work/ffdec/`, with the program in `app/` |
+
+```
+sh menus/build.sh                      # all 63 menus of the first pass's list, about a quarter of an hour on two cores
+sh menus/build.sh inventorymenu.swf    # or only some
+```
+
+The finished menus are in `/work/core/done`. The last line but one has to say `pictures of ours that could crash: 0`: the game crashes on a picture it has no pipeline for. The [modding notes](https://github.com/drvictorvs/StarfieldModdingNotes) explain why.
+
+This is the working source, not a polished build system. The list in `menus/s1/stage1.py` names the 63 menus that were built from the game's files in this form. The simpler ones went through the same steps in earlier versions and can be built by name.
+
+To change artwork, run a script in `/work/art` (for example `python3 ring.py`) and build again. The scripts that render need the photos listed under Credits in `/work/art/src/`.
+
+The plugin needs Visual Studio 2022 or later, CommonLibSF, spdlog 1.16.0 and JSON for Modern C++ 3.12.0. Set the folders at the top of `plugin/build.cmd` and run it. The shaders are compiled with the DirectX Shader Compiler:
+
+```
+dxc -T ps_6_6 -E PS -HV 2021 -WX -O3 -Fo ScaleformComposite_1FEAC_ps.bin ScaleformComposite_1FEAC.hlsl
+dxc -T ps_6_6 -E PS -WX -O3 -Fo BinkMovie_1FEAD_ps.bin BinkMovie_1FEAD.hlsl
+```
+
+The bench also needs `playwright`, Google Chrome, [Ruffle](https://ruffle.rs) as `/work/ruffle/node_modules/@ruffle-rs/ruffle` and the game's `interface` folder as `/work/bench/van`. The installer test needs `lxml` and `pyfomod`.
+
+## Credits
+
+- Wood, brass, onyx and marble photos: [ambientCG](https://ambientcg.com) (CC0). Room light and leather grain, by Rob Tuytel: [Poly Haven](https://polyhaven.com) (CC0)
+- Fire sound: "Fireplace" by ezwa, soundbible.com/1543 (public domain)
+- Lettering: [Libre Franklin](https://github.com/googlefonts/Libre-Franklin) and Cinzel (SIL OFL 1.1)
+- [Transit Report](https://github.com/JerKnuts/Transit-Report) by JerKnuts (GPL-3.0-or-later)
+- [OSF Settings and OSF UI](https://github.com/ozooma10) by ozooma10 (GPL-3.0)
+- Spacefaring Economy by rbt - S1NDERION (CC BY-SA 4.0)
+- [Luma](https://github.com/EndlesslyFlowering/Starfield-Luma) by Ersh, Pumbo, Nukem, Lilium and ShortFuse, and [CommonLibSF](https://github.com/libxse/commonlibsf) (GPL-3.0 with exceptions)
+- Tables of the Bink format: [FFmpeg](https://ffmpeg.org) (LGPL 2.1 or later)
+
+Made with Claude (Anthropic) and ChatGPT/Codex (OpenAI).
+
+## Licence
+
+The code is under the [GNU GPL 3.0](LICENSE), with the [exceptions](licences/GPL%20exceptions.txt) for modding libraries. `fireside/tables.h` keeps FFmpeg's LGPL, and the fonts keep the SIL Open Font License (see `licences/`).
+
+The artwork is not covered by it. Please ask before using it in another project.
+
+Starfield, its interface files and its text belong to Bethesda Game Studios.
