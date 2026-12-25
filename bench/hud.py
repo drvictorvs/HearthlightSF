@@ -1,14 +1,14 @@
-"""The HUD with an open container or an item card: python3 hud.py core rack6 pic"""
+"""The HUD with an open container or an item card: python3 hud.py core rack6 pic (rack0 is an empty container; TITLE sets its name)"""
 import sys;sys.path.insert(0,'/work/bench')
 from bench import *;import data as D
 ed=sys.argv[1];inv=sys.argv[2] if len(sys.argv)>2 else 'rack';tagn=sys.argv[3] if len(sys.argv)>3 else 'now'
 by={i['sName']:i for i in D.ITEMS}
 A=dict(by['7.77mm Caseless'],uCount=16,iFilterFlag=4,fWeight=0,uValue=9,bIsTagged=False);G=dict(by['Modified Kodama'],sName='Grendel',uRarity=0);C=[A,G,dict(by['Refined Hard Target']),dict(by['Calibrated Beowulf'],sName='Calibrated Maelstrom'),dict(by['Advanced Coachman'])]
 C=[A,G,dict(by['Refined Hard Target']),dict(by['Calibrated Beowulf'],sName='Calibrated Maelstrom'),dict(by['Med Pack'],uCount=3),dict(by['Digipick'],uCount=2)] if tagn=='pic' else C
-n={'rack6':6,'rack':2,'rack5':5,'rack10':10}.get(inv,2);L=(C*4)[:n];L=([L[2]]+L[:2]+L[3:] if ed=='full' else [L[0],L[2],L[3],by['Advanced Coachman'],dict(by['Advanced Coachman'],sName='Unmitigated Violence',uRarity=4)]) if tagn=='pic' else L
+n=int(inv[4:] or 2) if inv.startswith('rack') else 2;L=(C*4)[:n];L=([L[2]]+L[:2]+L[3:] if ed=='full' else [L[0],L[2],L[3],by['Advanced Coachman'],dict(by['Advanced Coachman'],sName='Unmitigated Violence',uRarity=4)]) if tagn=='pic' else L
 btn=lambda t,e:dict(sButtonText=t,sUserEvent=e,bEnabled=True,bShow=True,uButtonType=0,sHoldText='',bIsHold=False)
 mode=4 if inv.startswith('rack') else 2 if inv=='card' else 0
-RO=dict(bShowRolloverActivation=True,bcancelActiveHolds=False,bCancelActiveHolds=False,uMode=mode,uDirection=0,bStealing=False,bContraband=False,bIsTrackedForCrafting=False,sHeaderText='Weapon Rack' if mode==4 else 'Landing Bay',uDoorIcon=0,uResourceColor=0,sResourceSymbol='',bIsArtifact=False,uRarity=0,fSingleItemWeight=0.0,uWeightPrecision=1,iSingleItemValue=9,ItemData=A,CompareItemData=A,bShouldCompareItems=False,aButtons=[],aButtonData=[btn('Take','QCAButton'),btn('Transfer','QCXButton')],__d=2500)
+RO=dict(bShowRolloverActivation=True,bcancelActiveHolds=False,bCancelActiveHolds=False,uMode=mode,uDirection=0,bStealing=False,bContraband=False,bIsTrackedForCrafting=False,sHeaderText=__import__('os').environ.get('TITLE','Weapon Rack') if mode==4 else 'Landing Bay',uDoorIcon=0,uResourceColor=0,sResourceSymbol='',bIsArtifact=False,uRarity=0,fSingleItemWeight=0.0,uWeightPrecision=1,iSingleItemValue=9,ItemData=A,CompareItemData=A,bShouldCompareItems=False,aButtons=[],aButtonData=[btn('Take','QCAButton'),btn('Transfer','QCXButton')],__d=2500)
 DATA=dict(ControlMapData=D.KEYS,PlatformData=D.PLAT,HUDRolloverActivationData=RO,HUDRolloverData=dict(fScreenX=880,fScreenY=370,__d=2400),HUDRolloverItemData=dict(aItems=L,__d=2700),PlayerData=D.INV['PlayerData'],PlayerFrequentData=D.INV['PlayerFrequentData'])
 OV={'starui hud.ini':'/work/bench/hud.ini'} if ed=='full' else {}
 if ed=='core':

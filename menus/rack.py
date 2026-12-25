@@ -86,7 +86,9 @@ def modspanel(M,lrg):
                 M.sprite(w,lambda fr,lab,a_,v_,full,o:put(i,o[2],(o[3][0],o[3][1],o[3][4],o[3][5]),SAFE) if o and o[3] else None);n+=1;print('   mods panel',w,[round(q/20) for q in b])
     return n
 S=1.3334;RW=422.;TOP=30.5;CAP=24.;FADE=6.
-heights=[min(36.5*n,390)+49 for n in range(1,12)];RH=heights[-1]
+LOW=14;STEP=2;UNDER=11;heights=[h+44+UNDER for h in range(LOW,391,STEP)];RH=heights[-1]      # list height for an empty container, and the steps the case is cut in; never scaled, or the name board is pressed flat
+# UNDER: how far the case reaches below the list (StarUI: 5), so the last row stays clear of the inner line; the buttons follow it
+TEXTX=34        # the container's name; StarUI Injector sets a 16 unit icon just before the first letter, and it has to clear the rim
 def rackpic():
     """one case: a mahogany nameboard set on the front of a leather lined panel"""
     W,H=round(RW*S),round(RH*S);o=np.zeros((H,W,4),np.float32);y0=round(23.5*S);b=np.clip(cut('panel',RW,RH-23.5),0,255);b=b[:H-y0,:W];o[y0:y0+b.shape[0],:b.shape[1]]=b
@@ -104,9 +106,9 @@ def ship(M,lrg):
     s=inner(box[0]);b=[q/20 for q in shape(*M.db[s][:2])[0]];ky=box[3][1];top=(hd_[3][5]+H-7-box[3][5])/ky;W2,H2=(b[1]-b[0])*box[3][0],(b[3]-top)*ky;ref,t2=M.pic(tucked(W2,H2,7.));j=next(M.ids);M.before(box[0],t2,rect_shape(j,ref,(b[0],top,b[1]-b[0],b[3]-top)));M.sprite(box[0],lambda fr,lab,a,v,full,o:put(j,o[2],(1,1,0,0),SAFE) if o else None)
     M.sprite(root,lambda fr,lab,a,v,full,o:cx_of(full,a,v,lambda c:SAFE) if o and o[2]==box[2] else cx_of(full,a,v,lambda c:INK()) if o and o[1]=='TargetName_tf' else None);print('   ship case',round(W2),round(H2))
 def rack(M):
-    """clip with one frame a list length: a piece cut from the top of the case, and its foot"""
+    """clip with one frame for every STEP units of list length: a piece cut from the top of the case, and its foot"""
     p=rackpic();ref,t=M.pic(p);full=(0,0,RW,RH);tags_=[t];foot=next(M.ids)
-    n=round(CAP*S);f=p[-n:].copy();f[...,3]*=np.clip((np.arange(n)+.5)/(FADE*S),0,1)[:,None];r2,t=M.pic(f);tags_+=[t,rect_shape(foot,r2,(0,RH-CAP,RW,CAP))];q=[tag(1,b"")]      # the foot fades into any length of leather;q=[tag(1,b'')]
+    n=round(CAP*S);f=p[-n:].copy();f[...,3]*=np.clip((np.arange(n)+.5)/(FADE*S),0,1)[:,None];r2,t=M.pic(f);tags_+=[t,rect_shape(foot,r2,(0,RH-CAP,RW,CAP))];q=[tag(1,b'')]      # the foot fades into any length of leather; the first frame stays empty
     for i,h in enumerate(heights):
         s=next(M.ids);tags_.append(rect_shape(s,ref,(0,0,RW,h-CAP+FADE+2),full));q+=[put(s,1,(1,1,0,0),SAFE,i>0),put(foot,2,(1,1,0,h-RH),SAFE) if not i else put(0,2,(1,1,0,h-RH),None,True),tag(1,b'')]
     k=next(M.ids);tags_.append(tag(39,w16(k)+w16(len(heights)+1)+b''.join(q)+tag(0,b'')));return k,tags_
@@ -179,18 +181,18 @@ def scripts(path):
     b,A=P.bodies(path);C='M8r.Starfield.Component.LootList';t=P.export(path,C,'/work/ffdec/rk1');ink=(GOLD[0]<<16)|(GOLD[1]<<8)|GOLD[2]
     setc=re.compile(r'pushbyte 0\n(callproperty Multiname\("setColor")')
     m=mtext(t);m,n=setc.subn('pushint %d\n\\1'%ink,m);assert n==1
-    ctor=grow(sub1(m,'returnvoid\n','getlocal0\ngetlocal2\ngetlocal2\ngetproperty %s\ndecrement\ncallproperty %s, 1\npushbyte 2\ncallpropvoid %s, 2\nreturnvoid\n'%(Q('numChildren'),Q('getChildAt'),Q('addChildAt'))),2)
+    m=sub1(m,'pushbyte 18\n','pushbyte %d\n'%TEXTX);ctor=grow(sub1(m,'returnvoid\n','getlocal0\ngetlocal2\ngetlocal2\ngetproperty %s\ndecrement\ncallproperty %s, 1\npushbyte 2\ncallpropvoid %s, 2\nreturnvoid\n'%(Q('numChildren'),Q('getChildAt'),Q('addChildAt'))),2)
     m=mtext(t,'setListColumns');cols,n=setc.subn('pushint %d\n\\1'%ink,m);assert n==1
-    m=mtext(t,'updateDimensionAndMode');dim=sub1(sub1(m,'pushbyte -20\n','pushbyte -23\n'),'pushbyte -4\n','pushbyte -14\n')
+    m=mtext(t,'updateDimensionAndMode');dim=sub1(sub1(sub1(m,'pushbyte -20\n','pushbyte -23\n'),'pushbyte -4\n','pushbyte -14\n'),'pushbyte 1\n','pushbyte %d\n'%LOW)
     m=mtext(t,'setDimension');i=m.index('getlocal1\niffalse ');j=m.index('\n',i+10)+1;m=m[:i]+m[j:]                   # the scanner's list sits in the same case
     m,n=re.subn(r'pushint 16777215\npushbyte 1\n','pushint 16777215\npushbyte 0\n',m);assert n==3,n
-    m=sub1(m,'pushbyte 0\npushdouble 0.8\n','pushbyte 0\npushbyte 0\n')
+    m=sub1(m,'pushbyte 0\npushdouble 0.8\n','pushbyte 0\npushbyte 0\n');m=sub1(m,'pushbyte 5\n','pushbyte %d\n'%UNDER)
     prop=lambda n,code:'getlocal 6\n'+code+'setproperty %s\n'%Q(n);math2=lambda f:'getlex %s\n'%Q('Math')
     draw='getlocal0\npushbyte 2\ncallproperty %s, 1\ncoerce_a\nsetlocal 6\n'%Q('getChildAt')
-    draw+='getlex %s\npushbyte 1\ngetlex %s\npushbyte 11\ngetlocal3\npushdouble 36.5\ndivide\npushdouble 0.5\nadd\nconvert_i\ncallproperty %s, 2\ncallproperty %s, 2\nconvert_i\nsetlocal 7\n'%(Q('Math'),Q('Math'),Q('min'),Q('max'))
-    draw+='getlocal 6\ngetlocal 7\nincrement\ncallpropvoid %s, 1\n'%Q('gotoAndStop')
+    draw+='getlex %s\npushbyte 0\ngetlex %s\npushshort %d\ngetlocal3\npushdouble %.1f\nsubtract\npushdouble %.1f\ndivide\ncallproperty %s, 2\ncallproperty %s, 2\nconvert_i\nsetlocal 7\n'%(Q('Math'),Q('Math'),len(heights)-1,LOW-STEP/2,STEP,Q('min'),Q('max'))
+    draw+='getlocal 6\ngetlocal 7\npushbyte 2\nadd\ncallpropvoid %s, 1\n'%Q('gotoAndStop')
     draw+=prop('x','pushbyte -23\n')+prop('y','pushbyte -44\n')+prop('scaleX','getlocal2\npushbyte 49\nadd\npushdouble %.1f\ndivide\n'%RW)
-    draw+=prop('scaleY','getlocal3\npushbyte 49\nadd\ngetlex %s\npushdouble 390\ngetlocal 7\npushdouble 36.5\nmultiply\ncallproperty %s, 2\npushbyte 49\nadd\ndivide\n'%(Q('Math'),Q('min')))
+    draw+=prop('scaleY','getlex %s\npushbyte 1\ngetlocal3\npushbyte %d\nadd\npushdouble %.1f\ndivide\ncallproperty %s, 2\n'%(Q('Math'),44+UNDER,RH,Q('max')))      # only a list set longer than StarUI's own 390 is stretched
     size=grow(sub1(m,'returnvoid\n',draw+'returnvoid\n'),2,2)
     m=mtext(t,'colorize');i=m.index('getlocal0\ngetproperty '+LL%'bgHeader');tint='getlocal0\npushbyte 2\ncallproperty %s, 1\ngetproperty %s\ngetlocal2\nsetproperty %s\n'%(Q('getChildAt'),Q('transform'),Q('colorTransform'));col=grow(m[:i]+tint+m[i:],2)
     key=lambda c,n:b[(c,n)];ck=next(k for k in b if k[0]=='LootList' and k[1]=='<init>')
