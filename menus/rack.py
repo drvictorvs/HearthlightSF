@@ -89,6 +89,8 @@ S=1.3334;RW=422.;TOP=30.5;CAP=24.;FADE=6.
 LOW=14;STEP=2;UNDER=11;heights=[h+44+UNDER for h in range(LOW,391,STEP)];RH=heights[-1]      # list height for an empty container, and the steps the case is cut in; never scaled, or the name board is pressed flat
 # UNDER: how far the case reaches below the list (StarUI: 5), so the last row stays clear of the inner line; the buttons follow it
 TEXTX=34        # the container's name; StarUI Injector sets a 16 unit icon just before the first letter, and it has to clear the rim
+HEADY=-40.5     # StarUI: -40. In the game the capitals then stand in the middle between the board's gold lines
+MID=-29         # that middle, 15 units below the top of the case, measured from the list
 def rackpic():
     """one case: a mahogany nameboard set on the front of a leather lined panel"""
     W,H=round(RW*S),round(RH*S);o=np.zeros((H,W,4),np.float32);y0=round(23.5*S);b=np.clip(cut('panel',RW,RH-23.5),0,255);b=b[:H-y0,:W];o[y0:y0+b.shape[0],:b.shape[1]]=b
@@ -181,9 +183,9 @@ def scripts(path):
     b,A=P.bodies(path);C='M8r.Starfield.Component.LootList';t=P.export(path,C,'/work/ffdec/rk1');ink=(GOLD[0]<<16)|(GOLD[1]<<8)|GOLD[2]
     setc=re.compile(r'pushbyte 0\n(callproperty Multiname\("setColor")')
     m=mtext(t);m,n=setc.subn('pushint %d\n\\1'%ink,m);assert n==1
-    m=sub1(m,'pushbyte 18\n','pushbyte %d\n'%TEXTX);ctor=grow(sub1(m,'returnvoid\n','getlocal0\ngetlocal2\ngetlocal2\ngetproperty %s\ndecrement\ncallproperty %s, 1\npushbyte 2\ncallpropvoid %s, 2\nreturnvoid\n'%(Q('numChildren'),Q('getChildAt'),Q('addChildAt'))),2)
+    m=sub1(m,'pushbyte 18\n','pushbyte %d\n'%TEXTX);ctor=grow(sub1(m,'returnvoid\n','getlocal0\ngetlocal2\ngetlocal2\ngetproperty %s\ndecrement\ncallproperty %s, 1\npushbyte 2\ncallpropvoid %s, 2\ngetlocal0\npushstring "enterFrame"\ngetlocal0\ngetproperty %s\ncallpropvoid %s, 2\nreturnvoid\n'%(Q('numChildren'),Q('getChildAt'),Q('addChildAt'),Q('eventDisableInput'),Q('addEventListener'))),2)
     m=mtext(t,'setListColumns');cols,n=setc.subn('pushint %d\n\\1'%ink,m);assert n==1
-    m=mtext(t,'updateDimensionAndMode');dim=sub1(sub1(sub1(m,'pushbyte -20\n','pushbyte -23\n'),'pushbyte -4\n','pushbyte -14\n'),'pushbyte 1\n','pushbyte %d\n'%LOW)
+    m=mtext(t,'updateDimensionAndMode');dim=sub1(sub1(sub1(m,'pushbyte -20\n','pushbyte -23\n'),'pushbyte -4\n','pushbyte -14\n'),'pushbyte 1\n','pushbyte %d\n'%LOW);dim,n=re.subn(r'pushbyte -14\npushbyte 24\nsubtract\npushbyte 2\nsubtract\n','pushdouble %.1f\n'%HEADY,dim);assert n==2,n
     m=mtext(t,'setDimension');i=m.index('getlocal1\niffalse ');j=m.index('\n',i+10)+1;m=m[:i]+m[j:]                   # the scanner's list sits in the same case
     m,n=re.subn(r'pushint 16777215\npushbyte 1\n','pushint 16777215\npushbyte 0\n',m);assert n==3,n
     m=sub1(m,'pushbyte 0\npushdouble 0.8\n','pushbyte 0\npushbyte 0\n');m=sub1(m,'pushbyte 5\n','pushbyte %d\n'%UNDER)
@@ -205,6 +207,18 @@ def scripts(path):
     m=mtext(t,'applyRarityColor');j=m.rindex('returnvoid\n')
     rar=grow(m[:j]+R+'getlex %s\npushbyte 0\ngetlex %s\npushbyte 4\ngetlocal1\ncallproperty %s, 2\ncallproperty %s, 2\npushbyte 2\nmultiply\ngetlocal2\npushdouble 0.3\ngreaterthan\niftrue lit\npushbyte 1\njump lamp\nlit:\npushbyte 2\nlamp:\nadd\ncallpropvoid %s, 1\n'%(Q('Math'),Q('Math'),Q('min'),Q('max'),Q('gotoAndStop'))+m[j:],5)
     P.replace(path+'.1',path,C2,[(key('LootListEntry','init2'),ini2),(key('LootListEntry','init'),ini),(key('LootListEntry','applyRarityColor'),rar)]);os.remove(path+'.1')
+def icon(path):
+    """StarUI Injector SF puts its icon on the widget as SUII_<name>, white, and centres it on the line of text, not on the capitals.
+    While the list is open this gives it the letters' gold and the middle of the name board, and white again for the other prompts.
+    It lives in CList.eventDisableInput, which StarUI left empty, and runs once a frame."""
+    C='M8r.Starfield.Component.ColumnedList.CList';b,A=P.bodies(path);t=P.export(path,C,'/work/ffdec/rk4');m=mtext(t,'eventDisableInput');assert m.count('\n')<25,m
+    g=lambda n:'getproperty %s\n'%Q(n);col=lambda *v:'getlocal3\n'+g('transform')+'findpropstrict {0}\n{1}constructprop {0}, {2}\nsetproperty {3}\n'.format('QName(PackageNamespace("flash.geom"),"ColorTransform")',''.join('pushdouble %.4f\n'%q for q in v),len(v),Q('colorTransform'))
+    code='getlocal0\n'+g('parent')+'coerce_a\nsetlocal 4\ngetlocal 4\niffalse done\ngetlocal 4\n'+g('numChildren')+'convert_i\nsetlocal2\njump test\nloop:\nlabel\ngetlocal2\ndecrement_i\nsetlocal2\ngetlocal 4\ngetlocal2\ncallproperty %s, 1\ncoerce_a\nsetlocal3\n'%Q('getChildAt')
+    code+='getlocal3\n'+g('visible')+'iffalse test\ngetlocal3\n'+g('name')+'pushstring "SUII_"\ncallproperty QName(Namespace("http://adobe.com/AS3/2006/builtin"),"indexOf"), 1\npushbyte 0\nifne test\n'
+    code+='getlex {0}\ngetlocal3\n{1}{2}{3}pushdouble {4:.4f}\nsubtract\ncallproperty {5}, 1\npushdouble 0.01\nlessthan\nsetlocal 5\ngetlocal0\n{6}iffalse plain\n'.format(Q('Math'),g('transform'),g('colorTransform'),g('blueMultiplier'),GOLD[2]/255,Q('abs'),g('visible'))      # local 5: it is gold already
+    code+='getlocal3\ngetlocal0\n'+g('y')+'pushbyte %d\ngetlocal0\n'%MID+g('scaleY')+'multiply\nadd\npushbyte 32\ngetlocal3\n'+g('scaleY')+'multiply\nsubtract\nsetproperty %s\n'%Q('y')       # the icons fill a box of 64
+    code+='getlocal 5\niftrue test\n'+col(*[q/255 for q in GOLD])+'jump test\nplain:\ngetlocal 5\niffalse test\n'+col()+'test:\ngetlocal2\npushbyte 0\nifgt loop\ndone:\n'
+    i=m.index('pushscope\n')+10;m=grow(m[:i]+code+m[m.rindex('returnvoid'):],6,5);P.replace(path,path+'.1',C,[(b[('CList','eventDisableInput')],m)]);os.replace(path+'.1',path)
 def line(path):
     b,A=P.bodies(path);C='Shared.AS3.RolloverReticle';t=P.export(path,C,'/work/ffdec/rk3');m=mtext(t,'UpdateReticleLine');m=sub1(m,'pushbyte 1\npushint 16777215\npushbyte 1\n','pushdouble 1.6\npushint 15517316\npushbyte 1\n');k=next(k for k in b if k[1]=='UpdateReticleLine');P.replace(path,path+'.1',C,[(b[k],m)]);os.replace(path+'.1',path)
 def ring(M):
@@ -240,6 +254,6 @@ def go(D,ed):
         if not M:continue
         from resize import prune
         r=M.out();r=prune(r) if base!='playerhudcomponents' else r;open(p,'wb').write(r);print(f,len(M.raw),'->',len(r))
-        if base=='hudrolloveractivationwidget' and ed=='full':scripts(p)
+        if base=='hudrolloveractivationwidget' and ed=='full':scripts(p);icon(p)
         if base in('hudrolloverwidget','shiphudquickcontainer'):line(p)
 if __name__=='__main__':go(sys.argv[1],sys.argv[2])
