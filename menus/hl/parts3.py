@@ -25,13 +25,13 @@ def lodge():
     y=np.arange(2160)[:,None];al=230+22*np.clip((y-1350)/350.,0,1);a[...,3]=np.repeat(al,3840,1);return a
 # ---- cut a plate to size from a master, corners and edges at their true scale
 MASTER={}
-def cut(name,w,h,c=None,scale=2):
+def cut(name,w,h,c=None,scale=2,plain=False):
     if w*h>40000:scale=1.5 if w*h<=110000 else 1.3334      # 1.3334 is one texel per pixel at 1440p
     if (name,scale) not in MASTER:
         m=rd(F+f'm_{name}.png').astype(np.float32);MASTER[name,scale]=m if scale==2 else cv2.resize(m,None,fx=scale/2,fy=scale/2,interpolation=cv2.INTER_AREA)
     m=MASTER[name,scale];H,W=m.shape[:2];w,h=int(round(w*scale)),int(round(h*scale));q=scale/2;big=int({'panel':50,'plate':14,'choice':14,'dark':10}[name]*q)
     small=min(w,h)
-    if name=='panel' and small<150*q:big=int(17*q)          # leave the tooled corners off the small ones
+    if name=='panel' and(plain or small<150*q):big=int(17*q)          # leave the tooled corners off the small ones
     cx=min(big,w//2);cy=min(big,h//2)
     if w>W or h>H:
         k=max(w/W,h/H);m=cv2.resize(m,None,fx=k*1.001,fy=k*1.001,interpolation=cv2.INTER_CUBIC);H,W=m.shape[:2]

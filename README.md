@@ -4,7 +4,7 @@
 
 An interface theme for Starfield: walnut, brass, leather and lamplight, after old libraries and modern mountain lodges. It covers every menu of the game and the HUD, in normal and large text.
 
-Status: 2.9.0, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
+Status: 2.9.1, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
 
 This repository holds the source: the artwork, the scripts that put it into the menus, the main menu's video room, the plugin, the shaders and the installer. The finished menus aren't here because they contain Bethesda's files. You build them from your own copy of the game.
 
@@ -39,7 +39,7 @@ Two mods can't both supply the same menu. For a mod that needs its own menus and
 | Folder | Contents |
 |---|---|
 | `art/` | Every frame, panel, gauge and badge as a height field, lit in Blender. Finished pictures in `art/out/` |
-| `menus/` | Puts the art into the game's menu movies. `build.sh` runs all steps. `compact.py` lowers the rows of the mission log and the crew list |
+| `menus/` | Puts the art into the game's menu movies. `build.sh` runs all steps. `compact.py` lowers the rows of the mission log and the crew list. `touching.py` measures the room between every text and the borders around it, `clear.py` and `room.py` make room, `extent.py` finds panels of the wrong size |
 | `menus/s1/`, `menus/hl/` | First pass (colours, lettering, buttons) and second pass (panels, gauges, letters, icons) |
 | `menus/font/` | Libre Franklin in the game's font file |
 | `menus/rev/` | Reads from `Starfield.exe` which pictures the game can draw |
@@ -69,11 +69,13 @@ pip install numpy scipy opencv-python pillow cairocffi fonttools unicorn capston
 | [JPEXS Free Flash Decompiler](https://github.com/jindrapetrik/jpexs-decompiler) | `/work/ffdec/`, with the program in `app/` |
 
 ```
-sh menus/build.sh                      # all 63 menus of the first pass's list, about a quarter of an hour on two cores
+sh menus/build.sh                      # all 63 menus of the first pass's list, well over a quarter of an hour on two cores
 sh menus/build.sh inventorymenu.swf    # or only some
 ```
 
 The finished menus are in `/work/core/done`, and the mission log and crew list with compact rows in `/work/core/compact` (built when the two menus are, in both text sizes). For each folder, one of the last lines has to say `pictures of ours that could crash: 0`: the game crashes on a picture it has no pipeline for. The [modding notes](https://github.com/drvictorvs/StarfieldModdingNotes) explain why.
+
+`python3 touching.py done --out near.json`, in `/work/core`, lists how close each text comes to a line or a rim. Look at the short distances before changing anything: many belong to states that never show together, to filler text or to clips a script moves.
 
 This is the working source, not a polished build system. The list in `menus/s1/stage1.py` names the 63 menus that were built from the game's files in this form. The simpler ones went through the same steps in earlier versions and can be built by name.
 

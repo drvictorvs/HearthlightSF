@@ -83,7 +83,7 @@ def modspanel(M,lrg):
                 w=inner[0];s=[obj(p,q)[0] for p,q,_ in tags(M.db[w][1],4) if p in(26,70)];
                 if len(s)!=1 or shape(*M.db[s[0]][:2])[1][0][0]<64 or (w,'done') in M.pics:continue
                 M.pics[w,'done']=1;b=shape(*M.db[s[0]][:2])[0];ref,t=M.pic(cut('panel',*((500,236) if lrg else (360,170))));i=next(M.ids);M.before(w,t,rect_shape(i,ref,(b[0]/20,b[2]/20,(b[1]-b[0])/20,(b[3]-b[2])/20)))
-                M.sprite(w,lambda fr,lab,a_,v_,full,o:put(i,o[2],(1,1,0,0),SAFE) if o else None);n+=1;print('   mods panel',w,[round(q/20) for q in b])
+                M.sprite(w,lambda fr,lab,a_,v_,full,o:put(i,o[2],(o[3][0],o[3][1],o[3][4],o[3][5]),SAFE) if o and o[3] else None);n+=1;print('   mods panel',w,[round(q/20) for q in b])
     return n
 S=1.3334;RW=422.;TOP=30.5;CAP=24.;FADE=6.
 heights=[min(36.5*n,390)+49 for n in range(1,12)];RH=heights[-1]

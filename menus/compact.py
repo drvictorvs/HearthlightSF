@@ -27,7 +27,7 @@ def field(b,x1=None,h=None,size=None,single=False):
     if f1&1:j+=2
     if f2&128:j=rest.index(b'\0',j)+1
     if size:
-        old=u16(rest,j)//20;rest=rest[:j]+w16(round(size*20))+rest[j+2:];rest,c=re.subn(rb'size="%d"'%old,b'size="%d"'%size,rest);assert c==1
+        old=u16(rest,j)//20;rest=rest[:j]+w16(round(size*20))+rest[j+2:];rest,c=re.subn(rb'size="%d"'%old,b'size="%d"'%size,rest);assert c==1 or not f2&2          # f2&2: the text carries its own markup, with the size in it
     return b[:2]+w.done()+bytes([f1,f2])+rest
 def rows(H):return lambda x,y,tx,ty:(x,H/28.249,tx,ty)         # the plain bar is 28.249 units high at scale 1
 def missions(M,lrg):
@@ -46,7 +46,7 @@ def missions(M,lrg):
         if n=='CollapseIcon_mc':        # turned by a quarter: keep the turn, move it
             i=v.index(b'\0',4)+1 if a==70 and v[1]&8 else(3 if a==26 else 4);i+=2 if v[0]&2 else 0;_,e=matrix(v,i);y=round((R/2+.4)*20);return tag(a,v[:i]+shifted(v[i:e],round(o[3][4]*20),y)+v[e:])
     M.sprite(k,entry)
-    s=dict(label=.7,value=.85,ly=4.5,vy=23.,right=986.9,icon=1.15,name=12.6) if lrg else dict(label=.78,value=.89,ly=3.3,vy=18.6,right=973.9,icon=.85,name=10.7)
+    s=dict(label=.7,value=.85,ly=4.5,vy=23.,right=986.9,icon=1.15,name=12.6) if lrg else dict(label=.78,value=.89,ly=4.3,vy=19.4,right=973.9,icon=.85,name=10.7)
     def visuals(fr,lab,a,v,full,o):
         if not o or not o[3]:return
         n=o[1] or {q[2]:q[1] for x,y,_ in tags(M.db[mv][1],4) if x in(26,70) for q in[obj(x,y)] if q[1]}.get(o[2]);R=lambda z:s['right']-693.8*z
@@ -98,16 +98,16 @@ def crew(M,lrg):
     hold=who['SkillHolder_mc'];sk=next(obj(a,v)[0] for a,v,_ in tags(M.db[hold][1],4) if a in(26,70))
     if lrg:
         M.sprite(hold,lambda fr,lab,a,v,full,o:setmat(a,v,full,lambda x,y,tx,ty:(x,y,tx,ty if ty<100 else 28+80)) if o else None)
-        M.sprite(sk,lambda fr,lab,a,v,full,o:setmat(a,v,full,lambda x,y,tx,ty:(x,y*.95,tx,ty*.95)) if o and o[2]==1 else None)
+        M.sprite(sk,lambda fr,lab,a,v,full,o:setmat(a,v,full,lambda x,y,tx,ty:(x,y*.95,tx,ty*.95)) if o and o[2]==1 else setmat(a,v,full,lambda x,y,tx,ty:(x,y,tx,ty+1)) if o and o[3] and o[2]==12 else setmat(a,v,full,lambda x,y,tx,ty:(x,y,tx,ty-.6)) if o and o[3] and o[2]==2 else None)
     else:
         z=.76;x0,x1,mid=36,300,184                      # the whole skill at three quarters, its label wider and set larger to stay the size it was
         M.sprite(hold,lambda fr,lab,a,v,full,o:setmat(a,v,full,lambda x,y,tx,ty:(z,z,tx,ty)) if o else None)
         def skill(fr,lab,a,v,full,o):
             if not o:return
             if o[2]==1:sx=(x1-x0)/(180 if fr==1 else 308);sy_=72/(57 if fr==1 else 2.8);return setmat(a,v,full,(sx,sy_,x0-(45*sx if fr==1 else 0),-36+(28*sy_ if fr==1 else 0)))
-            if o[3] and o[1]=='Rank_mc':return setmat(a,v,full,(1.2,1.2,mid,24.5))
-            if o[3] and o[1]=='Name_mc':return setmat(a,v,full,(1,1,mid-111,-37))
-        M.sprite(sk,skill);t=text(next(obj(a,v)[0] for a,v,_ in tags(M.db[sk][1],4) if a in(26,70) and obj(a,v)[1]=='Name_mc'));M.db[t][1]=field(M.db[t][1],x1=205.95,h=56,size=20);M.db[t][2]=None
+            if o[3] and o[1]=='Rank_mc':return setmat(a,v,full,(1.2,1.2,mid,19.7))
+            if o[3] and o[1]=='Name_mc':return setmat(a,v,full,(1,1,mid-111,-30.7))
+        M.sprite(sk,skill);t=text(next(obj(a,v)[0] for a,v,_ in tags(M.db[sk][1],4) if a in(26,70) and obj(a,v)[1]=='Name_mc'));M.db[t][1]=field(M.db[t][1],x1=205.95,h=43,size=20);M.db[t][2]=None
 def around(path,cls,word):
     """the text of the one method that holds a word"""
     L=P.export(path,cls,'/work/ffdec/cp').split('\n');i=next(i for i,l in enumerate(L) if word in l);s=next(j for j in range(i,0,-1) if L[j].strip()=='method');ind=len(L[s])-len(L[s].lstrip());e=next(j for j in range(i,len(L)) if L[j].strip()=='end ; method' and len(L[j])-len(L[j].lstrip())==ind)

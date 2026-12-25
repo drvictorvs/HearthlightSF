@@ -87,7 +87,7 @@ def image_shape(k,tex,ref,w,h):
     edges.num(6,0)
     return tag(32,w16(k)+box+b'\x01'+image_fill(tex,ref,(0,w,0,h))+b'\0'+edges.done())
 def display(key,large):return {
- 'datamenu':'hub','missionmenu':'journalLarge' if large else 'journal','skillsmenu':'atlas','statusmenu':'registry',
+ 'datamenu':'hub','missionmenu':'journalLarge' if large else 'journal','skillsmenu':'atlas','statusmenu':'registryLarge' if large else 'registry',
  'shipcrewmenu':'crew','almanacmenu':'atlas','spaceshipeditormenu':'machine',
  'pausebackgroundassets':'lodge','powersmenu':'machine',**dict.fromkeys(INVENTORY,'stores'),**dict.fromkeys(CRAFT,'bench')}.get(key)
 def material(menu,t,b,box,fs,desc):
