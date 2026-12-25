@@ -13,6 +13,10 @@ def fine(fam,w,h,r,plain):
     if plain:P3.cut=lambda *a,**k:old(*a,**dict(k,plain=True))
     try:return RS.cut(fam,w/r,h/r)
     finally:P3.cut=old
+def whole(d,sc):
+    """no line across the middle: a card of several fields is not one panel"""
+    m=round(20*sc);z=d[m:-m,m:-m] if min(d.shape)>5*m else d[:0]
+    return not z.size or max(np.max(z.mean(0)-cv2.blur(z.mean(0)[None],(1+2*m,1))[0]),np.max(z.mean(1)-cv2.blur(z.mean(1)[None],(1+2*m,1))[0]))<6
 _id={}
 def family(px):
     """(material, w, h) of a picture cut by this theme, or None"""
@@ -28,7 +32,8 @@ def family(px):
             a=_id[k]
             if a.shape[:2]!=(H,W):continue
             q=lambda z:z[...,:3]*z[...,3:]/255
-            if np.abs(q(a)-q(px)).mean()<7:return k
+            d=np.abs(q(a)-q(px)).mean(2)
+            if d.mean()<7 and whole(d,sc):return k
 def run(p,F,log,did):
     f=os.path.basename(p);raw=open(p,'rb').read();n,R=T.scan(p,F);hd,ts=unpack(raw);bm={u16(b):b for t,b,_ in ts if t==36 and b[2]==5};pic={}
     for t,b,_ in ts:
@@ -72,7 +77,7 @@ def calm(p,F,log):
         k=family(RS.pixels(bm[i])) if i in bm else None
         if not k or k[0]!='panel' or min(k[1:])<75:return None
         q=lambda z:z[...,:3].astype(np.float32)*z[...,3:]/255
-        return k if np.abs(q(np.clip(RS.cut(*k),0,255))-q(RS.pixels(bm[i]))).mean()<1 else None
+        return k if np.abs(q(np.clip(RS.cut(*k),0,255))-q(RS.pixels(bm[i]))).mean()<1.6 else None
     hit={i:k for i in near for k in[lined(i)] if k}
     if not hit:return 0
     W={round(k[1]) for k in hit.values()};new={}

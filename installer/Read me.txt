@@ -1,4 +1,4 @@
-HEARTHLIGHT 2.9.1
+HEARTHLIGHT 2.10.0
 An interface theme for Starfield 1.16.244 (English): walnut, brass,
 leather and lamplight, after old libraries and modern mountain lodges.
 

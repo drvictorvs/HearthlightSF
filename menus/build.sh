@@ -19,12 +19,13 @@ if [ -f done/mainmenu.swf ]; then python3 nologo.py done; fi
 python3 rack.py done core                                   # open container panel, item card
 if [ -f done/shipcrewmenu.swf ]; then python3 crewlook.py done; fi        # skill labels, column heads
 python3 room.py done                                        # texts a finer rim can't free, the watch's pages
+python3 dress.py done                                       # the flat blocks that are left become materials
 python3 clear.py done                                       # finer rims where letters come too close
 rm -f safe/*; python3 safe.py done safe; [ -z "$(ls safe)" ] || cp safe/* done/          # again, for the new pictures
 if [ $# = 0 ]; then (cd font && python3 run.py); cp new/Interface/fonts_en.* done/; fi       # Libre Franklin
 python3 drawcheck.py done                                   # "could crash" has to be 0
 if [ -f merged/missionmenu_lrg.swf ] && [ -f merged/shipcrewmenu_lrg.swf ]; then            # the lists with lower rows, in /work/core/compact
-  python3 compact.py merged low; python3 resize.py low compact core; python3 crewlook.py compact; python3 room.py compact; python3 clear.py compact
+  python3 compact.py merged low; python3 resize.py low compact core; python3 crewlook.py compact; python3 room.py compact; python3 dress.py compact; python3 clear.py compact
   rm -f safe/*; python3 safe.py compact safe; [ -z "$(ls safe)" ] || cp safe/* compact/
   python3 drawcheck.py compact
 fi
