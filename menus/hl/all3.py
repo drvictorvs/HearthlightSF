@@ -1,5 +1,5 @@
 from menus3 import *;import panels3 as P3,tabs3 as T3,tint3 as N3,hudbuild as HB,time,cards3 as C3,inlay3 as L3,icons3 as K3,meters3 as M3,loading3 as G3
-PAGES='c2e47370 775a600d 0b3ede81 a7c1956a 39089707 756bce1b e5359228 01f88aed 52e10643'.split()
+PAGES='c2e47370 775a600d 0b3ede81 a7c1956a 39089707 942ece2b e5359228 01f88aed 52e10643'.split()
 t0=time.time();FR=frame();SH=inner_shadow()
 for k in PAGES:
     p=glob.glob(TEX+k+'_*')[0];ART3[k]=np.clip(page(rd(p),FR,SH),0,255).round().astype(np.uint8)

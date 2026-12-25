@@ -34,7 +34,8 @@ def same(o,T,skip=lambda k:False):
     return dict(missing=sorted(b-a),extra=sorted(a-b),different=sorted(k for k in a&b if norm(o[k])!=norm(T[k])))
 if __name__=='__main__':
     W='/work/core/fomod/';d=xsd(W);fs=[f for p in F.PATCH for f in p[5]];assert len(fs)==len(set(fs)),'two patches share a file'
-    patch=lambda s:s.startswith('Patches');video=lambda p:p!='Keep the current video'
+    patch=lambda s:s.startswith('Patches');video=lambda p:p not in('Keep the current video','Compact rows')
     print('everything but patches, against the finished tree:',same(install(d,W,lambda s,g,p,t:video(p) and(not patch(s) or p=='Transporter')),C))
     r=install(d,W,lambda s,g,p,t:video(p));bad=[f for f in fs if f in M and norm(r[f])!=norm(M[f])];print('every patch on top:',len(r),'files, wrong copies:',bad)
+    o=install(d,W,lambda s,g,p,t:p not in('Keep the current video','The game\'s rows'));print('compact rows, wrong copies:',[f for f in F.ROWS if norm(o['Interface/'+f])!=norm(F.LOW+f)])
     pr={p[6].lower() for p in F.PATCH if p[6]}|{'sfse\\plugins\\liftoff.dll','sfse\\plugins\\osfui.dll'};n=[];install(d,W,lambda s,g,p,t:t=='Recommended' and not n.append(p),pr);print('ticked by itself when the mods are found:',n)

@@ -50,3 +50,9 @@ if __name__=='__main__':
     card('osf','OSF Settings',['Cream lettering on the settings page for','other mods.'])
     card('economy','Spacefaring Economy',['Its ship page with the added trade figures,','in the same leather and brass.'])
     card('transporter','Transporter',['The menus of the Transporter mod, in the','same leather and brass.'])
+    # the two row sizes: bench/lists.py's shots of the mission log and the crew list, side by side
+    for n,t in(('rows','game'),('rowslow','low')):
+        c=Image.new('RGB',(960,540));k=2560/1920
+        for i,(f,x,y) in enumerate((('/work/tmp/list-mission-%s.png'%t,835,185),('/work/tmp/list-crew-%s.png'%t,575,105))):
+            if os.path.exists(f):a=Image.open(f).convert('RGB').crop((int(x*k),int(y*k),int((x+602)*k),int((y+680)*k)));c.paste(a.resize((478,540),Image.LANCZOS),(i*482,0))
+        frame(c).save(O+n+'.png')

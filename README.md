@@ -4,7 +4,7 @@
 
 An interface theme for Starfield: walnut, brass, leather and lamplight, after old libraries and modern mountain lodges. It covers every menu of the game and the HUD, in normal and large text.
 
-Status: 2.8.6, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
+Status: 2.9.0, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
 
 This repository holds the source: the artwork, the scripts that put it into the menus, the main menu's video room, the plugin, the shaders and the installer. The finished menus aren't here because they contain Bethesda's files. You build them from your own copy of the game.
 
@@ -14,6 +14,10 @@ This repository holds the source: the artwork, the scripts that put it into the 
 | ![Inventory](docs/inventory.jpg) | ![Ship](docs/ship.jpg) |
 | ![Skills](docs/skills.jpg) | ![Loading screen](docs/loading-screen.jpg) |
 
+Compact rows:
+
+![Mission log and crew list with compact rows](docs/compact-rows.jpg)
+
 These are renders of the mod's files with sample data, not screenshots.
 
 ## Parts
@@ -21,6 +25,7 @@ These are renders of the mod's files with sample data, not screenshots.
 | Part | Needs |
 |---|---|
 | Menus and HUD, with Libre Franklin as the lettering | nothing else |
+| Compact rows: 14 missions or 11 crew members on one screen, instead of 10 or 6 | nothing else |
 | Fireside room, a 4K video behind the main menu | nothing else |
 | Hearthlight FX: lamplight that follows the mouse, blur behind the menus | [SFSE](https://www.nexusmods.com/starfield/mods/106), [Address Library](https://www.nexusmods.com/starfield/mods/3256), [OSF UI](https://www.nexusmods.com/starfield/mods/17711) 2.x |
 | Warm tone shaders | [Luma](https://www.nexusmods.com/starfield/mods/4821) build ebe4a52, Starfield Shader Injector |
@@ -34,7 +39,7 @@ Two mods can't both supply the same menu. For a mod that needs its own menus and
 | Folder | Contents |
 |---|---|
 | `art/` | Every frame, panel, gauge and badge as a height field, lit in Blender. Finished pictures in `art/out/` |
-| `menus/` | Puts the art into the game's menu movies. `build.sh` runs all steps |
+| `menus/` | Puts the art into the game's menu movies. `build.sh` runs all steps. `compact.py` lowers the rows of the mission log and the crew list |
 | `menus/s1/`, `menus/hl/` | First pass (colours, lettering, buttons) and second pass (panels, gauges, letters, icons) |
 | `menus/font/` | Libre Franklin in the game's font file |
 | `menus/rev/` | Reads from `Starfield.exe` which pictures the game can draw |
@@ -68,7 +73,7 @@ sh menus/build.sh                      # all 63 menus of the first pass's list, 
 sh menus/build.sh inventorymenu.swf    # or only some
 ```
 
-The finished menus are in `/work/core/done`. The last line but one has to say `pictures of ours that could crash: 0`: the game crashes on a picture it has no pipeline for. The [modding notes](https://github.com/drvictorvs/StarfieldModdingNotes) explain why.
+The finished menus are in `/work/core/done`, and the mission log and crew list with compact rows in `/work/core/compact` (built when the two menus are, in both text sizes). For each folder, one of the last lines has to say `pictures of ours that could crash: 0`: the game crashes on a picture it has no pipeline for. The [modding notes](https://github.com/drvictorvs/StarfieldModdingNotes) explain why.
 
 This is the working source, not a polished build system. The list in `menus/s1/stage1.py` names the 63 menus that were built from the game's files in this form. The simpler ones went through the same steps in earlier versions and can be built by name.
 

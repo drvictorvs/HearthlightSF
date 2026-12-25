@@ -4,7 +4,7 @@ Only patches whose licence or author allows it belong in the list."""
 import os,sys,shutil,subprocess,hashlib,re,zlib
 from xml.sax.saxutils import escape as X,quoteattr as Q
 sys.path[:0]=['/work/core'];from diffed import C,M,norm
-V='2.8.6';ART='/work/core/pictures/'
+V='2.9.0';ART='/work/core/pictures/'
 L=lambda *n:[x+s for x in n for s in('','_lrg')]
 swf=lambda *n:['Interface/%s.swf'%x for x in n];gfx=lambda *n:['Interface/%s.gfx'%x for x in n]
 P='SFSE\\Plugins\\';I='Interface\\'
@@ -15,6 +15,7 @@ PATCH=[
  ('Spacefaring Economy','Spacefaring Economy','rbt - S1NDERION',12022,1,swf(*L('spaceshipinfomenu')),'rbt_SpacefaringEconomy.esm','CC','economy','Its ship page with the added trade figures.'),
  ('Transporter','Transporter','drvictorvs',0,1,swf(*L('transportercomponent','transportercountdown','transporter_sf_countdown')),P+'Transporter_SF.dll','','transporter','The menus of the Transporter mod.'),
 ]
+LOW='/work/core/compact/';ROWS=['%s%s.swf'%(n,x) for n in('missionmenu','shipcrewmenu') for x in('','_lrg')]        # menus/compact.py
 FX=lambda k:k.startswith('SFSE/Plugins/HearthlightFX') or k.startswith('SFSE/Plugins/OSF/')
 LI=lambda k:k.startswith('SFSE/Plugins/Liftoff/');SH=lambda k:k.startswith('shadersfx/')
 def put(src,dst):
@@ -40,16 +41,17 @@ def build():
         put(s,W+({'Video/':'Fireside video/'}.get(d,d))+k)
     D=W+'Core/Docs/Hearthlight/';os.makedirs(D);open(D+'Read me.txt','wb').write(crlf(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'Read me.txt'),encoding='utf-8').read()))
     for f in('GPL-3.0.txt','GPL exceptions.txt','Libre Franklin OFL 1.1.txt'):shutil.copyfile('/work/core/pkg/Docs/Hearthlight/'+f,D+f)
+    for f in ROWS:put(LOW+f,W+'Compact rows/Interface/'+f)
     for p in ps:
         for f in p[5]:put(M[f] if f in M else C[f],W+'Patches/%s/'%p[0]+f)
         if p[0]!='Transporter':
             q=W+'Patches/%s/Docs/Hearthlight/'%p[0];os.makedirs(q);open(q+'Patch - %s.txt'%p[0],'wb').write(crlf(note(p)))
     # ---- the pages
     used=set();o=[]
-    def plug(n,desc,folder='',pic='',see='',typ='Optional'):
+    def plug(n,desc,folder='',pic='',see='',typ='Optional',prio=10):
         o.append('          <plugin name=%s>'%Q(n));o.append('            <description>%s</description>'%X(desc))
         if pic:used.add(pic);o.append('            <image path="fomod\\images\\%s.png"/>'%pic)
-        o.append('            <files>'+('<folder source=%s destination="" priority="10"/>'%Q(folder) if folder else '')+'</files>')
+        o.append('            <files>'+('<folder source=%s destination="" priority="%d"/>'%(Q(folder),prio) if folder else '')+'</files>')
         if see:o.append('            <typeDescriptor><dependencyType><defaultType name="Optional"/><patterns><pattern><dependencies operator="And"><fileDependency file=%s state="Active"/></dependencies><type name="Recommended"/></pattern></patterns></dependencyType></typeDescriptor>'%Q(see))
         else:o.append('            <typeDescriptor><type name="%s"/></typeDescriptor>'%typ)
         o.append('          </plugin>')
@@ -62,6 +64,9 @@ def build():
     group('Behind the main menu','SelectExactlyOne')
     plug('Fireside room','A lodge library with a burning fire while it snows outside. 4K, 60 frames per second, 120 MB.\n\nReplaces the main menu video, so leave it out if another mod\'s video should stay.','Fireside video','video',typ='Recommended')
     plug('Keep the current video','The game\'s planet, or the video of another mod.','','keep');eg()
+    group('Rows of the mission log and the crew list','SelectExactlyOne')
+    plug('The game\'s rows','As high as in the game: 10 missions or 6 crew members on one screen.','','rows',typ='Recommended')
+    plug('Compact rows','Lower rows, so 14 missions or 11 crew members fit on one screen. The names keep their size, and there is a version for large text.','Compact rows','rowslow',prio=5);eg()
     es()
     step('Extras');group('Each one needs the mods named in its description','SelectAny')
     plug('Hearthlight FX','Lamplight follows the mouse across the menus, and the view behind them is blurred.\n\nNeeds SFSE, Address Library for SFSE and OSF UI 2.x.','Hearthlight FX','fx',P+'OSFUI.dll')

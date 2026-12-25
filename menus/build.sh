@@ -1,9 +1,10 @@
 #!/bin/sh
 # From the game's own menus to finished ones: build.sh [file ...]. Without names it does every menu in the list of s1/stage1.py.
-# Run ../workspace.sh first and put the inputs named in README.md in place. The result is in /work/core/done.
+# Run ../workspace.sh first and put the inputs named in README.md in place. The result is in /work/core/done,
+# and the mission log and crew list with lower rows in /work/core/compact.
 set -e
 cd /work/core
-rm -rf /work/core/live/Interface/* /work/core/new/Interface/* /work/core/merged /work/core/done /work/core/safe
+rm -rf /work/core/live/Interface/* /work/core/new/Interface/* /work/core/merged /work/core/done /work/core/safe /work/core/low /work/core/compact
 mkdir -p merged done
 python3 s1/stage2.py "$@"                                   # colours, lettering, buttons
 (cd hl && python3 all3.py "$@")                             # panels, gauges, letters, icons
@@ -16,6 +17,12 @@ python3 touch.py done                                       # ship menu strips, 
 if [ -f done/loadingmenu.swf ] && [ -f done/fadermenu.swf ]; then python3 corebadge.py done; fi
 if [ -f done/mainmenu.swf ]; then python3 nologo.py done; fi
 python3 rack.py done core                                   # open container panel, item card
+if [ -f done/shipcrewmenu.swf ]; then python3 crewlook.py done; fi        # skill labels, column heads
 rm -f safe/*; python3 safe.py done safe; [ -z "$(ls safe)" ] || cp safe/* done/          # again, for the new pictures
 if [ $# = 0 ]; then (cd font && python3 run.py); cp new/Interface/fonts_en.* done/; fi       # Libre Franklin
 python3 drawcheck.py done                                   # "could crash" has to be 0
+if [ -f merged/missionmenu_lrg.swf ] && [ -f merged/shipcrewmenu_lrg.swf ]; then            # the lists with lower rows, in /work/core/compact
+  python3 compact.py merged low; python3 resize.py low compact core; python3 crewlook.py compact
+  rm -f safe/*; python3 safe.py compact safe; [ -z "$(ls safe)" ] || cp safe/* compact/
+  python3 drawcheck.py compact
+fi
