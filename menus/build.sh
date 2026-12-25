@@ -22,10 +22,12 @@ python3 room.py done                                        # texts a finer rim 
 python3 dress.py done                                       # the flat blocks that are left become materials
 python3 clear.py done                                       # finer rims where letters come too close
 rm -f safe/*; python3 safe.py done safe; [ -z "$(ls safe)" ] || cp safe/* done/          # again, for the new pictures
+python3 lighter.py done                                     # large grainy pictures lose their last bit
 if [ $# = 0 ]; then (cd font && python3 run.py); cp new/Interface/fonts_en.* done/; fi       # Libre Franklin
 python3 drawcheck.py done                                   # "could crash" has to be 0
 if [ -f merged/missionmenu_lrg.swf ] && [ -f merged/shipcrewmenu_lrg.swf ]; then            # the lists with lower rows, in /work/core/compact
   python3 compact.py merged low; python3 resize.py low compact core; python3 crewlook.py compact; python3 room.py compact; python3 dress.py compact; python3 clear.py compact
   rm -f safe/*; python3 safe.py compact safe; [ -z "$(ls safe)" ] || cp safe/* compact/
+  python3 lighter.py compact
   python3 drawcheck.py compact
 fi

@@ -39,7 +39,7 @@ Two mods can't both supply the same menu. For a mod that needs its own menus and
 | Folder | Contents |
 |---|---|
 | `art/` | Every frame, panel, gauge and badge as a height field, lit in Blender. `signs.py` makes painted boards, dyed leather and rag paper in any colour. Finished pictures in `art/out/` |
-| `menus/` | Puts the art into the game's menu movies. `build.sh` runs all steps. `flat.py` lists the flat blocks of colour that are left, `dress.py` turns them into materials by the rules in `dressrules.py`, `contrast.py` finds letters that stand out less than before. `compact.py` lowers the rows of the mission log and the crew list. `touching.py` measures the room between every text and the borders around it, `clear.py` and `room.py` make room, `extent.py` finds panels of the wrong size |
+| `menus/` | Puts the art into the game's menu movies. `build.sh` runs all steps. `flat.py` lists the flat blocks of colour that are left, `dress.py` turns them into materials by the rules in `dressrules.py`, `contrast.py` finds letters that stand out less than before. `compact.py` lowers the rows of the mission log and the crew list. `touching.py` measures the room between every text and the borders around it, `clear.py` and `room.py` make room, `extent.py` finds panels of the wrong size, `lighter.py` makes the finished files smaller |
 | `menus/s1/`, `menus/hl/` | First pass (colours, lettering, buttons) and second pass (panels, gauges, letters, icons) |
 | `menus/font/` | Libre Franklin in the game's font file |
 | `menus/rev/` | Reads from `Starfield.exe` which pictures the game can draw |

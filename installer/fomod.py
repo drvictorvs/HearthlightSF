@@ -82,9 +82,10 @@ def build():
     for n in used|{'header'}:shutil.copyfile(ART+n+'.png',W+'fomod/images/%s.png'%n)
     shutil.copyfile(ART+'header.png',W+'fomod/screenshot.png');return W
 def pack(W,out):
+    # sorted by file name (qs), a menu and its patches lie side by side and share their pictures
     if os.path.exists(out):os.remove(out)
     z=lambda *a:subprocess.run(['7z','a','-t7z','-bd','-bso0',*a],cwd=W,check=True);rest=[x for x in sorted(os.listdir(W)) if x not in('fomod','Fireside video')]
-    z('-m0=lzma','-mx=5','-ms=on',out,'fomod');z('-m0=lzma','-mx=1','-mfb=32','-md=192m','-ms=on','-mmt=2',out,*rest);z('-m0=copy',out,'Fireside video')
+    z('-m0=lzma','-mx=5','-ms=on',out,'fomod');z('-m0=lzma','-mx=5','-md=192m','-mqs=on','-ms=on','-mmt=2',out,*rest);z('-m0=copy',out,'Fireside video')
 OUT='/work/output/Hearthlight %s - Installer.7z'%V
 if __name__=='__main__':
     W=build()
