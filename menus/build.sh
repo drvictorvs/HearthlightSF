@@ -36,6 +36,9 @@ if [ -n "$(ls dark)" ]; then                                # the same menus on 
   python3 lighter.py dark; python3 steady.py "$GAME" dark; python3 drawcheck.py dark
 fi
 if [ $# = 0 ]; then (cd font && python3 run.py); cp new/Interface/fonts_en.* done/; fi       # Libre Franklin
+W=; for m in inventorymenu containermenu bartermenu; do for x in '' _lrg; do [ ! -f done/$m$x.swf ] || W="$W $m$x.swf"; done; done
+if [ -n "$W" ]; then python3 wide.py done $W; fi             # inventory, containers and trade on screens wider than 16:9 (needs the Flex SDK, see README.md)
+if [ -f done/inventorymenu.swf ]; then python3 widepage.py done/inventorymenu.swf done; fi      # and the frame they load there
 python3 drawcheck.py done                                   # "could crash" has to be 0
 if [ -f merged/missionmenu_lrg.swf ] && [ -f merged/shipcrewmenu_lrg.swf ]; then            # the lists with lower rows, in /work/core/compact
   python3 compact.py merged low; python3 resize.py low compact core; python3 crewlook.py compact; python3 room.py compact; python3 dress.py compact; python3 clear.py compact

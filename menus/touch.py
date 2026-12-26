@@ -64,6 +64,16 @@ from tools22 import mat
 def matend(v):
     _,e=matrix(v,5);return e
 LAMP={};GLOW={};GLOWHOST={}
+def tabs(D):
+    """containers and trade: the names of the other inventories in the title are nearly black in the game, which is lost on dark leather"""
+    for f in('containermenu.swf','containermenu_lrg.swf','bartermenu.swf','bartermenu_lrg.swf'):
+        p=D+'/'+f
+        if not os.path.exists(p):continue
+        src=open(p,'rb').read();hd,ts=unpack(src);n=0;out=[]
+        for t,b,h in ts:
+            if t==37 and b'#1d282f' in b and(b'$CONTAINER' in b or b'$VENDOR' in b) and b.count(b'\x1d\x28\x2f\xff')==1:b=b.replace(b'\x1d\x28\x2f\xff',b'\x96\x82\x62\xff').replace(b'#1d282f',b'#968262');n+=1
+            out.append(h+b)
+        if n:open(p,'wb').write(pack(src,hd,out));print(f,'other tabs',n)
 def lamps(D):
     """lit and unlit lamp shapes of the ship menu, by their use: 22 x 5 units, one picture"""
     for f in('spaceshipinfomenu.swf','spaceshipinfomenu_lrg.swf'):
@@ -75,7 +85,7 @@ def lamps(D):
                 if other:lit|={r['char'] for r in rows if r['char'] in L};GLOW.setdefault(f,set()).update(other);GLOWHOST.setdefault(f,set()).add(k)
         LAMP[f]={k:k in lit for k in L};print(f,LAMP[f],GLOW.get(f),GLOWHOST.get(f))
 if __name__=='__main__':
-    D=sys.argv[1].rstrip('/');lamps(D)
+    D=sys.argv[1].rstrip('/');lamps(D);tabs(D)
     for f in sorted(os.listdir(D)):
         if not f.endswith(('.swf','.gfx')) or f.startswith('fonts'):continue
         r,st=run(open(D+'/'+f,'rb').read(),f)

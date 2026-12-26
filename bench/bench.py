@@ -135,7 +135,8 @@ def ver(b,v=20):
 def method_text(t,name,kind='trait method'):
     L=t.split('\n');i=next(i for i,l in enumerate(L) if l.strip().startswith(kind) and '"%s")'%name in l);s=next(j for j in range(i,len(L)) if L[j].strip()=='method');ind=len(L[s])-len(L[s].lstrip());e=next(j for j in range(s,len(L)) if L[j].strip()=='end ; method' and len(L[j])-len(L[j].lstrip())==ind)
     return textwrap.dedent('\n'.join(L[s:e+1]))+'\n'
-RECT='getlocal0\npushscope\nfindpropstrict QName(PackageNamespace("flash.geom"),"Rectangle")\npushbyte 0\npushbyte 0\npushshort 1920\npushshort 1080\nconstructprop QName(PackageNamespace("flash.geom"),"Rectangle"), 4\nreturnvalue'
+WIDE=max(float(os.environ.get('WIDE') or 0),16/9);EDGE=round((1080*WIDE-1920)/2)      # WIDE=2.3889: the stage of a 3440x1440 screen, 330 units more on each side
+RECT='getlocal0\npushscope\nfindpropstrict QName(PackageNamespace("flash.geom"),"Rectangle")\npushshort %d\npushbyte 0\npushshort %d\npushshort 1080\n'%(-EDGE,1920+2*EDGE)+'constructprop QName(PackageNamespace("flash.geom"),"Rectangle"), 4\nreturnvalue'
 def newcode(m,code,ms=8,lc=None):
     x=[l.strip() for l in m.split('\n')];c=x.index('code');e=next(j for j in range(c,len(x)) if x[j].startswith('end ; code'));h='\n'.join(x[:c+1]);h=re.sub(r'maxstack \d+','maxstack %d'%ms,h)
     if lc:h=re.sub(r'localcount \d+','localcount %d'%lc,h)
@@ -144,7 +145,7 @@ def newcode(m,code,ms=8,lc=None):
 def hook(path,out,data,delay=300):
     """provider data from JSON, a real stage rectangle"""
     data={k:dict(v,__d=v.get('__d',delay)) for k,v in data.items()}
-    key=hashlib.sha1(raw(path)+json.dumps(data,sort_keys=True).encode()+b'%d5'%delay).hexdigest();c=CACHE+key+'.swf'
+    key=hashlib.sha1(raw(path)+json.dumps(data,sort_keys=True).encode()+b'%d5'%delay+(b'w%d'%EDGE if EDGE else b'')).hexdigest();c=CACHE+key+'.swf'
     if not os.path.exists(c):
         w='/work/bench/w_'+key[:8]+'.swf';open(w,'wb').write(raw(path));b,A=P.bodies(w);D='Shared.AS3.Data.BSUIDataManager';t=P.export(w,D,'/work/ffdec/pq'+key[:6]);ns=re.search(r'QName\((PrivateNamespace\([^)]*\)),"GetInstance"\)',t)[1]
         g=method_text(t,'GetDataFromClient');J=json.dumps(data,ensure_ascii=True).replace('\\','\\\\').replace('"','\\"')
@@ -161,7 +162,7 @@ def hook(path,out,data,delay=300):
     shutil.copyfile(c,out)
 class Menu:
     def __init__(s,ed,entry,data,name,over={},texts={},bg='#000',size=(2560,1440),delay=300,wait=3500,extra=(),first=False):
-        s.ed,s.entry,s.name,s.bg,s.size,s.wait,s.over,s.texts=ed,entry,name,bg,size,wait,over,texts;s.gfx=entry.endswith('.gfx');s.data=data;s.delay=delay;s.extra=extra;s.first=first;s.dir='/work/bench/run_%s/'%name;shutil.rmtree(s.dir,ignore_errors=True);os.makedirs(s.dir)
+        size=(round(size[1]*WIDE),size[1]) if EDGE else size;s.ed,s.entry,s.name,s.bg,s.size,s.wait,s.over,s.texts=ed,entry,name,bg,size,wait,over,texts;s.gfx=entry.endswith('.gfx');s.data=data;s.delay=delay;s.extra=extra;s.first=first;s.dir='/work/bench/run_%s/'%name;shutil.rmtree(s.dir,ignore_errors=True);os.makedirs(s.dir)
         hook(over.get(entry) or ED[ed]+entry,s.dir+entry.replace('.gfx','.swf'),data,delay)
     def serve(s):
         M=s;base=ED[s.ed];low={f.lower():base+f for f in os.listdir(base)};low={**{f.lower():os.path.join(d,f) for x in s.extra for d,_,F in os.walk(x) for f in F if f.lower() not in low},**low}
@@ -195,7 +196,7 @@ class Menu:
     def shoot(s,steps=(),out=None):
         """steps: callables(page) or (x,y,'move'|'click') in stage units, or seconds"""
         from playwright.sync_api import sync_playwright
-        port=s.serve();k=s.size[0]/1920;s.logs=[]
+        port=s.serve();k=s.size[1]/1080;s.logs=[]
         with sync_playwright() as p:
             b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);pg=b.new_page(viewport=dict(width=s.size[0],height=s.size[1]));pg.on('console',lambda m:s.logs.append(m.text));pg.goto(f'http://127.0.0.1:{port}/index.html');pg.wait_for_timeout(s.wait)
             for q in steps:
@@ -203,7 +204,7 @@ class Menu:
                 elif isinstance(q,str):pg.screenshot(path=q,omit_background=s.bg=='transparent')
                 elif isinstance(q,(int,float)):pg.wait_for_timeout(int(q*1000))
                 else:
-                    pg.mouse.move(q[0]*k,q[1]*k,steps=3)
+                    pg.mouse.move((q[0]+EDGE)*k,q[1]*k,steps=3)
                     if len(q)>2 and q[2]=='click':pg.wait_for_timeout(250);pg.mouse.down();pg.wait_for_timeout(120);pg.mouse.up()
                     pg.wait_for_timeout(400)
             pg.screenshot(path=out or '/work/bench/%s.png'%s.name,omit_background=s.bg=='transparent');b.close()

@@ -4,7 +4,7 @@ Only patches whose licence or author allows it belong in the list."""
 import os,sys,shutil,subprocess,hashlib,re,zlib
 from xml.sax.saxutils import escape as X,quoteattr as Q
 sys.path[:0]=['/work/core'];from diffed import C,M,norm
-V='2.12.0';ART='/work/core/pictures/'
+V='2.13.0';ART='/work/core/pictures/'
 L=lambda *n:[x+s for x in n for s in('','_lrg')]
 swf=lambda *n:['Interface/%s.swf'%x for x in n];gfx=lambda *n:['Interface/%s.gfx'%x for x in n]
 P='SFSE\\Plugins\\';I='Interface\\'
@@ -23,7 +23,7 @@ OVER={'Skill Menu UI Overhaul':'/work/output/skillmenu/','Enhanced Subtitles':'/
 def source(p,f):
     q=OVER.get(p[0],'')+f.split('/')[-1];return q if p[0] in OVER and os.path.isfile(q) else M[f] if f in M else C[f]
 FX=lambda k:k.startswith('SFSE/Plugins/HearthlightFX') or k.startswith('SFSE/Plugins/OSF/')
-LI=lambda k:k.startswith('SFSE/Plugins/Liftoff/');SH=lambda k:k.startswith('shadersfx/')
+LI=lambda k:k.startswith('SFSE/Plugins/Liftoff/');WI=lambda k:k.startswith('SFSE/Plugins/HearthlightWide');SH=lambda k:k.startswith('shadersfx/')
 def put(src,dst):
     os.makedirs(os.path.dirname(dst),exist_ok=True);shutil.copyfile(src,dst)
     b=open(dst,'rb').read()
@@ -44,7 +44,7 @@ def build():
     ps=[p for p in PATCH if p[4]];own={f for p in PATCH for f in p[5] if p[0]=='Transporter'}
     for k,s in C.items():
         if k.startswith('Docs/'):continue
-        d='Video/' if k.startswith('Video/') else 'Hearthlight FX/' if FX(k) else 'Liftoff theme/' if LI(k) else 'Warm tone shaders/' if SH(k) else None if k in own else 'Core/'
+        d='Video/' if k.startswith('Video/') else 'Hearthlight FX/' if FX(k) else 'Liftoff theme/' if LI(k) else 'Ultrawide inventory/' if WI(k) else 'Warm tone shaders/' if SH(k) else None if k in own else 'Core/'
         if d is None:continue
         put(s,W+({'Video/':'Fireside video/'}.get(d,d))+k)
     D=W+'Core/Docs/Hearthlight/';os.makedirs(D);open(D+'Read me.txt','wb').write(crlf(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'Read me.txt'),encoding='utf-8').read()))
@@ -81,6 +81,7 @@ def build():
     plug('Dark leather','Light ink on dark leather for the same menus, in the colours of each faction.','Dark pages','pagedark',typ='Optional',prio=5);eg()
     es()
     step('Extras');group('Each one needs the mods named in its description','SelectAny')
+    plug('Ultrawide inventory','For screens wider than 16:9. The game shows the inventory, containers and trade between black bars. This small plugin takes them away, and the page, the list and the item card spread over the whole width. On 32:9 they stop a little beyond 21:9, so that everything stays in sight.\n\nNeeds SFSE. Leave it out on a 16:9 screen, where nothing changes. Native Ultrawide Menus (Nexus mod 9410) does the same for these menus. If you use it, leave this out and let Hearthlight win.','Ultrawide inventory','wide')
     plug('Hearthlight FX','Lamplight follows the mouse across the menus, and the view behind them is blurred.\n\nNeeds SFSE, Address Library for SFSE and OSF UI 2.x.','Hearthlight FX','fx',P+'OSFUI.dll')
     plug('Warm tone shaders','The greys the menus still draw by themselves take a warm tone, and 1080p menu videos get a frosted pane.\n\nNeeds Luma (build ebe4a52) and Starfield Shader Injector. Leave this out with any other build of Luma.','Warm tone shaders','shaders')
     plug('Theme for Liftoff','Liftoff\'s progress box, drawn to match the loading screen.\n\nNeeds Liftoff 1.2.0 or later.','Liftoff theme','liftoff',P+'Liftoff.dll');eg();es()

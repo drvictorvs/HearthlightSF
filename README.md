@@ -4,7 +4,7 @@
 
 An interface theme for Starfield: walnut, brass, leather and lamplight, after old libraries and modern mountain lodges. It covers every menu of the game and the HUD, in normal and large text.
 
-Status: 2.12.0, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
+Status: 2.13.0, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
 
 This repository holds the source: the artwork, the scripts that put it into the menus, the main menu's video room, the plugin, the shaders and the installer. The finished menus aren't here because they contain Bethesda's files. You build them from your own copy of the game.
 
@@ -23,6 +23,10 @@ Light and dark pages:
 ![Research laboratory, mission board and terminal on light paper](docs/pages-light.jpg)
 ![The same on dark leather](docs/pages-dark.jpg)
 
+Inventory and trade on an ultrawide screen:
+
+![The inventory at 3440 x 1440 with and without the plugin, and the trade menu](docs/ultrawide.jpg)
+
 Patch for Skill Menu UI Overhaul:
 
 ![Skill Menu UI Overhaul before and after](docs/skill-menu-ui-overhaul.jpg)
@@ -36,6 +40,7 @@ These are renders of the mod's files with sample data, not screenshots.
 | Menus and HUD, with Libre Franklin as the lettering | nothing else |
 | Compact rows: 14 missions or 11 crew members on one screen, instead of 10 or 6 | nothing else |
 | Dark pages: light ink on dark leather for the research laboratory, mission boards, terminals and kiosks, data slates and the character creator | nothing else |
+| Ultrawide inventory: on screens wider than 16:9, no black bars beside the inventory, containers and trade, and a layout for the whole width | [SFSE](https://www.nexusmods.com/starfield/mods/106), or [Native Ultrawide Menus](https://www.nexusmods.com/starfield/mods/9410) with Hearthlight winning over it |
 | Fireside room, a 4K video behind the main menu | nothing else |
 | Hearthlight FX: lamplight that follows the mouse, blur behind the menus | [SFSE](https://www.nexusmods.com/starfield/mods/106), [Address Library](https://www.nexusmods.com/starfield/mods/3256), [OSF UI](https://www.nexusmods.com/starfield/mods/17711) 2.x |
 | Warm tone shaders | [Luma](https://www.nexusmods.com/starfield/mods/4821) build ebe4a52, Starfield Shader Injector |
@@ -49,12 +54,12 @@ Two mods can't both supply the same menu. For a mod that needs its own menus and
 | Folder | Contents |
 |---|---|
 | `art/` | Every frame, panel, gauge and badge as a height field, lit in Blender. `signs.py` makes painted boards, dyed leather and rag paper in any colour. Finished pictures in `art/out/` |
-| `menus/` | Puts the art into the game's menu movies. `build.sh` runs all steps. `flat.py` lists the flat blocks of colour that are left, `dress.py` turns them into materials by the rules in `dressrules.py`, `contrast.py` finds letters that stand out less than before. `night.py` makes the dark pages: it turns paper into dyed leather, then looks at every letter, line and sign on its new ground and lights up what would be lost. `steady.py` makes sure that every place in a menu keeps one child through all states, because scripts lose hold of a child that is replaced. `benches.py` teaches StarUI Workbench the theme's colours, on your own copy of it. `compact.py` lowers the rows of the mission log and the crew list. `badge.py` recolours the skill badges' outline and name plate from the menu's own class. `subtitles.py` lets Hearthlight's HUD messages show the subtitles of Enhanced Subtitles. `touching.py` measures the room between every text and the borders around it, `clear.py` and `room.py` make room, `extent.py` finds panels of the wrong size, `lighter.py` makes the finished files smaller |
+| `menus/` | Puts the art into the game's menu movies. `build.sh` runs all steps. `flat.py` lists the flat blocks of colour that are left, `dress.py` turns them into materials by the rules in `dressrules.py`, `contrast.py` finds letters that stand out less than before. `night.py` makes the dark pages: it turns paper into dyed leather, then looks at every letter, line and sign on its new ground and lights up what would be lost. `steady.py` makes sure that every place in a menu keeps one child through all states, because scripts lose hold of a child that is replaced. `benches.py` teaches StarUI Workbench the theme's colours, on your own copy of it. `compact.py` lowers the rows of the mission log and the crew list. `badge.py` recolours the skill badges' outline and name plate from the menu's own class. `subtitles.py` lets Hearthlight's HUD messages show the subtitles of Enhanced Subtitles. `wide.py` gives the inventory, container and trade menus a class of our own (`wide/HearthlightPage.as`) that spreads them over a wide screen, and `widepage.py` draws the frame for it. `touching.py` measures the room between every text and the borders around it, `clear.py` and `room.py` make room, `extent.py` finds panels of the wrong size, `lighter.py` makes the finished files smaller |
 | `menus/s1/`, `menus/hl/` | First pass (colours, lettering, buttons) and second pass (panels, gauges, letters, icons) |
 | `menus/font/` | Libre Franklin in the game's font file |
 | `menus/rev/` | Reads from `Starfield.exe` which pictures the game can draw |
 | `fireside/` | The room behind the main menu: Blender scene, fire simulation, Bink video writer. `Notes.txt` has the steps |
-| `plugin/`, `shaders/` | Hearthlight FX and the two shaders |
+| `plugin/`, `shaders/` | Hearthlight FX and the two shaders. `plugin/wide/` is HearthlightWide, which takes one flag from three of the game's menus while the window is wider than 16:9, so that the game doesn't put them between black bars. It finds the places by their bytes and doesn't depend on the game's version |
 | `transit-report/` | Scripts and pictures of the Transit Report patch, and what changed from the original |
 | `skill-menu-ui-overhaul/` | The patch for that mod, which draws its menu by script: `as3/` is a class of our own that lays painted pieces into its sprites, `script.py` adds the calls to its methods, `pieces.py` makes the pieces and adds them with the class. It also handles Fields of Expertise, which is built on that menu and adds pages of its own |
 | `liftoff-theme/` | The theme for Liftoff, ready to use |
@@ -100,18 +105,18 @@ sh skill-menu-ui-overhaul/build.sh "/work/input/mods/Skill Menu UI Overhaul/Inte
 
 With the folder of Fields of Expertise 0.4 it makes the patch for that mod. That one isn't in the public installer.
 
-Both need a Flex SDK as `/work/flex/lib/flex_sdk` and `playerglobal.swc` 11.1 in `/work/flex/` (npm packages `flex-sdk` and `playerglobal`). `build.sh` in `menus/` puts the files for Enhanced Subtitles in `/work/core/subtitles`.
+These and the wide layout of the inventory need a Flex SDK as `/work/flex/lib/flex_sdk` and `playerglobal.swc` 11.1 in `/work/flex/` (npm packages `flex-sdk` and `playerglobal`). `build.sh` in `menus/` puts the files for Enhanced Subtitles in `/work/core/subtitles`.
 
 To change artwork, run a script in `/work/art` (for example `python3 ring.py`) and build again. The scripts that render need the photos listed under Credits in `/work/art/src/`.
 
-The plugin needs Visual Studio 2022 or later, CommonLibSF, spdlog 1.16.0 and JSON for Modern C++ 3.12.0. Set the folders at the top of `plugin/build.cmd` and run it. The shaders are compiled with the DirectX Shader Compiler:
+Hearthlight FX needs Visual Studio 2022 or later, CommonLibSF, spdlog 1.16.0 and JSON for Modern C++ 3.12.0. Set the folders at the top of `plugin/build.cmd` and run it. `plugin/wide/build.sh` makes HearthlightWide with MinGW-w64 and, if Wine is there, tests it in a small program that has the game's three instructions. The shaders are compiled with the DirectX Shader Compiler:
 
 ```
 dxc -T ps_6_6 -E PS -HV 2021 -WX -O3 -Fo ScaleformComposite_1FEAC_ps.bin ScaleformComposite_1FEAC.hlsl
 dxc -T ps_6_6 -E PS -WX -O3 -Fo BinkMovie_1FEAD_ps.bin BinkMovie_1FEAD.hlsl
 ```
 
-`bench/fresh.py` changes a movie so that Ruffle treats a replaced child as the game does. `pages.py` shows the laboratory, boards, terminals and slates, `workbench.py` the spacesuit workbench of StarUI Workbench, and `skillmenu.py` the menu of Skill Menu UI Overhaul with any clicks you list. For Fields of Expertise, `fields.py` first puts a class into the file that answers in place of the mod's plugin. `subs.py` shows a subtitle; Ruffle refuses the class of Enhanced Subtitles until its two `AdjustPositioningAndSize` methods return the same type.
+`WIDE=2.3889 python3 bench/wide.py core inventory out.png` shows the inventory as on a 3440x1440 screen. `container` and `barter` are the other two menus, `star` in place of `core` takes StarUI Inventory's, and without `WIDE` the screen is 16:9. `bench/fresh.py` changes a movie so that Ruffle treats a replaced child as the game does. `pages.py` shows the laboratory, boards, terminals and slates, `workbench.py` the spacesuit workbench of StarUI Workbench, and `skillmenu.py` the menu of Skill Menu UI Overhaul with any clicks you list. For Fields of Expertise, `fields.py` first puts a class into the file that answers in place of the mod's plugin. `subs.py` shows a subtitle; Ruffle refuses the class of Enhanced Subtitles until its two `AdjustPositioningAndSize` methods return the same type.
 
 The bench also needs `playwright`, Google Chrome, [Ruffle](https://ruffle.rs) as `/work/ruffle/node_modules/@ruffle-rs/ruffle` and the game's `interface` folder as `/work/bench/van`. The installer test needs `lxml` and `pyfomod`.
 
@@ -125,7 +130,7 @@ The bench also needs `playwright`, Google Chrome, [Ruffle](https://ruffle.rs) as
 - Spacefaring Economy by rbt - S1NDERION (CC BY-SA 4.0)
 - [Skill Menu UI Overhaul](https://www.nexusmods.com/starfield/mods/18393) by LX6R (patch made with permission)
 - [Enhanced Subtitles](https://www.nexusmods.com/starfield/mods/1914) by Seb263. The patch contains nothing of it
-- [Luma](https://github.com/EndlesslyFlowering/Starfield-Luma) by Ersh, Pumbo, Nukem, Lilium and ShortFuse, and [CommonLibSF](https://github.com/libxse/commonlibsf) (GPL-3.0 with exceptions)
+- [Luma](https://github.com/EndlesslyFlowering/Starfield-Luma) by Ersh, Pumbo, Nukem, Lilium and ShortFuse, and [CommonLibSF](https://github.com/libxse/commonlibsf) (GPL-3.0 with exceptions). The plugin interface of [SFSE](https://github.com/ianpatt/sfse), by Ian Patterson (MIT)
 - Tables of the Bink format: [FFmpeg](https://ffmpeg.org) (LGPL 2.1 or later)
 
 Made with Claude (Anthropic) and ChatGPT/Codex (OpenAI).
