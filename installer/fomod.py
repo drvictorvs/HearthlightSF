@@ -4,7 +4,7 @@ Only patches whose licence or author allows it belong in the list."""
 import os,sys,shutil,subprocess,hashlib,re,zlib
 from xml.sax.saxutils import escape as X,quoteattr as Q
 sys.path[:0]=['/work/core'];from diffed import C,M,norm
-V='2.11.0';ART='/work/core/pictures/'
+V='2.12.0';ART='/work/core/pictures/'
 L=lambda *n:[x+s for x in n for s in('','_lrg')]
 swf=lambda *n:['Interface/%s.swf'%x for x in n];gfx=lambda *n:['Interface/%s.gfx'%x for x in n]
 P='SFSE\\Plugins\\';I='Interface\\'
@@ -14,9 +14,14 @@ PATCH=[
  ('OSF Settings','OSF Settings','ozooma10',18326,1,swf(*L('osfsettingsmenu')),P+'OSFSettings.dll','GPL','osf','Cream lettering in place of white. The rest of its page already takes this look from the game\'s settings menu.'),
  ('Spacefaring Economy','Spacefaring Economy','rbt - S1NDERION',12022,1,swf(*L('spaceshipinfomenu')),'rbt_SpacefaringEconomy.esm','CC','economy','Its ship page with the added trade figures.'),
  ('Transporter','Transporter','drvictorvs',0,1,swf(*L('transportercomponent','transportercountdown','transporter_sf_countdown')),P+'Transporter_SF.dll','','transporter','The menus of the Transporter mod.'),
+ ('Enhanced Subtitles','Enhanced Subtitles','Seb263',1914,1,gfx(*L('hudmessagesmenu'))+['Interface/Enhanced Subtitles - My Edits.ini'],I+'Enhanced Subtitles.ini','OWN','','Its subtitles, with Hearthlight\'s messages and quest notices around them. Brings its own Enhanced Subtitles - My Edits.ini for the colours of the text.'),
+ ('Skill Menu UI Overhaul','Skill Menu UI Overhaul','LX6R',18393,1,swf(*L('skillsmenu')),I+'SkillsMenuRedesign.ini','YES','skillmenu','Its skill menu in leather, mahogany and brass. Made from version 1.5.0.'),
 ]
 LOW='/work/core/compact/';ROWS=['%s%s.swf'%(n,x) for n in('missionmenu','shipcrewmenu') for x in('','_lrg')]        # menus/compact.py
 NIGHT='/work/core/dark/';PAGES=sorted(os.listdir(NIGHT))        # menus/night.py
+OVER={'Skill Menu UI Overhaul':'/work/output/skillmenu/','Enhanced Subtitles':'/work/core/subtitles/'}        # skill-menu-ui-overhaul/build.sh, menus/subtitles.py
+def source(p,f):
+    q=OVER.get(p[0],'')+f.split('/')[-1];return q if p[0] in OVER and os.path.isfile(q) else M[f] if f in M else C[f]
 FX=lambda k:k.startswith('SFSE/Plugins/HearthlightFX') or k.startswith('SFSE/Plugins/OSF/')
 LI=lambda k:k.startswith('SFSE/Plugins/Liftoff/');SH=lambda k:k.startswith('shadersfx/')
 def put(src,dst):
@@ -31,6 +36,8 @@ def note(p):
     if lic=='GPL':t+=['','LICENCE','The files are under the GNU GPL 3.0, like the original.' if k!='Transit Report' else 'The files are under the GNU GPL 3.0 or later, like the original\'s code.',
         {'Transit Report':'Changed: the look, the layout of the loading screen and its scripts, and\nHearthlight\'s own badge. The original\'s artwork is not included.','OSF Settings':'Changed: the colour of the lettering. Its scripts are as they were.'}[k],'The source of the changes is at github.com/drvictorvs/HearthlightSF.','The licence is in Docs\\Hearthlight\\GPL-3.0.txt.']+(['github.com/JerKnuts/Transit-Report'] if k=='Transit Report' else ['github.com/ozooma10/osf-settings'])
     if lic=='CC':t+=['','LICENCE','The files are under Creative Commons Attribution-ShareAlike 4.0, like the','original: creativecommons.org/licenses/by-sa/4.0','Changed: the look of the ship information menu.']
+    if lic=='OWN':t+=['','The two menu files are Hearthlight\'s own, made from the game\'s files. They load','the subtitles from the original mod and contain nothing of it.']
+    if lic=='YES':t+=['','Made from the files of version 1.5.0 and shared with LX6R\'s permission.','Changed: the look. The menu works as before.']
     return '\n'.join(t)+'\n'
 def build():
     W='/work/core/fomod/';shutil.rmtree(W,ignore_errors=True);os.makedirs(W+'fomod/images')
@@ -45,7 +52,7 @@ def build():
     for f in ROWS:put(LOW+f,W+'Compact rows/Interface/'+f)
     for f in PAGES:put(NIGHT+f,W+'Dark pages/Interface/'+f)
     for p in ps:
-        for f in p[5]:put(M[f] if f in M else C[f],W+'Patches/%s/'%p[0]+f)
+        for f in p[5]:put(source(p,f),W+'Patches/%s/'%p[0]+f)
         if p[0]!='Transporter':
             q=W+'Patches/%s/Docs/Hearthlight/'%p[0];os.makedirs(q);open(q+'Patch - %s.txt'%p[0],'wb').write(crlf(note(p)))
     # ---- the pages

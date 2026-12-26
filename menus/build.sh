@@ -26,6 +26,10 @@ python3 clear.py done                                       # finer rims where l
 rm -f safe/*; python3 safe.py done safe; [ -z "$(ls safe)" ] || cp safe/* done/          # again, for the new pictures
 python3 lighter.py done                                     # large grainy pictures lose their last bit
 python3 steady.py "$GAME" done                              # every place keeps its one child, as in the game's own file
+for x in '' _lrg; do                                        # the badges' blue outline and grey name plate; the game's file with the subtitles of Enhanced Subtitles
+  [ ! -f done/skillsmenu$x.swf ] || python3 badge.py done/skillsmenu$x.swf
+done
+if [ -f done/hudmessagesmenu.gfx ] && [ -f done/hudmessagesmenu_lrg.gfx ]; then mkdir -p subtitles; python3 subtitles.py done subtitles; fi
 if [ -n "$(ls dark)" ]; then                                # the same menus on dark leather
   python3 night.py dark; python3 clear.py dark; python3 night.py --ink dark
   rm -f safe/*; python3 safe.py dark safe; [ -z "$(ls safe)" ] || cp safe/* dark/

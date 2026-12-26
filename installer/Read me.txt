@@ -1,4 +1,4 @@
-HEARTHLIGHT 2.11.0
+HEARTHLIGHT 2.12.0
 An interface theme for Starfield 1.16.244 (English): walnut, brass,
 leather and lamplight, after old libraries and modern mountain lodges.
 
@@ -58,6 +58,12 @@ CREDITS - PATCHES
       nexusmods.com/starfield/mods/12022
       creativecommons.org/licenses/by-sa/4.0
       Changed here: the look of the ship information menu.
+  Skill Menu UI Overhaul, by LX6R (with permission)
+      nexusmods.com/starfield/mods/18393
+      Changed here: the look.
+  Enhanced Subtitles, by Seb263
+      nexusmods.com/starfield/mods/1914
+      The patch loads that mod's subtitles and contains nothing of it.
 
 CREDITS - SHADERS AND PLUGIN
   Luma, by Ersh, Pumbo, Nukem, Lilium and ShortFuse (GPL-3.0)
