@@ -4,7 +4,7 @@
 
 An interface theme for Starfield: walnut, brass, leather and lamplight, after old libraries and modern mountain lodges. It covers every menu of the game and the HUD, in normal and large text.
 
-Status: 2.12.1, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
+Status: 2.12.0, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
 
 This repository holds the source: the artwork, the scripts that put it into the menus, the main menu's video room, the plugin, the shaders and the installer. The finished menus aren't here because they contain Bethesda's files. You build them from your own copy of the game.
 
