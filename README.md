@@ -4,7 +4,7 @@
 
 An interface theme for Starfield: walnut, brass, leather and lamplight, after old libraries and modern mountain lodges. It covers every menu of the game and the HUD, in normal and large text.
 
-Status: 2.12.0, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
+Status: 2.12.1, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
 
 This repository holds the source: the artwork, the scripts that put it into the menus, the main menu's video room, the plugin, the shaders and the installer. The finished menus aren't here because they contain Bethesda's files. You build them from your own copy of the game.
 
@@ -56,7 +56,7 @@ Two mods can't both supply the same menu. For a mod that needs its own menus and
 | `fireside/` | The room behind the main menu: Blender scene, fire simulation, Bink video writer. `Notes.txt` has the steps |
 | `plugin/`, `shaders/` | Hearthlight FX and the two shaders |
 | `transit-report/` | Scripts and pictures of the Transit Report patch, and what changed from the original |
-| `skill-menu-ui-overhaul/` | The patch for that mod, which draws its menu by script: `as3/` is a class of our own that lays painted pieces into its sprites, `script.py` adds the calls to its methods, `pieces.py` makes the pieces and adds them with the class |
+| `skill-menu-ui-overhaul/` | The patch for that mod, which draws its menu by script: `as3/` is a class of our own that lays painted pieces into its sprites, `script.py` adds the calls to its methods, `pieces.py` makes the pieces and adds them with the class. It also handles Fields of Expertise, which is built on that menu and adds pages of its own |
 | `liftoff-theme/` | The theme for Liftoff, ready to use |
 | `installer/` | Writes and tests the FOMOD installer |
 | `bench/` | Runs whole menus outside the game with sample data |
@@ -98,7 +98,9 @@ The patch for Skill Menu UI Overhaul is built from the mod's own two files, vers
 sh skill-menu-ui-overhaul/build.sh "/work/input/mods/Skill Menu UI Overhaul/Interface" /work/output/skillmenu
 ```
 
-It needs a Flex SDK as `/work/flex/lib/flex_sdk` and `playerglobal.swc` 11.1 in `/work/flex/` (npm packages `flex-sdk` and `playerglobal`). `build.sh` in `menus/` puts the files for Enhanced Subtitles in `/work/core/subtitles`.
+With the folder of Fields of Expertise 0.4 it makes the patch for that mod. That one isn't in the public installer.
+
+Both need a Flex SDK as `/work/flex/lib/flex_sdk` and `playerglobal.swc` 11.1 in `/work/flex/` (npm packages `flex-sdk` and `playerglobal`). `build.sh` in `menus/` puts the files for Enhanced Subtitles in `/work/core/subtitles`.
 
 To change artwork, run a script in `/work/art` (for example `python3 ring.py`) and build again. The scripts that render need the photos listed under Credits in `/work/art/src/`.
 
@@ -109,7 +111,7 @@ dxc -T ps_6_6 -E PS -HV 2021 -WX -O3 -Fo ScaleformComposite_1FEAC_ps.bin Scalefo
 dxc -T ps_6_6 -E PS -WX -O3 -Fo BinkMovie_1FEAD_ps.bin BinkMovie_1FEAD.hlsl
 ```
 
-`bench/fresh.py` changes a movie so that Ruffle treats a replaced child as the game does. `pages.py` shows the laboratory, boards, terminals and slates, `workbench.py` the spacesuit workbench of StarUI Workbench, and `skillmenu.py` the menu of Skill Menu UI Overhaul with any clicks you list. `subs.py` shows a subtitle; Ruffle refuses the class of Enhanced Subtitles until its two `AdjustPositioningAndSize` methods return the same type.
+`bench/fresh.py` changes a movie so that Ruffle treats a replaced child as the game does. `pages.py` shows the laboratory, boards, terminals and slates, `workbench.py` the spacesuit workbench of StarUI Workbench, and `skillmenu.py` the menu of Skill Menu UI Overhaul with any clicks you list. For Fields of Expertise, `fields.py` first puts a class into the file that answers in place of the mod's plugin. `subs.py` shows a subtitle; Ruffle refuses the class of Enhanced Subtitles until its two `AdjustPositioningAndSize` methods return the same type.
 
 The bench also needs `playwright`, Google Chrome, [Ruffle](https://ruffle.rs) as `/work/ruffle/node_modules/@ruffle-rs/ruffle` and the game's `interface` folder as `/work/bench/van`. The installer test needs `lxml` and `pyfomod`.
 

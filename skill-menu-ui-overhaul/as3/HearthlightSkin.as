@@ -7,9 +7,11 @@ package
    import flash.display.Sprite;
    import flash.events.MouseEvent;
    import flash.geom.ColorTransform;
+   import flash.text.TextField;
+   import flash.text.TextFormat;
 
    /**
-    * Hearthlight's look for Skill Menu UI Overhaul. The menu draws its panels, rows and gauges as flat shapes in its own sprites.
+    * Hearthlight's look for Skill Menu UI Overhaul and for Fields of Expertise, which is built on it. The menu draws its panels, rows and gauges as flat shapes in its own sprites.
     * After it has drawn one, it calls the function here for that part: the flat drawing goes, and a painted piece is laid into the same sprite, behind everything else in it.
     */
    public class HearthlightSkin extends Sprite
@@ -22,6 +24,8 @@ package
       private static const HEAD:Array = [HearthlightHead0,HearthlightHead1,HearthlightHead2,HearthlightHead3,HearthlightHead4,HearthlightHead5,HearthlightHead6];
       private static const SPINE:Array = [HearthlightSpine0,HearthlightSpine1,HearthlightSpine2,HearthlightSpine3,HearthlightSpine4,HearthlightSpine5,HearthlightSpine6];
       private static const BAND:Array = [HearthlightBand0,HearthlightBand1,HearthlightBand2,HearthlightBand3,HearthlightBand4];
+
+      private static const METAL:Array = [null,HearthlightBronze,HearthlightSilver,HearthlightGold,HearthlightDiamond,HearthlightOnyx];
 
       public function HearthlightSkin()
       {
@@ -304,6 +308,139 @@ package
             }
             i++;
          }
+      }
+
+      // ---- what Fields of Expertise adds
+
+      /** an empty layer for marks on a piece that is drawn afterwards */
+      public static function fresh(host:Sprite) : Graphics
+      {
+         var g:Graphics = pen(host);
+         g.clear();
+         return g;
+      }
+
+      /** the bar on the right edge of a category: bronze, silver, gold, diamond, onyx */
+      public static function metal(host:Sprite, grade:int, x:Number, y:Number, h:Number) : void
+      {
+         if(grade < 1)
+         {
+            drop(host,"metal");
+         }
+         else
+         {
+            piece(host,"metal",METAL[Math.min(5,grade)],1,x,y < 3 ? y + 3 : y,7,y < 3 ? h - 6 : h);
+         }
+      }
+
+      /** the game's level patch beside the category's name: a little smaller, clear of the bar on its left, and in calmer enamel. Parts that the mod has coloured itself keep their colour */
+      public static function level(list:Array, category:int) : void
+      {
+         var i:int = 0;
+         var b:DisplayObjectContainer = list == null || category < 1 || category > list.length ? null : list[category - 1] as DisplayObjectContainer;
+         if(b == null)
+         {
+            return;
+         }
+         b.x = 32.5;
+         b.scaleX = b.scaleY = 0.19;
+         while(i < b.numChildren)
+         {
+            if(b.getChildAt(i).transform.colorTransform.redMultiplier > 0.99)
+            {
+               b.getChildAt(i).transform.colorTransform = new ColorTransform(0.84,0.86,0.8,1);
+            }
+            i++;
+         }
+      }
+
+      /** the way to the next level of the category */
+      public static function gauge(host:Sprite, x:Number, y:Number, w:Number, percent:Number, color:uint) : void
+      {
+         tube(host,"gauge",0,x + 6,y,w - 14,4,percent / 100,color);
+      }
+
+      /** the buttons for the bonuses (three lines) and the log (three lines with bullets) */
+      public static function icon(host:Sprite, hover:Boolean, on:Boolean, bullets:Boolean) : void
+      {
+         var i:int = 0;
+         bare(host,30,30);
+         light(piece(host,"box",hover || on ? HearthlightLeaf : HearthlightPlate,0,-2,-2,34,34),on && !hover ? 0.86 : 1);
+         var g:Graphics = leaf(host,"icon",1);
+         g.clear();
+         g.beginFill(hover || on ? INK : CREAM,1);
+         while(i < 3)
+         {
+            if(bullets)
+            {
+               g.drawRect(8,8.75 + i * 5.25,2.5,2);
+               g.drawRect(12.5,8.75 + i * 5.25,9.5,2);
+            }
+            else
+            {
+               g.drawRect(8,8.75 + i * 5.25,14,2);
+            }
+            i++;
+         }
+         g.endFill();
+      }
+
+      /** the bonus button goes with the log button. Opened from the narrow layout, the log leaves the other one where it stood */
+      public static function beside(bonus:Sprite, log:Sprite) : void
+      {
+         if(bonus != null)
+         {
+            bonus.x = log.x - 40;
+         }
+      }
+
+      /** the page with the bonuses or the log, and the one that lies on it to choose a bonus */
+      public static function page(host:Sprite, w:Number, h:Number, category:int) : void
+      {
+         detail(host,w,h,true,category);
+         var g:Graphics = pen(host);
+         g.beginFill(BRASS,0.45);
+         g.drawRect(14,74,w - 28,1);
+         g.endFill();
+      }
+
+      /** a button: 0 gold leaf, 1 dark (nothing to press), 2 mahogany */
+      public static function action(host:Sprite, w:Number, style:int, hover:Boolean) : void
+      {
+         var cls:Class = style == 0 ? (w > 300 ? HearthlightLeafWide : HearthlightLeaf) : (style == 1 ? HearthlightWell : HearthlightPlate);
+         bare(host,w,40);
+         light(piece(host,"button",cls,0,0,0,w,40),style == 0 ? (hover ? 1.08 : 0.9) : (hover && style == 2 ? 1.3 : 1.05));
+         ink(host,style == 0 ? INK : CREAM);
+      }
+
+      private static function ink(host:DisplayObjectContainer, color:uint) : void
+      {
+         var i:int = 0;
+         var t:TextField = null;
+         var f:TextFormat = null;
+         while(i < host.numChildren)
+         {
+            t = host.getChildAt(i) as TextField;
+            if(t != null)
+            {
+               f = t.defaultTextFormat;
+               f.color = color;
+               t.defaultTextFormat = f;
+               t.setTextFormat(f);
+            }
+            else if(host.getChildAt(i) is DisplayObjectContainer)
+            {
+               ink(host.getChildAt(i) as DisplayObjectContainer,color);
+            }
+            i++;
+         }
+      }
+
+      /** one bonus in the list to choose from */
+      public static function option(host:Sprite, w:Number, chosen:Boolean, hover:Boolean) : void
+      {
+         bare(host,w,30);
+         light(piece(host,"row",chosen ? HearthlightPlateWide : HearthlightWellWide,0,0,0,w,30),chosen ? 1.08 : (hover ? 1.7 : 1.1));
       }
    }
 }

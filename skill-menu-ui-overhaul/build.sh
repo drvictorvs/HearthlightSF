@@ -1,4 +1,5 @@
 # Hearthlight for Skill Menu UI Overhaul: build.sh SRCDIR OUTDIR   (SRCDIR holds the mod's skillsmenu.swf and skillsmenu_lrg.swf, version 1.5.0)
+# The same for Fields of Expertise 0.4, which is built on that menu: give it the folder with that mod's two files.
 # Run ../workspace.sh first. Needs a Flex SDK (npm flex-sdk) and playerglobal.swc 11.1 (npm playerglobal), see FLEX and PLAYERGLOBAL in pieces.py.
 set -e
 SRC=$1; O=$2; H=$(cd "$(dirname "$0")" && pwd); T=/work/tmp/skillmenu; F="skillsmenu.swf skillsmenu_lrg.swf"

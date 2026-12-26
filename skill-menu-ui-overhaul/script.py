@@ -1,4 +1,5 @@
 """Skill Menu UI Overhaul calls Hearthlight's pieces after each part that it draws: python3 script.py in.swf out.swf (before pieces.py)
+Fields of Expertise is built on that menu. Its own parts, the prestige pages, the log and the marks on the categories, are in fields().
 Small additions to the menu's own methods, in P-code; nothing of its logic changes. A part that is not found stops the build."""
 import sys,os,re;sys.path[:0]=['/work/core','/work/core/hl','/work/core/s1','/work/core/font']
 import pcode as P,night as N
@@ -73,11 +74,33 @@ def edits(all_,large=False):
     m=M('RdNewPatch');i=m.find('getlocal3|returnvalue');m.put(i,call('badge','getlocal3',1))
     m=M('HnBuild');i=m.find('pushstring "SEARCH"');m.t[i]='pushstring "Search"'
     if large:                                                                                                              # the larger key hints stay above the frame's thin line
-        for _ in range(2):m.t[m.find('pushbyte 14|add')]='pushbyte 3'
+        for _ in range(m.short().count('pushbyte 14')):m.t[m.find('pushbyte 14')]='pushbyte 3'
     m=M('OskBuild');m.put(m.end(),call('card','getlocal0|getproperty ~:OskSprite|getlocal0|callproperty ~:OskWidth, 0|getlocal 8|pushbyte 26|add|pushbyte -1',4))
     m=M('OskDraw');m.put(m.end(),call('keys','getlocal0|getproperty ~:OskKeys|getlocal0|getproperty ~:OskSel',2))
     m=M('RdShowSel');m.put(m.end(),call('tiles','getlocal0|getproperty ~:RdTiles|getlocal0|getproperty ~:RdSel|getlocal0|getproperty ~:RdHoverTile|getlocal0|getproperty ~:RdTileSize|getlocal0|getproperty ~:RdFocus|pushstring "tree"|equals',5))
+    if '"RdPrDraw"' in all_:fields(M)
     return E
+def fields(M):
+    """the parts that only Fields of Expertise has"""
+    END='callpropvoid endFill, 0';me=lambda n:'getlocal0|getproperty ~:'+n
+    m=M('RdRowFx');i=m.find('getlocal 1|getproperty M:clip|getproperty graphics');m.cut(i,3).put(i,'getlex %s|getlocal1|getproperty M:clip|callproperty fresh, 1'%SK)
+    m.t[m.find('getlocal 4|pushbyte 13|subtract')+1]='pushbyte 11';m.t[m.find('getlocal 4|pushbyte 8|subtract')+1]='pushbyte 10'                                                       # as far from the edge as the coloured bar on the left
+    L=m.short();i=next(i for i,l in enumerate(L) if l=='getlocal 9' and L[i+1]=='pushbyte 1' and L[i+2].startswith('iflt'))
+    m.t[i+1]='pushbyte 99'                                                                                              # its own flat bar is never drawn
+    m.put(i,call('metal','getlocal1|getproperty M:clip|getlocal 9|getlocal 16|getlocal 17|getlocal 18',5))
+    m.put(m.find('callpropvoid ~:RdBadge, 1')+1,call('level',me('RdBadges')+'|getlocal3',2))
+    m=M('RdDrawSummary');a=m.find('getlocal 10|findpropstrict ~:RdMix');z=m.find(END,3);ML=next(l.strip() for l in m.t if SHORT(l)=='getproperty ML')
+    m.cut(a,z+1-a).put(a,call('gauge',me('RdSum')+'|pushbyte 90|pushbyte 17|getlocal 11|pushshort 130|subtract|getlocal0|getlocal0|getproperty ~:RdCategory|pushbyte 10|add|pushbyte 0|callproperty SkillsCatGetPoints, 2|getlex ~:RD_CAT_COLOR|getlocal0|getproperty ~:RdCategory|'+ML+'|convert_u',6))
+    PAGE='|getlex ~:RD_DET_W|getlex ~:RD_TOP|getlex ~:RD_HEIGHT|add|getlex ~:RD_STRIP_Y|subtract|getlocal3'
+    m=M('RdBonusDraw');m.t[m.find('pushshort 376')]='pushshort 368'                                                     # the values stay clear of the panel's tooled line
+    m.put(m.find(END,1)+1,call('icon',me('RdBonusBtn')+'|'+me('RdBonusHover')+'|convert_b|'+me('RdBonusOn')+'|convert_b|pushfalse',4));m.put(m.find(END,4)+1,call('page',me('RdBonusPanel')+PAGE,4))
+    m=M('RdLogDraw');m.put(m.find(END,1)+1,call('icon',me('RdLogBtn')+'|'+me('RdLogHover')+'|convert_b|'+me('RdLogOn')+'|convert_b|pushtrue',4)+'|'+call('beside',me('RdBonusBtn')+'|'+me('RdLogBtn'),2));m.put(m.find(END,4)+1,call('page',me('RdLogPanel')+PAGE,4))
+    m=M('RdPrDraw');m.put(m.find(END,4)+1,call('page',me('RdPrCard')+PAGE,4))
+    ML=next(l.strip() for l in m.t if SHORT(l)=='getproperty ML');opt=lambda n:me('RdPrOpts')+'|pushbyte %d|'%n+ML
+    over=lambda x:me('RdPrHover')+'|'+x+'|equals'
+    m.put(m.find('findpropstrict ~:RdRing',-1)+11,call('action',opt(13)+'|pushshort 230|pushbyte 2|'+over(opt(13)),4)+'|'+call('action',opt(12)+'|pushshort 230|'+me('RdPrSel')+'|pushbyte 0|lessthan|convert_i|'+over(opt(12)),4))
+    m.put(m.find('getlocal0|getlocal0|getproperty ~:RdPrFields|getlocal 2|pushbyte 2|multiply|pushbyte 3|add'),call('option','getlocal 10|pushshort 472|getlocal0|getproperty ~:RdPrSel|getlocal2|equals|'+over('getlocal 10'),4))
+    m.put(m.find('callpropvoid ~:RtSet, 2')+1,call('action',me('RdPrBtn')+'|pushshort 472|'+me('RdPrPending')+'|getlocal3|equals|convert_i|'+over(me('RdPrBtn')),4))
 # the menu's own colours, in the theme's
 CREAM=0xFFEFD2
 COLOURS={16777215:CREAM,15592941:0xF3E3C4,15527148:0xE9DCC2,14540253:0xE0D2B6,13421772:0xD8CAAC,12107976:0xC4B492,11579568:0xB8A888,10066329:0xCDBD98,9079434:0xE6BC87,4491519:0xFFC562,15247162:0xE89A4A,8115081:0xA9CB86,6094714:0x9BE27E,
@@ -85,6 +108,9 @@ COLOURS={16777215:CREAM,15592941:0xF3E3C4,15527148:0xE9DCC2,14540253:0xE0D2B6,13
  10957101:8731949,2321037:3434357,7296394:6637925,4218432:5269064,11570018:11236405,9209518:8813915,3359565:0x4D5A5E,1851978:0x2D565A,2501714:0x474566,3750700:0x55523C}
 WORDS={a.encode():b.encode() for a,b in (('SEARCH...','Search...'),('SEARCH: ','Search: '),('CLEAR SEARCH','Clear search'),('EXPAND','Expand'),('COLLAPSE','Collapse'),('SWITCH PANEL','Switch panel'),('  ·  RANK ','  ·  Rank '),
  *((w,w.capitalize()) for w in ('COMBAT','SCIENCE','TECH','PHYSICAL','SOCIAL','STARBORN','AETHER')))}
+FIELD_WORDS={a.encode():b.encode() for a,b in ((w,w[:1]+w[1:].lower()) for w in ('PRESTIGE','PRESTIGE ','CONFIRM','CANCEL','PIPS on a category card count its prestiges:','BAR on the right edge: how much of all its bonuses is filled:'))}
+FIELD_WORDS.update({a.encode():b.encode() for a,b in (('PRESTIGES  ·  NOVICE ','Prestiges  ·  Novice '),('  ·  ADVANCED ','  ·  Advanced '),('  ·  EXPERT ','  ·  Expert '),('  ·  MASTER ','  ·  Master '),('QUEUED  ·  CLOSE THE MENU TO APPLY','Queued  ·  Close the menu to apply'),
+ ('XP LOG  ·  NEWEST FIRST  ·  LAST 20 GAINS','XP log  ·  Newest first  ·  Last 20 gains'),(' ROW(S)  ·  +',' row(s)  ·  +'),('% TO ONE BONUS  ·  ','% to one bonus  ·  '),(' SKILL POINTS LOST',' skill points lost'))})
 def run(src,dst):
     b,A=P.bodies(src);t=P.export(src,CLS,'/work/ffdec/skillmenu');E=edits(t,'_lrg' in os.path.basename(src));items=[]
     for n,m in E.items():
@@ -93,7 +119,7 @@ def run(src,dst):
     hd,ts=unpack(d);r=[];w=0
     for c,x,h in ts:
         if c==82:
-            for a,z in WORDS.items():
+            for a,z in {**WORDS,**(FIELD_WORDS if 'RdPrDraw' in E else {})}.items():
                 q=bytes([len(a)])+a;assert x.count(q)==1,a;w+=x.count(q);x=x.replace(q,bytes([len(z)])+z)
             h=None
         r.append(h+x if h is not None else N.tag(c,x))

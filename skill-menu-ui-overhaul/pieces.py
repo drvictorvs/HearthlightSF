@@ -14,6 +14,8 @@ PIECES={'Overview':('panel',344,822,34,34),'Tree':('panel',817,822,34,34),'Detai
  'Band0':('hide:6e6e6e',785,177,12,12),'Band1':('hide:333c40',785,177,12,12),'Band2':('hide:1f4044',785,177,12,12),'Band3':('hide:343250',785,177,12,12),'Band4':('hide:3d3a2a',785,177,12,12),
  'Row':('dark',312,96,14,14),'RowOpen':('plate',312,184,16,16),'Strip':('dark',1175,40,14,14),'Plate':('plate',134,34,12,12),'Well':('dark',232,34,12,12),'WellOn':('well',232,34,12,12),'Leaf':('choice',224,38,12,12),
  'Rank':('plate',470,110,16,16),'Tile':('plate',103,103,14,14),'Tube':('tube',238,10.2,16,0),'TubeShort':('tube',73.5,10.2,14,0),'TubeLong':('tube',988,10.2,20,0)}
+# only in Fields of Expertise
+FIELDS={'LeafWide':('choice',472,40,12,12),'WellWide':('dark',472,30,12,12),'PlateWide':('plate',472,30,12,12),**{n:('enamel:'+c,8,90,0,12) for n,c in dict(Bronze='c07b3c',Silver='b4bcc8',Gold='eab534',Diamond='8fd6ee',Onyx='202028').items()}}
 def picture(spec,w,h):
     """BGRA float, and its pixels for each unit"""
     if spec=='tube':a,(bx,b)=M3.gauge(w-8,h-5.2);assert abs(bx-4)<.6 and abs(b-2.6)<.05,(bx,b);return a.astype(np.float32),a.shape[1]/w
@@ -27,13 +29,13 @@ def picture(spec,w,h):
 def compiled():
     shutil.rmtree(W,ignore_errors=True);os.makedirs(W+'src')
     for f in glob.glob(HERE+'as3/*.as'):shutil.copy(f,W+'src/')
-    for n,(s,w,h,cx,cy) in PIECES.items():open(W+'src/Hearthlight%s.as'%n,'w').write('package\n{\n   public class Hearthlight%s extends HearthlightPiece\n   {\n      public function Hearthlight%s()\n      {\n         super(%s,%s,%s,%s);\n      }\n   }\n}\n'%(n,n,w,h,cx,cy))
+    for n,(s,w,h,cx,cy) in {**PIECES,**FIELDS}.items():open(W+'src/Hearthlight%s.as'%n,'w').write('package\n{\n   public class Hearthlight%s extends HearthlightPiece\n   {\n      public function Hearthlight%s()\n      {\n         super(%s,%s,%s,%s);\n      }\n   }\n}\n'%(n,n,w,h,cx,cy))
     r=subprocess.run(['java','-Xmx1g','-jar',FLEX+'/lib/mxmlc.jar','+flexlib='+FLEX+'/frameworks','-load-config=','-external-library-path='+PG,'-library-path=','-source-path='+W+'src','-static-link-runtime-shared-libraries=true','-debug=false','-optimize=true','-target-player=11.1.0','-swf-version=14','-output',W+'skin.swf',W+'src/HearthlightSkin.as'],capture_output=True,text=True)
     if not os.path.exists(W+'skin.swf'):raise SystemExit(r.stdout+r.stderr)
     hd,ts=unpack(open(W+'skin.swf','rb').read());L=[b for t,b,_ in ts if t==82];assert L;return L
 def add(src,dst):
-    M=Mov(src);out=[];links=[]
-    for n,(s,w,h,cx,cy) in PIECES.items():
+    M=Mov(src);out=[];links=[];fields=any(x[0]==82 and b'RdPrDraw' in x[1] for x in M.ts)
+    for n,(s,w,h,cx,cy) in (dict(PIECES,**FIELDS) if fields else PIECES).items():
         a,sc=picture(s,w,h);a=D.size(a,round(w*sc),round(h*sc));ref,t=D.pic(M,a);out.append(t);L=[]
         def shp(r):k=next(M.ids);out.append(rect_shape(k,ref,r,(0,0,w,h)));L.append(k)
         shp((0,0,w,h));o=.5

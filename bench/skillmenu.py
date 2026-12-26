@@ -9,5 +9,7 @@ for p in PH+SO:
     n=p['uRankCount'];r=p['uRank'];p['RankDataA']=[dict(sDescription=TXT[i%5],bLocked=i>=r and p['sName']!='Fitness') for i in range(n)]
     p['RequirementsA']=[dict(text='Knock out 20 enemies in a fist fight.',uCurrentRepetitions=13,uMaxRepetitions=20)]
 for p in PH+SO:p['sDescription']=p.get('sDescription') or 'Strike harder with your fists and tire less in a fist fight.'
+if os.environ.get('FULL'):                                    # a finished first tier, for the prestige button
+    for p in PH[:5]:p['uRank']=p['uRankCount']
 out,p=sys.argv[1:3];fresh.go(p,'/work/bench/_sk.swf');W=int(os.environ.get('WAIT','9000'));steps=eval(sys.argv[3]) if len(sys.argv)>3 else (1,)
 go('core','skillsmenu.swf',SK,out,steps=steps,over={'skillsmenu.swf':'/work/bench/_sk.swf','skillpatches.swf':'/work/bench/skillpatches_fix.swf','skillsmenuredesign.ini':'/work/input/mods/Skill Menu UI Overhaul/Interface/SkillsMenuRedesign.ini'},bg='transparent',wait=W)
