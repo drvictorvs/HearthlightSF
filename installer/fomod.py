@@ -30,7 +30,7 @@ def put(src,dst):
     if b[:3]==b'CWS':open(dst,'wb').write(b[:8]+zlib.compress(zlib.decompress(b[8:]),0))       # stored: the archive finds shared pictures
 crlf=lambda s:s.replace('\r\n','\n').replace('\n','\r\n').encode()
 def note(p):
-    k,n,a,i,free,fs,see,lic,pic,d=p;t=['HEARTHLIGHT %s - PATCH FOR %s'%(V,n.upper()),'','Themed versions of files from %s, by %s.'%(n,a)]
+    k,n,a,i,free,fs,see,lic,pic,d=p;t=['HEARTHLIGHT %s - PATCH FOR %s'%(V,n.upper()),'',('Hearthlight\'s HUD messages for %s, by %s.' if lic=='OWN' else 'Themed versions of files from %s, by %s.')%(n,a)]
     if i:t+=['nexusmods.com/starfield/mods/%d'%i]
     t+=['The original mod is needed. Let this patch win over it.','','FILES']+['  '+f for f in fs]
     if lic=='GPL':t+=['','LICENCE','The files are under the GNU GPL 3.0, like the original.' if k!='Transit Report' else 'The files are under the GNU GPL 3.0 or later, like the original\'s code.',
