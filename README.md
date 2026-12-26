@@ -4,7 +4,7 @@
 
 An interface theme for Starfield: walnut, brass, leather and lamplight, after old libraries and modern mountain lodges. It covers every menu of the game and the HUD, in normal and large text.
 
-Status: 2.10.0, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
+Status: 2.11.0, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
 
 This repository holds the source: the artwork, the scripts that put it into the menus, the main menu's video room, the plugin, the shaders and the installer. The finished menus aren't here because they contain Bethesda's files. You build them from your own copy of the game.
 
@@ -18,6 +18,11 @@ Compact rows:
 
 ![Mission log and crew list with compact rows](docs/compact-rows.jpg)
 
+Light and dark pages:
+
+![Research laboratory, mission board and terminal on light paper](docs/pages-light.jpg)
+![The same on dark leather](docs/pages-dark.jpg)
+
 These are renders of the mod's files with sample data, not screenshots.
 
 ## Parts
@@ -26,6 +31,7 @@ These are renders of the mod's files with sample data, not screenshots.
 |---|---|
 | Menus and HUD, with Libre Franklin as the lettering | nothing else |
 | Compact rows: 14 missions or 11 crew members on one screen, instead of 10 or 6 | nothing else |
+| Dark pages: light ink on dark leather for the research laboratory, mission boards, terminals and kiosks, data slates and the character creator | nothing else |
 | Fireside room, a 4K video behind the main menu | nothing else |
 | Hearthlight FX: lamplight that follows the mouse, blur behind the menus | [SFSE](https://www.nexusmods.com/starfield/mods/106), [Address Library](https://www.nexusmods.com/starfield/mods/3256), [OSF UI](https://www.nexusmods.com/starfield/mods/17711) 2.x |
 | Warm tone shaders | [Luma](https://www.nexusmods.com/starfield/mods/4821) build ebe4a52, Starfield Shader Injector |
@@ -39,7 +45,7 @@ Two mods can't both supply the same menu. For a mod that needs its own menus and
 | Folder | Contents |
 |---|---|
 | `art/` | Every frame, panel, gauge and badge as a height field, lit in Blender. `signs.py` makes painted boards, dyed leather and rag paper in any colour. Finished pictures in `art/out/` |
-| `menus/` | Puts the art into the game's menu movies. `build.sh` runs all steps. `flat.py` lists the flat blocks of colour that are left, `dress.py` turns them into materials by the rules in `dressrules.py`, `contrast.py` finds letters that stand out less than before. `compact.py` lowers the rows of the mission log and the crew list. `touching.py` measures the room between every text and the borders around it, `clear.py` and `room.py` make room, `extent.py` finds panels of the wrong size, `lighter.py` makes the finished files smaller |
+| `menus/` | Puts the art into the game's menu movies. `build.sh` runs all steps. `flat.py` lists the flat blocks of colour that are left, `dress.py` turns them into materials by the rules in `dressrules.py`, `contrast.py` finds letters that stand out less than before. `night.py` makes the dark pages: it turns paper into dyed leather, then looks at every letter, line and sign on its new ground and lights up what would be lost. `steady.py` makes sure that every place in a menu keeps one child through all states, because scripts lose hold of a child that is replaced. `benches.py` teaches StarUI Workbench the theme's colours, on your own copy of it. `compact.py` lowers the rows of the mission log and the crew list. `touching.py` measures the room between every text and the borders around it, `clear.py` and `room.py` make room, `extent.py` finds panels of the wrong size, `lighter.py` makes the finished files smaller |
 | `menus/s1/`, `menus/hl/` | First pass (colours, lettering, buttons) and second pass (panels, gauges, letters, icons) |
 | `menus/font/` | Libre Franklin in the game's font file |
 | `menus/rev/` | Reads from `Starfield.exe` which pictures the game can draw |
@@ -73,7 +79,7 @@ sh menus/build.sh                      # all 63 menus of the first pass's list, 
 sh menus/build.sh inventorymenu.swf    # or only some
 ```
 
-The finished menus are in `/work/core/done`, and the mission log and crew list with compact rows in `/work/core/compact` (built when the two menus are, in both text sizes). For each folder, one of the last lines has to say `pictures of ours that could crash: 0`: the game crashes on a picture it has no pipeline for. The [modding notes](https://github.com/drvictorvs/StarfieldModdingNotes) explain why.
+The finished menus are in `/work/core/done`, and the mission log and crew list with compact rows in `/work/core/compact` (built when the two menus are, in both text sizes). The dark pages are in `/work/core/dark`. For each folder, one of the last lines has to say `pictures of ours that could crash: 0`: the game crashes on a picture it has no pipeline for. The [modding notes](https://github.com/drvictorvs/StarfieldModdingNotes) explain why.
 
 `python3 dress.py done --list`, in `/work/core`, shows what the rules in `dressrules.py` match, with the size and the colour each block has on screen. `python3 contrast.py before after` compares the letters of two folders in every state.
 
@@ -89,6 +95,8 @@ The plugin needs Visual Studio 2022 or later, CommonLibSF, spdlog 1.16.0 and JSO
 dxc -T ps_6_6 -E PS -HV 2021 -WX -O3 -Fo ScaleformComposite_1FEAC_ps.bin ScaleformComposite_1FEAC.hlsl
 dxc -T ps_6_6 -E PS -WX -O3 -Fo BinkMovie_1FEAD_ps.bin BinkMovie_1FEAD.hlsl
 ```
+
+`bench/fresh.py` changes a movie so that Ruffle treats a replaced child as the game does. `pages.py` shows the laboratory, boards, terminals and slates, and `workbench.py` the spacesuit workbench of StarUI Workbench.
 
 The bench also needs `playwright`, Google Chrome, [Ruffle](https://ruffle.rs) as `/work/ruffle/node_modules/@ruffle-rs/ruffle` and the game's `interface` folder as `/work/bench/van`. The installer test needs `lxml` and `pyfomod`.
 

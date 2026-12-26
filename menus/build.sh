@@ -1,11 +1,12 @@
 #!/bin/sh
 # From the game's own menus to finished ones: build.sh [file ...]. Without names it does every menu in the list of s1/stage1.py.
 # Run ../workspace.sh first and put the inputs named in README.md in place. The result is in /work/core/done,
-# and the mission log and crew list with lower rows in /work/core/compact.
+# the mission log and crew list with lower rows in /work/core/compact, and the dark pages in /work/core/dark.
 set -e
 cd /work/core
-rm -rf /work/core/live/Interface/* /work/core/new/Interface/* /work/core/merged /work/core/done /work/core/safe /work/core/low /work/core/compact
-mkdir -p merged done
+rm -rf /work/core/live/Interface/* /work/core/new/Interface/* /work/core/merged /work/core/done /work/core/safe /work/core/low /work/core/compact /work/core/dark
+mkdir -p merged done dark
+GAME='/work/input/mods/Vanilla Interface/interface'
 python3 s1/stage2.py "$@"                                   # colours, lettering, buttons
 (cd hl && python3 all3.py "$@")                             # panels, gauges, letters, icons
 cp live/Interface/* merged/
@@ -19,15 +20,22 @@ if [ -f done/mainmenu.swf ]; then python3 nologo.py done; fi
 python3 rack.py done core                                   # open container panel, item card
 if [ -f done/shipcrewmenu.swf ]; then python3 crewlook.py done; fi        # skill labels, column heads
 python3 room.py done                                        # texts a finer rim can't free, the watch's pages
+for f in researchmenu missionboard genesisterminalmenu genesisterminalkiosk_assetlibrary terminalassetlibrary dataslatemenu chargenmenu; do for x in '' _lrg; do [ ! -f done/$f$x.swf ] || cp done/$f$x.swf dark/; done; done
 python3 dress.py done                                       # the flat blocks that are left become materials
 python3 clear.py done                                       # finer rims where letters come too close
 rm -f safe/*; python3 safe.py done safe; [ -z "$(ls safe)" ] || cp safe/* done/          # again, for the new pictures
 python3 lighter.py done                                     # large grainy pictures lose their last bit
+python3 steady.py "$GAME" done                              # every place keeps its one child, as in the game's own file
+if [ -n "$(ls dark)" ]; then                                # the same menus on dark leather
+  python3 night.py dark; python3 clear.py dark; python3 night.py --ink dark
+  rm -f safe/*; python3 safe.py dark safe; [ -z "$(ls safe)" ] || cp safe/* dark/
+  python3 lighter.py dark; python3 steady.py "$GAME" dark; python3 drawcheck.py dark
+fi
 if [ $# = 0 ]; then (cd font && python3 run.py); cp new/Interface/fonts_en.* done/; fi       # Libre Franklin
 python3 drawcheck.py done                                   # "could crash" has to be 0
 if [ -f merged/missionmenu_lrg.swf ] && [ -f merged/shipcrewmenu_lrg.swf ]; then            # the lists with lower rows, in /work/core/compact
   python3 compact.py merged low; python3 resize.py low compact core; python3 crewlook.py compact; python3 room.py compact; python3 dress.py compact; python3 clear.py compact
   rm -f safe/*; python3 safe.py compact safe; [ -z "$(ls safe)" ] || cp safe/* compact/
-  python3 lighter.py compact
+  python3 lighter.py compact; python3 steady.py "$GAME" compact
   python3 drawcheck.py compact
 fi

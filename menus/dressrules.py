@@ -33,7 +33,7 @@ r('skillsmenu','a7312d|236a8d|6f558a|405e40|b08b42',(300,A,24,90),'sign');r('ski
 r('skillsmenu','d8b782',(150,A,30,70),'choice',p='Tab_');r('skillsmenu','00a2e4',(200,A,60,A),'hide:a8712e',al=2.6)
 # ---- research: rag paper on the bench
 r('researchmenu','d9cbb2',(200,A,20,A),'sheet:dccba4',p=NOBAR);r('researchmenu','c5cbc6|ccd1cc',(60,A,20,A),'sheet:dccba4')
-r('researchmenu','5f6e70',(40,70,40,70),'plate',a=(.9,1),p='NewIcon');r('researchmenu','d8b782',(40,70,40,70),'choice',a=(.9,1),p='NewIcon');r('researchmenu',None,(60,90,60,90),'sheet:cdc09a',a=(.2,.48),al=2.4,p='MiniCategoryListButton/ButtonBackground');r('researchmenu',None,(60,90,60,90),'choice',a=(.48,1),al=1.25,p='MiniCategoryListButton/ButtonBackground');r('researchmenu','5f6e70',(60,A,30,80),'plate',a=(.5,1),al=1.25);r('researchmenu','5f6e70',(60,A,30,80),'sheet:cdc09a',a=(.2,.45),al=2.4);r('researchmenu','e71c24',(100,A,30,120),'sheet:dc9c86',al=3);r('researchmenu','d8b782',(100,A,14,60),'choice',p='Material')
+r('researchmenu','5f6e70',(40,70,40,70),'plate',a=(.9,1),p='NewIcon');r('researchmenu','d8b782',(40,70,40,70),'choice',a=(.9,1),p='NewIcon');r('researchmenu',None,(60,90,60,90),'sheet:cdc09a',a=(.2,.48),al=2.4,p='MiniCategoryListButton/ButtonBackground');r('researchmenu',None,(60,90,60,90),'choice',a=(.48,1),al=1.25,p='MiniCategoryListButton/ButtonBackground');r('researchmenu','5f6e70',(400,A,80,130),'plate',a=(.9,1),p='MissingReqsBanner');r('researchmenu','5f6e70',(60,A,30,80),'plate',a=(.5,1),al=1.25);r('researchmenu','5f6e70',(60,A,30,80),'sheet:cdc09a',a=(.2,.45),al=2.4);r('researchmenu','e71c24',(100,A,30,120),'sheet:dc9c86',al=3);r('researchmenu','d8b782',(100,A,14,60),'choice',p='Material')
 # ---- the outpost builder
 SHOP='workshopmenu|workshopsharedassets|workshopquickmenu'
 r(SHOP,'201d10',(200,A,120,A),'panel',al=1.25);r(SHOP,'201d10',(600,A,60,120),'panel',al=1.25);r(SHOP,'201d10',(100,A,24,60),'dark',al=1.25,a=(.5,1))
@@ -69,7 +69,7 @@ r(SET,'035b74',(400,A,40,90),'dark');r(SET,'142128',(80,200,30,60),'dark',al=1.2
 r(SET,None,(18,60,300,A),'plate/v',f=(.3,.75),box=True);r(SET,'035b74|00c8d9|00c5d9|2a8f86|0388ad',(40,A,20,A),'tone:c69d5a',f=(0,.45));r(SET,'035b74',(80,200,20,60),'gone',k='line',p='Binding');r(SET,'035b74|00c8d9|00c5d9|2a8f86|0388ad',(40,A,0,A),'tone:c69d5a',k='line')
 # ---- mission boards: paper on a painted board, in each faction's colours
 MB='missionboard'
-r(MB,'eaebeb|ebecec|cccccc|e5e7e6',(500,A,200,A),'sheet:e6dcc2',t=True);r(MB,'ffffff',(500,A,200,A),'sheet:efe8d8',t=True)
+r(MB,'eaebeb|ebecec|ededed|cccccc|e5e7e6',(500,A,200,A),'sheet:e6dcc2',t=True);r(MB,'ffffff',(500,A,200,A),'sheet:efe8d8',t=True)
 r(MB,None,(500,A,40,80),'sign',a=(.9,1),t=True,p='MissionInfo|AvailableMissions');r(MB,None,(800,A,28,44),'sign',a=(.9,1),t=True,p='AvailableMissions');r(MB,'c9b561',(800,A,28,44),'plate',a=(.4,.6),al=1.9,p='AvailableMissions')
 r(MB,'c9b561',(800,A,80,A),'plate',a=(.4,.6),al=1.9,p='MissionEntry_NoFaction');r(MB,None,(800,A,80,A),'sign',a=(.9,1),t=True,p='MissionEntry_(?!.*Border_mc)');r(MB,None,(800,A,80,A),'sign',a=(.4,.6),al=.8,t=True,p='MissionEntry_(?!.*Border_mc)')
 # ---- terminals: the windows are folders and sheets of paper; the desktops behind them are the machine's own

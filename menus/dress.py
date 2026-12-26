@@ -570,7 +570,26 @@ def relined(*pairs):
                 if x[0] in(2,22,32,83) and bytes.fromhex(old) in x[1][:200]:x[1]=x[1].replace(bytes.fromhex(old),bytes.fromhex(new),1);x[2]=None;n+=1
         return n
     return fn
-SPECIAL={'settingspanel':relined(('03cbd9ff','c69d5aff')),'mainmenu_settingspanel':relined(('03cbd9ff','c69d5aff')),'dataslatemenu':slate,'dialoguemenu':groove(74.9,40),'shipdialoguemenu':groove(70.5,34),'planetinfocard':rows,'starmaptemplate':rows,'inspectmenu':rows,'systeminfopanel':rows,'recipespage':also(growing,flash),'workshoppage':also(growing,flash),'resourcepage':growing,**{k:also(growing,flash,aside(('MenuBannerLabel_mc',),-2.5),roomy) for k in('armorcraftingmenu','drugscraftingmenu','foodcraftingmenu','industrialcraftingmenu','weaponscraftingmenu','workshopbuildermenu')},'skillsmenu':tiers,'researchmenu':also(lab,flash),'chargenmenu':record,'missionboard':boards}
+def title(s):
+    """research laboratory: the window that slides open over the title board was lower than the board and cut its lower edge off"""
+    M=s.M;k=M.cls_('ResearchMenu');w=next(obj(a,v)[0] for a,v,_ in tags(M.db[k][1],4) if a in(26,70) and obj(a,v)[2]==16 and obj(a,v)[5]);o=next(obj(a,v) for a,v,_ in tags(M.db[w][1],4) if a in(26,70));x=M.db[w];x[1]=w16(w)+w16(1)+tag(26,bytes([6])+w16(o[2])+w16(o[0])+mat(1,1.2,0,-80))+tag(1,b'')+tag(0,b'');x[2]=None;return 1
+def under(s):
+    """research laboratory: the red sheet of a skill you don't have lay over its name; now it lies below"""
+    M=s.M;k=M.cls_('ProjectSkillRequirement');n=[0]
+    def fn(fr,lb,a,v,full,o):
+        if o and o[1]=='Locked_mc':j=1 if a==26 else 2;n[0]+=1;return tag(a,v[:j]+w16(2)+v[j+2:])
+    M.sprite(k,fn);assert n[0]==1 and not any(obj(a,v)[2]==2 for a,v,_ in tags(s.D.db[k][1],4) if a in(26,70));return 1
+def field(s):
+    """character creator: the field for the build showed as one flat blue-grey sheet when chosen, because its colour was replaced instead of tinted"""
+    M=s.M;n=[0]
+    for c,k in M.cls.items():
+        if c.split('.')[-1].startswith('BodyModifier_'):
+            def fn(fr,lb,a,v,full,o):
+                if o and o[2]==1 and o[4] and not any(o[4][0][:3]) and lum3(o[4][1])>90:n[0]+=1;return tag(a,edit(a,v,None,((256,256,256,255),(0,0,0,0))))
+            M.sprite(k,fn)
+    return n[0]
+lum3=lambda c:c[0]*.3+c[1]*.59+c[2]*.11
+SPECIAL={'settingspanel':relined(('03cbd9ff','c69d5aff')),'mainmenu_settingspanel':relined(('03cbd9ff','c69d5aff')),'dataslatemenu':slate,'dialoguemenu':groove(74.9,40),'shipdialoguemenu':groove(70.5,34),'planetinfocard':rows,'starmaptemplate':rows,'inspectmenu':rows,'systeminfopanel':rows,'recipespage':also(growing,flash),'workshoppage':also(growing,flash),'resourcepage':growing,**{k:also(growing,flash,aside(('MenuBannerLabel_mc',),-2.5),roomy) for k in('armorcraftingmenu','drugscraftingmenu','foodcraftingmenu','industrialcraftingmenu','weaponscraftingmenu','workshopbuildermenu')},'skillsmenu':tiers,'researchmenu':also(lab,flash,title,under),'chargenmenu':also(record,field),'missionboard':boards}
 def build(s,k,um,ch,B,LN,sx,sy,got,box,top,far=False):
     """one new shape (and copies of the clips around it) with everything the old one drew"""
     M=s.M;x0,x1,y0,y1=box;w,h=(x1-x0)*sx,(y1-y0)*sy;small=max(w,h)<=100 and any(g and g['mat'][:4]=='slot' for g in got);sc=4 if small else scale_of(w,h);W,H=max(2,round(w*sc)),max(2,round(h*sc));o=np.zeros((H,W,4),np.float32);kx,ky=W/(x1-x0),H/(y1-y0)
@@ -598,6 +617,7 @@ def build(s,k,um,ch,B,LN,sx,sy,got,box,top,far=False):
     if sig not in M.pics:M.pics[sig]=pic(M,o);first=True
     else:first=False
     ref,t=M.pics[sig];i=next(M.ids);sh=rect_shape(i,ref,(x0,y0,x1-x0,y1-y0));return wrapped(s,k,ch,i,([t] if first else [])+[sh])
+OVERLAY={}                                                                     # what lies untinted on a tinted piece (night.py: the gilt rim)
 def shared(s,k,ch,B,LN,sx,sy,got,top):
     """the same for a movie with many colours of one thing: one white picture for each size, tinted where it is placed, all in a small clip instead of the shape"""
     M=s.M;pool=M.__dict__.setdefault('pool',[]);pre=[];put=[];n=1;X=[b[2] for b in B]+[ext(e) for _,e in LN];cover=sum((b[2][1]-b[2][0])*(b[2][3]-b[2][2]) for b in B)/max(1e-3,(max(x[1] for x in X)-min(x[0] for x in X))*(max(x[3] for x in X)-min(x[2] for x in X)))
@@ -609,6 +629,7 @@ def shared(s,k,ch,B,LN,sx,sy,got,top):
             sc=min(scale_of(w,h),1.3334 if w*h<4e5 else 1.);o=size(material(spec+':ffffff',w,h,(255,255,255),sc),max(2,round(w*sc)),max(2,round(h*sc)));r=pic(M,o);i=next(M.ids);pre+=[r[1],rect_shape(i,r[0],(0,0,w,h))];q=(spec,w,h,i);pool.append(q)
         col=(unhx(own) if own else aged(c)) if spec.split('/')[0].rstrip('~') in VEIL else (255,255,255);al=(g['al'] if g['al'] is not None else 1)*c[3]/top;m=tuple(min(256,max(0,round(float(x)*256/255))) for x in col)
         v=bytes([2|4|8])+w16(n)+w16(q[3])+mat((b[1]-b[0])/q[1],(b[3]-b[2])/q[2],round(b[0]*20),round(b[2]*20))+cxform((*m,min(255,round(255*min(1,al)))),(0,0,0,0));put.append(tag(26,v));n+=1
+        if spec in OVERLAY:put.append(OVERLAY[spec](M,pool,pre,n,b,q,al));n+=1
     j=next(M.ids);pre.append(tag(39,w16(j)+w16(1)+b''.join(put)+tag(1,b'')+tag(0,b'')));return wrapped(s,k,ch,j,pre)
 def wrapped(s,k,ch,i,out):
     """copies of the clips around a shape, showing the new one"""

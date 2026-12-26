@@ -1,4 +1,4 @@
-HEARTHLIGHT 2.10.0
+HEARTHLIGHT 2.11.0
 An interface theme for Starfield 1.16.244 (English): walnut, brass,
 leather and lamplight, after old libraries and modern mountain lodges.
 
@@ -14,6 +14,9 @@ Install the archive with your mod manager and pick the parts you want:
                       video you have
   Rows                as high as in the game, or compact ones for the
                       mission log and the crew list
+  Pages               light paper or dark leather for the research
+                      laboratory, mission boards, terminals and kiosks,
+                      data slates and the character creator
   Hearthlight FX      light that follows the mouse, blur behind the menus.
                       Needs SFSE, Address Library for SFSE and OSF UI 2.x
   Warm tone shaders   a warm tone for neutral greys. Need Luma (build

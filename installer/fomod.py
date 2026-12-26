@@ -4,7 +4,7 @@ Only patches whose licence or author allows it belong in the list."""
 import os,sys,shutil,subprocess,hashlib,re,zlib
 from xml.sax.saxutils import escape as X,quoteattr as Q
 sys.path[:0]=['/work/core'];from diffed import C,M,norm
-V='2.10.0';ART='/work/core/pictures/'
+V='2.11.0';ART='/work/core/pictures/'
 L=lambda *n:[x+s for x in n for s in('','_lrg')]
 swf=lambda *n:['Interface/%s.swf'%x for x in n];gfx=lambda *n:['Interface/%s.gfx'%x for x in n]
 P='SFSE\\Plugins\\';I='Interface\\'
@@ -16,6 +16,7 @@ PATCH=[
  ('Transporter','Transporter','drvictorvs',0,1,swf(*L('transportercomponent','transportercountdown','transporter_sf_countdown')),P+'Transporter_SF.dll','','transporter','The menus of the Transporter mod.'),
 ]
 LOW='/work/core/compact/';ROWS=['%s%s.swf'%(n,x) for n in('missionmenu','shipcrewmenu') for x in('','_lrg')]        # menus/compact.py
+NIGHT='/work/core/dark/';PAGES=sorted(os.listdir(NIGHT))        # menus/night.py
 FX=lambda k:k.startswith('SFSE/Plugins/HearthlightFX') or k.startswith('SFSE/Plugins/OSF/')
 LI=lambda k:k.startswith('SFSE/Plugins/Liftoff/');SH=lambda k:k.startswith('shadersfx/')
 def put(src,dst):
@@ -42,6 +43,7 @@ def build():
     D=W+'Core/Docs/Hearthlight/';os.makedirs(D);open(D+'Read me.txt','wb').write(crlf(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'Read me.txt'),encoding='utf-8').read()))
     for f in('GPL-3.0.txt','GPL exceptions.txt','Libre Franklin OFL 1.1.txt'):shutil.copyfile('/work/core/pkg/Docs/Hearthlight/'+f,D+f)
     for f in ROWS:put(LOW+f,W+'Compact rows/Interface/'+f)
+    for f in PAGES:put(NIGHT+f,W+'Dark pages/Interface/'+f)
     for p in ps:
         for f in p[5]:put(M[f] if f in M else C[f],W+'Patches/%s/'%p[0]+f)
         if p[0]!='Transporter':
@@ -67,6 +69,9 @@ def build():
     group('Rows of the mission log and the crew list','SelectExactlyOne')
     plug('The game\'s rows','As high as in the game: 10 missions or 6 crew members on one screen.','','rows',typ='Recommended')
     plug('Compact rows','Lower rows, so 14 missions or 11 crew members fit on one screen. The names keep their size, and there is a version for large text.','Compact rows','rowslow',prio=5);eg()
+    group('Pages of the research laboratory, computers and boards','SelectExactlyOne')
+    plug('Light paper','Dark ink on paper for the research laboratory, mission boards, terminals and kiosks, data slates and the character creator.','','pagelight',typ='Recommended')
+    plug('Dark leather','Light ink on dark leather for the same menus, in the colours of each faction.','Dark pages','pagedark',typ='Optional',prio=5);eg()
     es()
     step('Extras');group('Each one needs the mods named in its description','SelectAny')
     plug('Hearthlight FX','Lamplight follows the mouse across the menus, and the view behind them is blurred.\n\nNeeds SFSE, Address Library for SFSE and OSF UI 2.x.','Hearthlight FX','fx',P+'OSFUI.dll')

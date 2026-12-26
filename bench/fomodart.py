@@ -56,3 +56,10 @@ if __name__=='__main__':
         for i,(f,x,y) in enumerate((('/work/tmp/list-mission-%s.png'%t,835,185),('/work/tmp/list-crew-%s.png'%t,575,105))):
             if os.path.exists(f):a=Image.open(f).convert('RGB').crop((int(x*k),int(y*k),int((x+602)*k),int((y+680)*k)));c.paste(a.resize((478,540),Image.LANCZOS),(i*482,0))
         frame(c).save(O+n+'.png')
+    # light and dark pages: bench/pages.py's shots of the research laboratory, a mission board and a terminal
+    for n,t in(('pagelight','light'),('pagedark','dark')):
+        c=Image.new('RGB',(960,540))
+        for i,q in enumerate(('lab','board','res','term')):
+            f='/work/tmp/pages-%s-%s.png'%(t,q)
+            if os.path.exists(f):c.paste(Image.open(f).convert('RGB').resize((478,268),Image.LANCZOS),((i%2)*482,(i//2)*272))
+        frame(c).save(O+n+'.png')
