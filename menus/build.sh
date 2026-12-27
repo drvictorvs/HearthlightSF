@@ -36,6 +36,7 @@ if [ -n "$(ls dark)" ]; then                                # the same menus on 
   python3 lighter.py dark; python3 steady.py "$GAME" dark; python3 drawcheck.py dark
 fi
 if [ $# = 0 ]; then (cd font && python3 run.py); cp new/Interface/fonts_en.* done/; fi       # Libre Franklin
+for x in '' _lrg; do f=done/playerhudcomponents$x.gfx; [ ! -f $f ] || (cd hl && python3 markers3.py ../$f ../$f); done      # compass markers, warnings, grenade and mine (art/markers.py)
 W=; for m in inventorymenu containermenu bartermenu; do for x in '' _lrg; do [ ! -f done/$m$x.swf ] || W="$W $m$x.swf"; done; done
 if [ -n "$W" ]; then python3 wide.py done $W; fi             # inventory, containers and trade on screens wider than 16:9 (needs the Flex SDK, see README.md)
 if [ -f done/inventorymenu.swf ]; then python3 widepage.py done/inventorymenu.swf done; fi      # and the frame they load there

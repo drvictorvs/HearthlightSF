@@ -26,6 +26,11 @@ DATA['HudCompassData']=dict(fDirection=0.6,aMarkers=[],aMissionMarkers=[],aEnemy
 DATA['WeaponData']=dict(bShowAmmoAsPercent=False,uClipAmmo=30,uTotalAmmo=448,bDisplayAmmo=True,uExplosiveCount=12,uExplosiveIndicatorType=0,sIconLinkageName='')
 HI={}
 DATA['HUDVehicleData']=dict(bInVehicle=False)
+if inv=='watch':                                      # every kind of compass marker, spread round the watch. PHC: another playerhudcomponents to look at
+    import math;os=__import__('os');kind=[(1,'quest'),(4,''),(3,'offplanet'),(9,'')];q=lambda h,t,a,**k:dict(uiHandle=h,uiMarkerIconType=t,fHeading=math.radians(a),uiRelativeMarkerHeightType=0,uiMapMarkerSubCategoryType=0,fDistanceScale=1,fDistanceAlpha=1,bIsNear=False,uMapMarkerType=0,uMapMarkerCategory=0,uLocationMarkerState=0,**k)
+    DATA['HudCompassData']=dict(fDirection=0.,aMarkers=[q(11,1,0),q(12,4,-105),q(13,9,105)],aMissionMarkers=[q(1,1,0),q(2,2,-42),q(3,3,42)],aEnemyMarkers=[q(31,5,-70),q(32,5,-80),q(33,5,72)],__d=3500)
+    DATA['WeaponData'].update(uExplosiveIndicatorType=int(os.environ.get('THROW','1')))
+if __import__('os').environ.get('PHC'):OV['playerhudcomponents.gfx']=OV['playerhudcomponents.swf']=__import__('os').environ['PHC']
 m=Menu(ed,'hudmenu.gfx',DATA,'hud_'+ed,texts={'$ItemRarity_':'','$WeaponRarityAndType_':''},over=OV,bg='transparent' if tagn=='pic' else '#4a4a44',wait=9000,**HI,extra=(['/work/input/mods/StarUI HUD/Interface'] if ed=='full' else [])+['/work/bench/van'],first=['hudrolloveractivationwidget.swf','hudrolloverwidget.swf',''])
 if __name__=='__main__':
     m.shoot([1],'/work/bench/hud_%s_%s_%s.png'%(ed,inv,tagn));
