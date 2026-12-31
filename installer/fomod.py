@@ -4,10 +4,13 @@ Only patches whose licence or author allows it belong in the list."""
 import os,sys,shutil,subprocess,hashlib,re,zlib
 from xml.sax.saxutils import escape as X,quoteattr as Q
 sys.path[:0]=['/work/core'];from diffed import C,M,norm
-V='2.14.0';ART='/work/core/pictures/'
+V='2.15.0';ART='/work/core/pictures/'
 L=lambda *n:[x+s for x in n for s in('','_lrg')]
 swf=lambda *n:['Interface/%s.swf'%x for x in n];gfx=lambda *n:['Interface/%s.gfx'%x for x in n]
 P='SFSE\\Plugins\\';I='Interface\\'
+# Mod Organizer 2 answers "missing" for every file that isn't an esp, esm or esl, as long as the setting use_any_file of its Fomod Installer is off, and off is what
+# it comes with. This file is on every PC that runs the game, so "missing" means that the installer can't see the mods. Then a page says so.
+ALWAYS='Starfield - Interface.ba2'
 # key, name, author, Nexus id, may be shared, files, file that shows the mod is there, licence and note, picture
 PATCH=[
  ('Transit Report','Transit Report','JerKnuts',18687,1,swf('loadingmenu','fadermenu'),P+'LSCNativeBridge.dll','GPL','transit','Its loading screen with statistics, experience, clock and badge.'),
@@ -55,8 +58,10 @@ def build():
         for f in p[5]:put(source(p,f),W+'Patches/%s/'%p[0]+f)
         if p[0]!='Transporter':
             q=W+'Patches/%s/Docs/Hearthlight/'%p[0];os.makedirs(q);open(q+'Patch - %s.txt'%p[0],'wb').write(crlf(note(p)))
-    # ---- the pages
-    used=set();o=[]
+    return pages(W)
+def pages(W,art=ART):
+    """fomod/ for the folders in W"""
+    ps=[p for p in PATCH if p[4]];os.makedirs(W+'fomod/images',exist_ok=True);used=set();o=[]
     def plug(n,desc,folder='',pic='',see='',typ='Optional',prio=10):
         o.append('          <plugin name=%s>'%Q(n));o.append('            <description>%s</description>'%X(desc))
         if pic:used.add(pic);o.append('            <image path="fomod\\images\\%s.png"/>'%pic)
@@ -64,7 +69,7 @@ def build():
         if see:o.append('            <typeDescriptor><dependencyType><defaultType name="Optional"/><patterns><pattern><dependencies operator="And"><fileDependency file=%s state="Active"/></dependencies><type name="Recommended"/></pattern></patterns></dependencyType></typeDescriptor>'%Q(see))
         else:o.append('            <typeDescriptor><type name="%s"/></typeDescriptor>'%typ)
         o.append('          </plugin>')
-    def step(n):o.append('    <installStep name=%s>\n      <optionalFileGroups order="Explicit">'%Q(n))
+    def step(n,visible=''):o.append('    <installStep name=%s>\n%s      <optionalFileGroups order="Explicit">'%(Q(n),visible))
     def group(n,t):o.append('        <group name=%s type="%s">\n        <plugins order="Explicit">'%(Q(n),t))
     def eg():o.append('        </plugins>\n        </group>')
     def es():o.append('      </optionalFileGroups>\n    </installStep>')
@@ -80,20 +85,22 @@ def build():
     plug('Light paper','Dark ink on paper for the research laboratory, mission boards, terminals and kiosks, data slates and the character creator.','','pagelight',typ='Recommended')
     plug('Dark leather','Light ink on dark leather for the same menus, in the colours of each faction.','Dark pages','pagedark',typ='Optional',prio=5);eg()
     es()
+    step('Your mods can\'t be seen','      <visible><fileDependency file=%s state="Missing"/></visible>\n'%Q(ALWAYS));group('Please read this','SelectAll')
+    plug('The next pages can\'t tick the boxes for you','Mod Organizer 2 hides the files of your mods from installers, unless you allow it. So the next two pages don\'t know which mods you have, apart from those with an esm.\n\nTo allow it, close this installer and open Settings > Plugins > Fomod Installer. Set use_any_file to true, then install Hearthlight again. You only need to do this once.\n\nOr go on, and tick the boxes yourself.',typ='Required');eg();es()
     step('Extras');group('Each one needs the mods named in its description','SelectAny')
     plug('Ultrawide inventory','For screens wider than 16:9. The game shows the inventory, containers and trade between black bars. This small plugin takes them away, and the page, the list and the item card spread over the whole width. On 32:9 they stop a little beyond 21:9, so that everything stays in sight.\n\nNeeds SFSE. Leave it out on a 16:9 screen, where nothing changes. Native Ultrawide Menus (Nexus mod 9410) does the same for these menus. If you use it, leave this out and let Hearthlight win.','Ultrawide inventory','wide')
     plug('Hearthlight FX','Lamplight follows the mouse across the menus, and the view behind them is blurred.\n\nNeeds SFSE, Address Library for SFSE and OSF UI 2.x.','Hearthlight FX','fx',P+'OSFUI.dll')
     plug('Warm tone shaders','The greys the menus still draw by themselves take a warm tone, and 1080p menu videos get a frosted pane.\n\nNeeds Luma (build ebe4a52) and Starfield Shader Injector. Leave this out with any other build of Luma.','Warm tone shaders','shaders')
     plug('Theme for Liftoff','Liftoff\'s progress box, drawn to match the loading screen.\n\nNeeds Liftoff 1.2.0 or later.','Liftoff theme','liftoff',P+'Liftoff.dll');eg();es()
-    step('Patches for other mods');group('Tick only the mods you have installed','SelectAny')
+    step('Patches for other mods');group('Only for mods you have installed','SelectAny')
     for k,n,a,i,free,fs,see,lic,pic,d in ps:
         plug(n,'%s\n\nNeeds %s by %s%s.%s'%(d,n,a,' (Nexus mod %d)'%i if i else '','' if see else '\n\nThe installer can\'t tell if you have this mod, so please check.'),'Patches\\'+k,pic,see)
     eg();es()
     x='<?xml version="1.0" encoding="UTF-8"?>\n<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">\n  <moduleName>Hearthlight</moduleName>\n  <moduleImage path="fomod\\images\\header.png"/>\n  <requiredInstallFiles>\n    <folder source="Core" destination="" priority="0"/>\n  </requiredInstallFiles>\n  <installSteps order="Explicit">\n'+'\n'.join(o)+'\n  </installSteps>\n</config>\n'
     open(W+'fomod/ModuleConfig.xml','wb').write(crlf(x))
     open(W+'fomod/info.xml','wb').write(crlf('<?xml version="1.0" encoding="UTF-8"?>\n<fomod>\n  <Name>Hearthlight</Name>\n  <Author>drvictorvs</Author>\n  <Version>%s</Version>\n  <Description>An interface theme for Starfield: walnut, brass, leather and lamplight.</Description>\n  <Groups>\n    <element>User Interface</element>\n  </Groups>\n</fomod>\n'%V))
-    for n in used|{'header'}:shutil.copyfile(ART+n+'.png',W+'fomod/images/%s.png'%n)
-    shutil.copyfile(ART+'header.png',W+'fomod/screenshot.png');return W
+    for n in used|{'header'}:shutil.copyfile(art+n+'.png',W+'fomod/images/%s.png'%n)
+    shutil.copyfile(art+'header.png',W+'fomod/screenshot.png');return W
 def pack(W,out):
     # sorted by file name (qs), a menu and its patches lie side by side and share their pictures
     if os.path.exists(out):os.remove(out)

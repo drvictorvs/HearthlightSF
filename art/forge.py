@@ -145,7 +145,7 @@ def render(p,out,scale=2,spp=96,key=1.,env=.55,stage=None,ssr=2,post=None,exposu
     x0,y0,x1,y1=crop or(0,0,p.W,p.H);cw,ch=x1-x0,y1-y0
     co.location=((x0+x1)/2,-(y0+y1)/2,300);ca.ortho_scale=max(cw,ch);ca.clip_end=2000
     sc.render.resolution_x=int(round(cw*scale*ssr));sc.render.resolution_y=int(round(ch*scale*ssr));sc.render.resolution_percentage=100
-    sc.view_settings.view_transform='Raw';sc.render.image_settings.file_format='OPEN_EXR';sc.render.image_settings.color_depth='32';f='/work/tmp/forge.exr';sc.render.filepath=f
+    sc.view_settings.view_transform='Raw';sc.render.image_settings.file_format='OPEN_EXR';sc.render.image_settings.color_depth='32';f='/work/tmp/forge%d.exr'%os.getpid();sc.render.filepath=f
     sc.cycles.pixel_filter_type='BLACKMAN_HARRIS';bpy.ops.render.render(write_still=True)
     im=bpy.data.images.load(f);im.colorspace_settings.name='Non-Color';A=np.empty(len(im.pixels),np.float32);im.pixels.foreach_get(A);H2,W2=im.size[1],im.size[0];A=A.reshape(H2,W2,-1)[::-1,:,:3]*exposure
     A=cv2.resize(A,(int(round(cw*scale)),int(round(ch*scale))),interpolation=cv2.INTER_AREA)

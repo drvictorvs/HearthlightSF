@@ -4,7 +4,7 @@
 
 An interface theme for Starfield: walnut, brass, leather and lamplight, after old libraries and modern mountain lodges. It covers every menu of the game and the HUD, in normal and large text.
 
-Status: 2.14.0, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
+Status: 2.15.0, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
 
 This repository holds the source: the artwork, the scripts that put it into the menus, the main menu's video room, the plugin, the shaders and the installer. The finished menus aren't here because they contain Bethesda's files. You build them from your own copy of the game.
 
@@ -38,6 +38,7 @@ These are renders of the mod's files with sample data, not screenshots.
 | Part | Needs |
 |---|---|
 | Menus and HUD, with Libre Franklin as the lettering | nothing else |
+| Rendered icons in the favorites menu for food, medicine, grenades, mines and clothes, by the rules of StarUI Injector (without it, one icon for each kind) | [StarUI Injector SF](https://github.com/drvictorvs/StarUIInjector-SF) 0.24.0 or later |
 | Compact rows: 14 missions or 11 crew members on one screen, instead of 10 or 6 | nothing else |
 | Dark pages: light ink on dark leather for the research laboratory, mission boards, terminals and kiosks, data slates and the character creator | nothing else |
 | Ultrawide inventory: on screens wider than 16:9, no black bars beside the inventory, containers and trade, and a layout for the whole width | [SFSE](https://www.nexusmods.com/starfield/mods/106), or [Native Ultrawide Menus](https://www.nexusmods.com/starfield/mods/9410) with Hearthlight winning over it |
@@ -55,6 +56,7 @@ Two mods can't both supply the same menu. For a mod that needs its own menus and
 |---|---|
 | `art/` | Every frame, panel, gauge and badge as a height field, lit in Blender. `signs.py` makes painted boards, dyed leather and rag paper in any colour. Finished pictures in `art/out/` |
 | `menus/` | Puts the art into the game's menu movies. `build.sh` runs all steps. `flat.py` lists the flat blocks of colour that are left, `dress.py` turns them into materials by the rules in `dressrules.py`, `contrast.py` finds letters that stand out less than before. `night.py` makes the dark pages: it turns paper into dyed leather, then looks at every letter, line and sign on its new ground and lights up what would be lost. `steady.py` makes sure that every place in a menu keeps one child through all states, because scripts lose hold of a child that is replaced. `benches.py` teaches StarUI Workbench the theme's colours, on your own copy of it. `compact.py` lowers the rows of the mission log and the crew list. `badge.py` recolours the skill badges' outline and name plate from the menu's own class. `subtitles.py` lets Hearthlight's HUD messages show the subtitles of Enhanced Subtitles. `hl/markers3.py` puts the compass markers, warnings and grenade and mine icons of `art/markers.py` into the HUD. `wide.py` gives the inventory, container and trade menus a class of our own (`wide/HearthlightPage.as`) that spreads them over a wide screen, and `widepage.py` draws the frame for it. `touching.py` measures the room between every text and the borders around it, `clear.py` and `room.py` make room, `extent.py` finds panels of the wrong size, `lighter.py` makes the finished files smaller |
+| `art/icons.py`, `menus/icons.py`, `menus/iconsin.py`, `menus/favorites/` | The icons of the favorites menu, the research laboratory and the HUD. The first has the designs, the second renders them (also those of the game's weapons and powers and of StarUI Injector, from their outlines), the third puts them into the movies. The favorites menu painted every icon in one colour, so its icon clips get a class of their own, `HearthlightIcon.as`; the menu's script stays as it is. Each weapon, power and item has a small file in `Interface/Hearthlight/Favorites`, loaded when a slot needs it |
 | `menus/s1/`, `menus/hl/` | First pass (colours, lettering, buttons) and second pass (panels, gauges, letters, icons) |
 | `menus/font/` | Libre Franklin in the game's font file |
 | `menus/rev/` | Reads from `Starfield.exe` which pictures the game can draw |
@@ -105,9 +107,9 @@ sh skill-menu-ui-overhaul/build.sh "/work/input/mods/Skill Menu UI Overhaul/Inte
 
 With the folder of Fields of Expertise 0.4 it makes the patch for that mod. That one isn't in the public installer.
 
-These and the wide layout of the inventory need a Flex SDK as `/work/flex/lib/flex_sdk` and `playerglobal.swc` 11.1 in `/work/flex/` (npm packages `flex-sdk` and `playerglobal`). `build.sh` in `menus/` puts the files for Enhanced Subtitles in `/work/core/subtitles`.
+These, the favorites menu and the wide layout of the inventory need a Flex SDK as `/work/flex/lib/flex_sdk` and `playerglobal.swc` 11.1 in `/work/flex/` (npm packages `flex-sdk` and `playerglobal`). `build.sh` in `menus/` puts the files for Enhanced Subtitles in `/work/core/subtitles`.
 
-To change artwork, run a script in `/work/art` (for example `python3 ring.py`) and build again. The scripts that render need the photos listed under Credits in `/work/art/src/`.
+To change artwork, run a script in `/work/art` (for example `python3 ring.py`) and build again. The scripts that render need the photos listed under Credits in `/work/art/src/`; `python3 standins.py` makes plain stand-ins for the ones that aren't there. The icons are finished in `art/out/ic/`. To render them again: `cd /work/core && python3 icons.py render weapons 32` (or `kinds`, `powers`, `signs`, `injector`, `food`; `MISSING=1` leaves out what is there). The last two take their outlines from a release of StarUI Injector in `/work/input/mods/StarUIInjectorSF/`. Two sheets at a time need about 8 GB.
 
 Hearthlight FX needs Visual Studio 2022 or later, CommonLibSF, spdlog 1.16.0 and JSON for Modern C++ 3.12.0. Set the folders at the top of `plugin/build.cmd` and run it. `plugin/wide/build.sh` makes HearthlightWide with MinGW-w64 and, if Wine is there, tests it in a small program that has the game's three instructions. The shaders are compiled with the DirectX Shader Compiler:
 
@@ -116,9 +118,9 @@ dxc -T ps_6_6 -E PS -HV 2021 -WX -O3 -Fo ScaleformComposite_1FEAC_ps.bin Scalefo
 dxc -T ps_6_6 -E PS -WX -O3 -Fo BinkMovie_1FEAD_ps.bin BinkMovie_1FEAD.hlsl
 ```
 
-`python3 bench/hud.py core watch pic` shows the watch with every kind of marker (`PHC` names another `playerhudcomponents` to look at). `WIDE=2.3889 python3 bench/wide.py core inventory out.png` shows the inventory as on a 3440x1440 screen. `container` and `barter` are the other two menus, `star` in place of `core` takes StarUI Inventory's, and without `WIDE` the screen is 16:9. `bench/fresh.py` changes a movie so that Ruffle treats a replaced child as the game does. `pages.py` shows the laboratory, boards, terminals and slates, `workbench.py` the spacesuit workbench of StarUI Workbench, and `skillmenu.py` the menu of Skill Menu UI Overhaul with any clicks you list. For Fields of Expertise, `fields.py` first puts a class into the file that answers in place of the mod's plugin. `subs.py` shows a subtitle; Ruffle refuses the class of Enhanced Subtitles until its two `AdjustPositioningAndSize` methods return the same type.
+`python3 bench/hud.py core watch pic` shows the watch with every kind of marker (`PHC` names another `playerhudcomponents` to look at). `WIDE=2.3889 python3 bench/wide.py core inventory out.png` shows the inventory as on a 3440x1440 screen. `container` and `barter` are the other two menus, `star` in place of `core` takes StarUI Inventory's, and without `WIDE` the screen is 16:9. `bench/fresh.py` changes a movie so that Ruffle treats a replaced child as the game does. `favorites.py out.png folder` shows the favorites menu with icons of every sort. `pages.py` shows the laboratory, boards, terminals and slates, `workbench.py` the spacesuit workbench of StarUI Workbench, and `skillmenu.py` the menu of Skill Menu UI Overhaul with any clicks you list. For Fields of Expertise, `fields.py` first puts a class into the file that answers in place of the mod's plugin. `subs.py` shows a subtitle; Ruffle refuses the class of Enhanced Subtitles until its two `AdjustPositioningAndSize` methods return the same type.
 
-The bench also needs `playwright`, Google Chrome, [Ruffle](https://ruffle.rs) as `/work/ruffle/node_modules/@ruffle-rs/ruffle` and the game's `interface` folder as `/work/bench/van`. The installer test needs `lxml` and `pyfomod`.
+The bench also needs `playwright`, Google Chrome, [Ruffle](https://ruffle.rs) as `/work/ruffle/node_modules/@ruffle-rs/ruffle` and the game's `interface` folder as `/work/bench/van`. The installer test needs `lxml` and `pyfomod`. It answers the installer's questions about files the way Mod Organizer 2 does, with its `use_any_file` setting on and off.
 
 ## Credits
 

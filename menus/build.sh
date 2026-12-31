@@ -32,11 +32,15 @@ done
 if [ -f done/hudmessagesmenu.gfx ] && [ -f done/hudmessagesmenu_lrg.gfx ]; then mkdir -p subtitles; python3 subtitles.py done subtitles; fi
 if [ -n "$(ls dark)" ]; then                                # the same menus on dark leather
   python3 night.py dark; python3 clear.py dark; python3 night.py --ink dark
+  python3 iconsin.py dark; rm -f dark/hearthlight_researchicons.swf       # the research laboratory's icons; the file they come from is the same as in done
   rm -f safe/*; python3 safe.py dark safe; [ -z "$(ls safe)" ] || cp safe/* dark/
   python3 lighter.py dark; python3 steady.py "$GAME" dark; python3 drawcheck.py dark
 fi
 if [ $# = 0 ]; then (cd font && python3 run.py); cp new/Interface/fonts_en.* done/; fi       # Libre Franklin
 for x in '' _lrg; do f=done/playerhudcomponents$x.gfx; [ ! -f $f ] || (cd hl && python3 markers3.py ../$f ../$f); done      # compass markers, warnings, grenade and mine (art/markers.py)
+if [ -f done/favoritesmenu.swf ] || [ -f done/researchmenu.swf ] || [ -f done/playerhudcomponents.gfx ]; then       # the icons that were flat (icons.py), after the markers
+  python3 iconsin.py done; rm -f safe/*; python3 safe.py done safe; [ -z "$(ls safe)" ] || cp safe/* done/; python3 steady.py "$GAME" done
+fi
 W=; for m in inventorymenu containermenu bartermenu; do for x in '' _lrg; do [ ! -f done/$m$x.swf ] || W="$W $m$x.swf"; done; done
 if [ -n "$W" ]; then python3 wide.py done $W; fi             # inventory, containers and trade on screens wider than 16:9 (needs the Flex SDK, see README.md)
 if [ -f done/inventorymenu.swf ]; then python3 widepage.py done/inventorymenu.swf done; fi      # and the frame they load there

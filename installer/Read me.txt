@@ -1,4 +1,4 @@
-HEARTHLIGHT 2.14.0
+HEARTHLIGHT 2.15.0
 An interface theme for Starfield 1.16.244 (English): walnut, brass,
 leather and lamplight, after old libraries and modern mountain lodges.
 
@@ -27,6 +27,11 @@ Install the archive with your mod manager and pick the parts you want:
   Theme for Liftoff   needs Liftoff 1.2.0 or later
   Patches             themed versions of the menus of other mods
 
+Mod Organizer 2 hides the files of your mods from installers, so the boxes
+of most patches aren't ticked by themselves. To change that once and for
+all, open Settings > Plugins > Fomod Installer and set use_any_file to
+true.
+
 In Mod Organizer 2, put Hearthlight below your other interface mods, and
 below Hearthlight the ones that need their own menus and have no patch
 here, such as StarUI. In other mod managers, let Hearthlight win over the
@@ -39,6 +44,14 @@ Two mods can't both supply the same menu:
   Hearthlight wins    the menu has this look, without the other mod's
                       additions
   The other mod wins  the menu has its additions, without this look
+
+FAVORITES MENU
+Weapons, powers and every kind of item have rendered icons. With StarUI
+Injector SF 0.24.0 or later, food, medicine, grenades, mines and clothes
+show the icon that its rules give them, rendered in the same way. An icon
+that Hearthlight has no picture of, such as another mod's weapon, is shown
+in one colour as before. The pictures are in
+Interface\Hearthlight\Favorites.
 
 SOUND OF THE FIREPLACE
 The crackling is the video's own sound. The game's menu music plays over
