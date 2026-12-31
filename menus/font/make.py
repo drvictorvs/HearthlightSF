@@ -93,6 +93,15 @@ def build(F,T,track=0,extra={}):
     body=w16(F['id'])+bytes([fl,F['lang'],len(F['name'])])+F['name']+w16(n)+b''.join(w32(x) for x in tab)+b''.join(G)+b''.join(w16(c) for c in F['codes'])+struct.pack('<HHh',F['asc'],F['desc'],F['lead'])+b''.join(struct.pack('<h',a) for a in A)+rb+kr
     P=parse(body);assert P['codes']==F['codes'] and P['glyphs']==G and P['adv']==A and P['kern']==kr
     return body,miss,A
+def merge(b,more):
+    """a font with more characters: {code: (outline, advance, bounds)}; the ones it has stay as they are"""
+    F=parse(b);L={c:(g,a,r) for c,g,a,r in zip(F['codes'],F['glyphs'],F['adv'],F['bounds'])};assert len(L)==len(F['codes']);L={**more,**L};C=sorted(L);G=[L[c][0] for c in C];A=[L[c][1] for c in C]
+    tab=[];o=4*(len(C)+1)
+    for g in G+[b'']:tab.append(o);o+=len(g)
+    rb=b''
+    for c in C:w=WriteBits();w.group(*L[c][2]);rb+=w.done()
+    body=w16(F['id'])+bytes([F['flags']|8|0x80|4,F['lang'],len(F['name'])])+F['name']+w16(len(C))+b''.join(map(w32,tab))+b''.join(G)+b''.join(map(w16,C))+struct.pack('<HHh',F['asc'],F['desc'],F['lead'])+b''.join(struct.pack('<h',a) for a in A)+rb+F['kern']
+    P=parse(body);assert P['codes']==C and P['glyphs']==G and P['adv']==A and P['kern']==F['kern'] and [tuple(r) for r in P['bounds']]==[tuple(L[c][2]) for c in C];return body
 SLOT={'NB Architekt Light':400,'NB Architekt':700,'NB Grotesk R Semibold':560,'NB Grotesk R Bold':700}
 if __name__=='__main__':
     his=fonts(U+'Hearthlight - Starfield Interface/Interface/fonts_en.gfx');ch='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'

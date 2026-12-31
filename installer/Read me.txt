@@ -1,4 +1,4 @@
-HEARTHLIGHT 2.15.1
+HEARTHLIGHT 2.16.0
 An interface theme for Starfield 1.16.244 (English): walnut, brass,
 leather and lamplight, after old libraries and modern mountain lodges.
 
@@ -52,6 +52,13 @@ show the icon that its rules give them, rendered in the same way. An icon
 that Hearthlight has no picture of, such as another mod's weapon, is shown
 in one colour as before. The pictures are in
 Interface\Hearthlight\Favorites.
+
+ICONS BEHIND ITEM NAMES
+StarUI Injector SF writes small icons for the effects of food and medicine
+behind their names. Its icons are characters of the font, and Hearthlight's
+font has its own drawings for the ones it uses. If you use other icons of
+IconSortingTags (nexusmods.com/starfield/mods/312), let that mod's
+fonts_en files win over Hearthlight's. The lettering is then the game's.
 
 SOUND OF THE FIREPLACE
 The crackling is the video's own sound. The game's menu music plays over

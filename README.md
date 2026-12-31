@@ -4,7 +4,7 @@
 
 An interface theme for Starfield: walnut, brass, leather and lamplight, after old libraries and modern mountain lodges. It covers every menu of the game and the HUD, in normal and large text.
 
-Status: 2.15.1, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
+Status: 2.16.0, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
 
 This repository holds the source: the artwork, the scripts that put it into the menus, the main menu's video room, the plugin, the shaders and the installer. The finished menus aren't here because they contain Bethesda's files. You build them from your own copy of the game.
 
@@ -58,7 +58,8 @@ Two mods can't both supply the same menu. For a mod that needs its own menus and
 | `menus/` | Puts the art into the game's menu movies. `build.sh` runs all steps. `flat.py` lists the flat blocks of colour that are left, `dress.py` turns them into materials by the rules in `dressrules.py`, `contrast.py` finds letters that stand out less than before. `night.py` makes the dark pages: it turns paper into dyed leather, then looks at every letter, line and sign on its new ground and lights up what would be lost. `steady.py` makes sure that every place in a menu keeps one child through all states, because scripts lose hold of a child that is replaced. `benches.py` teaches StarUI Workbench the theme's colours, on your own copy of it. `compact.py` lowers the rows of the mission log and the crew list. `badge.py` recolours the skill badges' outline and name plate from the menu's own class. `subtitles.py` lets Hearthlight's HUD messages show the subtitles of Enhanced Subtitles. `hl/markers3.py` puts the compass markers, warnings and grenade and mine icons of `art/markers.py` into the HUD. `wide.py` gives the inventory, container and trade menus a class of our own (`wide/HearthlightPage.as`) that spreads them over a wide screen, and `widepage.py` draws the frame for it. `touching.py` measures the room between every text and the borders around it, `clear.py` and `room.py` make room, `extent.py` finds panels of the wrong size, `lighter.py` makes the finished files smaller |
 | `art/icons.py`, `menus/icons.py`, `menus/iconsin.py`, `menus/weaponicon.py`, `menus/favorites/` | The icons of the favorites menu, the research laboratory and the HUD. The first has the designs, the second renders them (also those of the game's weapons and powers and of StarUI Injector, from their outlines), the third puts them into the movies. The fourth colours the weapon on the health panel like the ammunition's numbers. The favorites menu painted every icon in one colour, so its icon clips get a class of their own, `HearthlightIcon.as`; the menu's script stays as it is. Each weapon, power and item has a small file in `Interface/Hearthlight/Favorites`, loaded when a slot needs it |
 | `menus/s1/`, `menus/hl/` | First pass (colours, lettering, buttons) and second pass (panels, gauges, letters, icons) |
-| `menus/font/` | Libre Franklin in the game's font file |
+| `menus/font/` | Libre Franklin in the game's font file, with the characters StarUI Injector writes behind item names (`marks.py`, drawn for this from its silhouettes) |
+| `menus/conditions.py` | The marks of afflictions, treatments and hazards in the inventory, the item card, the data menu, the status page, the pharmaceutical lab and the notices, as the cut stones the HUD has |
 | `menus/rev/` | Reads from `Starfield.exe` which pictures the game can draw |
 | `fireside/` | The room behind the main menu: Blender scene, fire simulation, Bink video writer. `Notes.txt` has the steps |
 | `plugin/`, `shaders/` | Hearthlight FX and the two shaders. `plugin/wide/` is HearthlightWide, which takes one flag from three of the game's menus while the window is wider than 16:9, so that the game doesn't put them between black bars. It finds the places by their bytes and doesn't depend on the game's version |
@@ -73,7 +74,7 @@ Two mods can't both supply the same menu. For a mod that needs its own menus and
 The scripts run on Linux with Python 3.13, a C compiler, Java and `7z`:
 
 ```
-pip install numpy scipy opencv-python pillow cairocffi fonttools unicorn capstone pefile bpy
+pip install numpy scipy opencv-python pillow cairocffi fonttools skia-pathops shapely unicorn capstone pefile bpy
 ./workspace.sh
 ```
 

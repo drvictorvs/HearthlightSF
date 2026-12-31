@@ -41,13 +41,13 @@ def gem(sil,sign,col,seed,ring=False):
     return np.clip(q,0,255),sil2
 def raster(q,a,w,h):
     P=np.dstack([q*a[...,None],a]).astype(np.float32);P=cv2.resize(P,(int(round(w*SC)),int(round(h*SC))),interpolation=cv2.INTER_AREA);al=P[...,3:];c=np.where(al>1e-4,P[...,:3]/np.maximum(al,1e-4),0);return np.dstack([np.clip(c[...,::-1],0,255),al*255]).round().astype(np.uint8)
-def icon(M,k,seed):
-    t,b=M.db[k];box,fs,_=shape(t,b);a,x0,y0,w,h,col=cov(M,k,box);fill=binary_fill_holes(a>.5);ring=a.sum()/max(fill.sum(),1)<.45
+def icon(M,k,seed,mg=1.):
+    t,b=M.db[k];box,fs,_=shape(t,b);a,x0,y0,w,h,col=cov(M,k,box,mg);fill=binary_fill_holes(a>.5);ring=a.sum()/max(fill.sum(),1)<.45
     if ring:q,al=gem(a,None,col,seed,True)
     else:
         f=fill.astype(np.float32);sil=np.maximum(a,cv2.erode(f,np.ones((3,3))));sil=np.where(fill,np.maximum(sil,a),a);sign=np.clip(sil-a,0,1);q,al=gem(sil,sign,col,seed)
     return raster(q,al,w,h),x0,y0,w,h
-def targets(M):
+def targets(M,PRE=PRE):
     o={}
     def down(k,n,d):
         if k not in M.db:return
@@ -60,12 +60,15 @@ def targets(M):
     for n,k in M.cls.items():
         if n.startswith(PRE):down(k,n,5)
     return o
-def run(src,f):
-    open('/work/tmp/_k.swf','wb').write(src);M=Movie('/work/tmp/_k.swf');W=targets(M);hd,ts=unpack(src);used={u16(b) for t,b,_ in ts if len(b)>1};nid=max([7000]+[q+1 for q in used if 7000<=q<60000]);out=[];n=0
+def blank(M,k):
+    """a shape that only gives a clip its size"""
+    return all(f[0]=='c' and len(f[1])>3 and f[1][3]==0 for f in M.shape(k)[0])
+def run(src,f,PRE=PRE,mg=1.):
+    open('/work/tmp/_k.swf','wb').write(src);M=Movie('/work/tmp/_k.swf');W={k:n for k,n in targets(M,PRE).items() if not blank(M,k)};hd,ts=unpack(src);used={u16(b) for t,b,_ in ts if len(b)>1};nid=max([7000]+[q+1 for q in used if 7000<=q<60000]);out=[];n=0
     for t,b,h in ts:
         k=u16(b) if len(b)>1 else -1
         if k in W and t in(2,22,32,83):
-            im,x0,y0,w,hh=icon(M,k,k%7);assert nid not in used;ref,raw=lossless(nid,arr=im);nid+=1;out+=[raw,box_shape(k,ref,x0,y0,w,hh)];n+=1
+            im,x0,y0,w,hh=icon(M,k,k%7,mg);assert nid not in used;ref,raw=lossless(nid,arr=im);nid+=1;out+=[raw,box_shape(k,ref,x0,y0,w,hh)];n+=1
         else:out.append(h+b)
     return pack(src,hd,out),n
 if __name__=='__main__':

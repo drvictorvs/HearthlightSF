@@ -42,6 +42,7 @@ if [ -f done/favoritesmenu.swf ] || [ -f done/researchmenu.swf ] || [ -f done/pl
   python3 iconsin.py done; rm -f safe/*; python3 safe.py done safe; [ -z "$(ls safe)" ] || cp safe/* done/; python3 steady.py "$GAME" done
 fi
 for x in '' _lrg; do f=done/playerhudcomponents$x.gfx; [ ! -f $f ] || python3 weaponicon.py $f; done       # the weapon on the health panel, coloured like the ammunition's numbers
+python3 conditions.py done; rm -f safe/*; python3 safe.py done safe; [ -z "$(ls safe)" ] || cp safe/* done/; python3 steady.py "$GAME" done       # afflictions, treatments and hazards as cut stones, like the HUD's
 W=; for m in inventorymenu containermenu bartermenu; do for x in '' _lrg; do [ ! -f done/$m$x.swf ] || W="$W $m$x.swf"; done; done
 if [ -n "$W" ]; then python3 wide.py done $W; fi             # inventory, containers and trade on screens wider than 16:9 (needs the Flex SDK, see README.md)
 if [ -f done/inventorymenu.swf ]; then python3 widepage.py done/inventorymenu.swf done; fi      # and the frame they load there
