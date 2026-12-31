@@ -1,6 +1,6 @@
 """The characters StarUI Injector writes behind item names (its rule files' [NameIcons]), as letters for Hearthlight's fonts.
 The code points are IconSortingTags' (Nexus Mods 312), whose fonts these fonts replace; the drawings are not its own: they are StarUI Injector's
-silhouettes (tools/icons/glyphs.py there, GPL-3.0) and a few made for this. glyphs() gives {code: (outline, advance, bounds)} for make.merge."""
+silhouettes (tools/icons/glyphs.py there, GPL-3.0) and a few made for this. glyphs() gives {code: (outline, advance, bounds)} for make.merge, each in a box of the same width (boxes.py)."""
 import math
 from shapely.geometry import Polygon,Point,LineString,box
 from shapely.geometry.polygon import orient
@@ -66,11 +66,6 @@ def eye():
     white = lens.difference(lens.buffer(-4.5))
     iris = circ(32, 32, 10).difference(circ(32, 32, 4))
     return unary_union([white, iris])
-
-def oxygen():
-    o = circ(24, 30, 19).difference(circ(24, 30, 12.5))
-    two = stroke([(42, 45), (44.5, 41), (49, 40), (53, 42), (53, 46), (43, 58), (55, 58)], 4.6)
-    return unary_union([o, two])
 
 def chevrons():
     def chevron(x):
@@ -164,18 +159,20 @@ def spray():
     return unary_union([can,nozzle]+[circ(x,y,2.6) for x,y in((24,17),(15,11),(15,23),(6,6),(6,17),(6,28))])
 def quest():
     d=smooth(Polygon([(32,1),(63,32),(32,63),(1,32)]),1.5);a=unary_union([Polygon([(31,16),(48,32),(31,48)]),box(14,27.5,33,36.5)]);return d.difference(a)
+# ---- oxygen: a tank with its valve
+def tank():
+    b=unary_union([rbox(17,32,47,62,3),circ(32,31,15),box(17,31,47,40)]);v=unary_union([box(28,7,36,18),stroke([(32,8.5),(47,8.5)],5.6),stroke([(47,5),(47,12)],5.6)]);return unary_union([b.difference(box(10,38,54,42.4)).difference(stroke([(24,27),(24,33)],3.4)),v])
 MARKS={0xF2C3:(arrow,.50),0xF2C4:(lambda:arrow(False),.50),0xF2C5:(plus,.50),0xF335:(backpack,1),0xF489:(backpack,.8),0xF787:(quarter_shield,1),0xF781:(energy_shield,1),0xF81E:(crosshair,1),0xF192:(fist,1),
- 0xF867:(eye,1),0xF86A:(chevrons,.92),0xF141:(eye_slash,1),0xF347:(hourglass,1),0xF2AC:(speech,1),0xF827:(heart,.95),0xF865:(lightbulb,1),0xF2C0:(xp,1),0xF2AB:(oxygen,1.05),0xF802:(star,1),
+ 0xF867:(eye,1),0xF86A:(chevrons,.92),0xF141:(eye_slash,1),0xF347:(hourglass,1),0xF2AC:(speech,1),0xF827:(heart,.95),0xF865:(lightbulb,1),0xF2C0:(xp,1),0xF2AB:(tank,1),0xF802:(star,1),
  0xF2C2:(pill_slash,1),0xF109:(capsules,1),0xF266:(bandage,1),0xF821:(bone,1),0xF122:(drops,1),0xF267:(spray,1),0xF806:(quest,1.05)}
-UNIT=292;MIDDLE=-7300;AIR=1300                          # a mark is as tall as IconSortingTags' own, a little above the capitals and below the line
 def glyphs(glyph):
     """glyph: make.glyph, which writes an outline"""
+    from boxes import boxed
     o={}
     for c,(f,z) in MARKS.items():
-        g=f().simplify(.06);x0,y0,x1,y1=g.bounds;k=UNIT*z;small=z==.5;ox=AIR/2-x0*k;oy=(-CAP-900-y0*k) if small else MIDDLE-32*k;con=[]
+        g=f().simplify(.06);con=[]
         for p in getattr(g,'geoms',[g]):
             p=orient(p,sign=1.)
-            for r in[p.exterior]+list(p.interiors):q=[(ox+x*k,-(oy+y*k)) for x,y in r.coords];con.append((q[0],[(a,) for a in q[1:]]))
-        b,box_=glyph(con,1);o[c]=(b,int(round((x1-x0)*k+AIR)),box_)
+            for r in[p.exterior]+list(p.interiors):q=[(x*290*z,y*290*z) for x,y in r.coords];con.append((q[0],[(a,) for a in q[1:]]))
+        o[c]=boxed(con,c,glyph)
     return o
-CAP=13640

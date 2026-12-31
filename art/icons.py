@@ -211,6 +211,30 @@ def olive():
     q=grenade(('2e3514','87964a','e0e6a8'),(0,0),4);c=Cell(4);H,W=q.z.shape[:2];f=63*RI/H;h,w=round(H*f),round(W*f);n=c.z.shape[0];y,x=(n-h)//2,(n-w)//2;c.alpha[:]=0        # the HUD's grenade, larger
     for k in('z','col','rough','metal','coat','alpha'):getattr(c,k)[y:y+h,x:x+w]=cv2.resize(np.asarray(getattr(q,k),np.float32),(w,h),interpolation=cv2.INTER_AREA)*(f*q.R/RI if k=='z' else 1)
     c.z=np.where(c.alpha>0,c.z,-.6).astype(np.float32);return c
+# ---- the item card: effects of legendary items, and mods
+SAPPHIRE=('062a4a','2f9fe0','d4f4ff');AMETHYST=('2a0c56','8f52e6','ead8ff');TOPAZ=('6a3400','f4aa22','fff2b4');RUBY=('4e0410','e02a3c','ffc0b4')
+def jewel(c,x,y,r,tone,seed=1,waist=.44,rim=.11):
+    """a four-pointed star cut from one stone, in a brass setting: eight facets that meet in a table"""
+    P=[((r if i%2==0 else r*waist)*math.cos(math.radians(45*i-90)),(r if i%2==0 else r*waist)*math.sin(math.radians(45*i-90))) for i in range(8)]
+    d=c.field(poly_([(x+a,y+b) for a,b in P],.4));w=r*rim;c.part(d,tone,base=.9,rim=w,rad=r*.4,h=.3,hot=1.1,seed=seed,seam=False,ext=r,vein=.12)
+    X,Y=c.X-x,c.Y-y;z=np.full_like(c.z,9.);k=np.zeros_like(c.z)
+    for i in range(8):
+        a,b=P[i],P[(i+1)%8];D=a[0]*b[1]-a[1]*b[0];u=(X*b[1]-Y*b[0])/D;v=(a[0]*Y-a[1]*X)/D;m=(u>=0)&(v>=0);nx,ny=(b[1]-a[1])/D,(a[0]-b[0])/D;q=math.hypot(nx,ny);z=np.where(m,1-u-v,z);k=np.where(m,-(nx*.5+ny*.86)/q,k)
+    t=np.clip(z,0,.62);on=(d>w)[...,None];top=(z>=.62);f=np.where(top,1.18,1+.62*blur(k,.12*RI));c.col=np.where(on,np.clip(c.col*f[...,None]+np.clip(k-.35,0,1)[...,None]*np.float32([.24,.22,.18]),0,1),c.col).astype(np.float32)
+    c.z=np.where(on[...,0],1.2+r*.34*t,c.z).astype(np.float32)
+def stars(*S):
+    """S: x, y, radius, tone; in units of the item card times 3"""
+    def f():
+        c=Cell(21);g=lambda q:[(poly(q,[(x+(r if i%2==0 else r*.44)*math.cos(math.radians(45*i-90)),y+(r if i%2==0 else r*.44)*math.sin(math.radians(45*i-90))) for i in range(8)]),q.fill()) for x,y,r,t in S]
+        c.ground(c.field(g),1.7)
+        for i,(x,y,r,t) in enumerate(S):jewel(c,x,y,r,t,21+i)
+        return c.end()
+    return f
+def Cog():
+    """a mod: a small wheel of a mechanism"""
+    c=Cell(27);r=np.hypot(c.X,c.Y);a=np.arctan2(c.Y,c.X);T=np.abs(((a/(2*np.pi)*8)%1)-.5)*2*np.pi/8*r;d=np.minimum(27.5-r,np.maximum(21.5-r,6.4-.16*np.maximum(r-21,0)-T));d=c.dist(smooth(-.25,.25,blur(d,.5*RI)))
+    c.ground(d,1.8);c.part(d,'brass',base=.9,rad=4.6,h=.75);c.part(16.8-r,('1a1410','4a3626','a88a62'),base=2.4,rim=1.6,rad=9,h=.2,seam=False,vein=.1);c.part(9.2-r,AQUA,base=3.6,rim=2.2,rad=7,h=.5,hot=1.25);return c.end()
+CARD=dict(Star1=stars((0,0,30,SAPPHIRE)),Star2=stars((-18.6,0,17.2,AMETHYST),(18.6,0,17.2,AMETHYST)),Star3=stars((0,-15.4,17,TOPAZ),(-18.4,11.6,17,TOPAZ),(18.4,11.6,17,TOPAZ)),Star4=stars((0,-19.4,16.6,SAPPHIRE),(-19.4,0,16.6,AMETHYST),(19.4,0,16.6,RUBY),(0,19.4,16.6,TOPAZ)),Cog=Cog)
 # ---- powers
 def medallion(cov,seed=1):
     """a power's sign inlaid in gold on a dish of night blue enamel, with a stone in its middle"""
@@ -241,4 +265,4 @@ def contact(names,path,out='/work/art/out/ic/',cols=8,cell=240,bg=(64,50,38),z=1
         q=np.load(out+n+'.npz')['im'];q=cv2.resize(q,None,fx=z,fy=z,interpolation=cv2.INTER_AREA) if z!=1 else q;h,w=q.shape[:2];y=i//cols*cell+(cell-h)//2;x=i%cols*cell+(cell-w)//2;a=q[...,3:]/255.;T[y:y+h,x:x+w]=T[y:y+h,x:x+w]*(1-a)+q[...,:3]*a
     cv2.imwrite(path,T[...,::-1].astype(np.uint8))
 if __name__=='__main__':
-    w=list(HERO) if sys.argv[1]=='all' else sys.argv[1].split(',');sheets([(k,HERO[k]) for k in w],int(sys.argv[2]) if len(sys.argv)>2 else 64);contact(w,'/work/tmp/icons.png',cols=4)
+    H={**HERO,**CARD};w=list(HERO) if sys.argv[1]=='all' else sys.argv[1].split(',');sheets([(k,H[k]) for k in w],int(sys.argv[2]) if len(sys.argv)>2 else 64);contact(w,'/work/tmp/icons.png',cols=4)
