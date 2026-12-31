@@ -46,6 +46,7 @@ python3 conditions.py done; python3 cardicons.py done; rm -f safe/*; python3 saf
 W=; for m in inventorymenu containermenu bartermenu; do for x in '' _lrg; do [ ! -f done/$m$x.swf ] || W="$W $m$x.swf"; done; done
 if [ -n "$W" ]; then python3 wide.py done $W; fi             # inventory, containers and trade on screens wider than 16:9 (needs the Flex SDK, see README.md)
 if [ -f done/inventorymenu.swf ]; then python3 widepage.py done/inventorymenu.swf done; fi      # and the frame they load there
+for f in invitemcard fanfaremenu; do for x in .swf .gfx _lrg.swf _lrg.gfx; do [ ! -f done/$f$x ] || python3 cardpanel.py done/$f$x; done; done      # the item card's lower panel at every height (needs the Flex SDK too); last, so nothing takes its frames apart
 python3 drawcheck.py done                                   # "could crash" has to be 0
 if [ -f merged/missionmenu_lrg.swf ] && [ -f merged/shipcrewmenu_lrg.swf ]; then            # the lists with lower rows, in /work/core/compact
   python3 compact.py merged low; python3 resize.py low compact core; python3 crewlook.py compact; python3 room.py compact; python3 dress.py compact; python3 clear.py compact

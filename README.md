@@ -4,7 +4,7 @@
 
 An interface theme for Starfield: walnut, brass, leather and lamplight, after old libraries and modern mountain lodges. It covers every menu of the game and the HUD, in normal and large text.
 
-Status: 2.17.0, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
+Status: 2.17.1, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
 
 This repository holds the source: the artwork, the scripts that put it into the menus, the main menu's video room, the plugin, the shaders and the installer. The finished menus aren't here because they contain Bethesda's files. You build them from your own copy of the game.
 
@@ -61,6 +61,7 @@ Two mods can't both supply the same menu. For a mod that needs its own menus and
 | `menus/font/` | Libre Franklin in the game's font file, with the characters StarUI Injector writes behind item names (`marks.py`, drawn for this from its silhouettes; `boxes.py` centres each in a box of one size, so that they stand evenly) |
 | `menus/conditions.py` | The marks of afflictions, treatments and hazards in the inventory, the item card, the data menu, the status page, the pharmaceutical lab and the notices, as the cut stones the HUD has |
 | `menus/cardicons.py` | The signs of the item card and wherever else they appear: legendary effects as cut stars, mods as a cogwheel, damage as in the favorites menu, resistances as the HUD's stones. It finds them by the labels of their frames, so it works on other versions of a menu too |
+| `menus/cardpanel.py`, `menus/card/` | The item card's panel for effects and mods, whose height the menu sets to fit its text: one frame for every 2 units of height, and a class that picks it, so the rims and corners keep their size |
 | `menus/rev/` | Reads from `Starfield.exe` which pictures the game can draw |
 | `fireside/` | The room behind the main menu: Blender scene, fire simulation, Bink video writer. `Notes.txt` has the steps |
 | `plugin/`, `shaders/` | Hearthlight FX and the two shaders. `plugin/wide/` is HearthlightWide, which takes one flag from three of the game's menus while the window is wider than 16:9, so that the game doesn't put them between black bars. It finds the places by their bytes and doesn't depend on the game's version |
