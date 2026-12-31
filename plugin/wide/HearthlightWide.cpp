@@ -1,17 +1,20 @@
-// HearthlightWide: no black bars beside the inventory, containers and trade on screens wider than 16:9.
+// HearthlightWide: no black bars beside Hearthlight's menus on screens wider than 16:9.
 //
 // Every menu of the game has a set of flags. One of them, 0x08000000, stands for "show me in 16:9": the game then
-// draws the menu into a 16:9 area and leaves the rest of the screen black. InventoryMenu, ContainerMenu and BarterMenu
+// draws the menu into a 16:9 area and leaves the rest of the screen black. The menus
 // get it in their constructors, by an instruction of the form
 //
 //     or dword ptr [menu + 0C0h], 28000313h
 //
-// This plugin takes that one bit out of the three numbers while the game's window is wider than 16:9. The menus' own
-// movies then lay themselves out over the width they can see (menus/wide/HearthlightPage.as). The game already
-// draws the item and the character at the right proportions for a menu without the flag.
+// This plugin takes that one bit out of the numbers of the menus below while the game's window is wider than 16:9. The
+// menus' own movies then lay themselves out over the width they can see (menus/wide/). The game already draws items,
+// planets and the character at the right proportions for a menu without the flag.
 //
-// The instructions are found by their bytes, so nothing here depends on a version of the game. If one can't be found,
-// that menu stays as it is. License: GPL-3.0 with the modding exceptions, see licences/.
+// Not in the list, because they need their bars: the main menu (its video is 16:9), Creations, the login window, the
+// character creator, slates, documents and terminals.
+//
+// The instructions are found by their bytes, so nothing here depends on a version of the game. If there are more or fewer
+// of them than expected, that menu stays as it is. License: GPL-3.0 with the modding exceptions, see licences/.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
@@ -52,7 +55,7 @@ enum : std::uint32_t { kMessaging = 1, kPostDataLoad = 2 };
 
 extern "C"
 {
-	__declspec(dllexport) SFSEPluginVersionData SFSEPlugin_Version{ 1, 1u << 24, "HearthlightWide", "drvictorvs", 1 /* signatures */, 1 /* no structures */, {}, 0, 0, 0 };
+	__declspec(dllexport) SFSEPluginVersionData SFSEPlugin_Version{ 1, 0x01010000, "HearthlightWide", "drvictorvs", 1 /* signatures */, 1 /* no structures */, {}, 0, 0, 0 };
 	__declspec(dllexport) bool                  SFSEPlugin_Load(const SFSEInterface* sfse);
 }
 
@@ -63,9 +66,24 @@ namespace
 	{
 		const char*   name;
 		std::uint32_t flags;
-		std::uint8_t* number = nullptr;  // where the flags stand in the instruction
+		int           count = 1;     // menus that share these flags
+		int           hits  = 0;     // instructions found
+		std::uint8_t* number[8]{};   // where the flags stand in them
 	};
-	Menu g_menus[] = { { "InventoryMenu", 0x28000313 }, { "ContainerMenu", 0x28001381 }, { "BarterMenu", 0x28000383 } };
+	Menu g_menus[] = {
+		{ "InventoryMenu", 0x28000313 },
+		{ "ContainerMenu", 0x28001381 },
+		{ "BarterMenu", 0x28000383 },
+		{ "DataMenu", 0x29000713 },
+		{ "StatusMenu", 0x28000393 },
+		{ "SkillsMenu", 0x0800058B },
+		{ "BSMissionMenu", 0x08000791 },
+		{ "ShipCrewMenu", 0x08000313 },
+		{ "PauseMenu", 0x08000713 },
+		{ "MissionBoardMenu", 0x08000213 },
+		{ "WorkshopBuilderMenu", 0x28020201 },
+		{ "The five workbenches and ResearchMenu", 0x28000201, 6 },
+	};
 	int  g_wide = -1;  // what was set last: 1 without bars, 0 as in the game
 
 	void Log(const char* text, ...)
@@ -92,13 +110,12 @@ namespace
 		fflush(file);
 	}
 
-	// or dword ptr [reg+0C0h], flags  =  81 88..8F C0 00 00 00 <flags>, reg not rsp/r12. Exactly one, or none counts.
+	// or dword ptr [reg+0C0h], flags  =  81 88..8F C0 00 00 00 <flags>, reg not rsp/r12. The expected number of them, or none counts.
 	void Find()
 	{
 		auto* base = reinterpret_cast<std::uint8_t*>(GetModuleHandleW(nullptr));
 		auto* nt   = reinterpret_cast<IMAGE_NT_HEADERS64*>(base + reinterpret_cast<IMAGE_DOS_HEADER*>(base)->e_lfanew);
 		auto* s    = IMAGE_FIRST_SECTION(nt);
-		int   hits[3]{};
 		for (int n = 0; n < nt->FileHeader.NumberOfSections; ++n, ++s)
 		{
 			if (std::strncmp(reinterpret_cast<const char*>(s->Name), ".text", 8) != 0 || s->Misc.VirtualSize < 16)
@@ -111,21 +128,18 @@ namespace
 				{
 					std::uint32_t v;
 					std::memcpy(&v, p + 6, 4);
-					for (int i = 0; i < 3; ++i)
-						if ((v | kLetterbox) == g_menus[i].flags)
-						{
-							++hits[i];
-							g_menus[i].number = p + 6;
-						}
+					for (auto& m : g_menus)
+						if (v == m.flags && m.hits++ < 8)
+							m.number[m.hits - 1] = p + 6;
 				}
 				++p;
 			}
 		}
-		for (int i = 0; i < 3; ++i)
-			if (hits[i] != 1)
+		for (auto& m : g_menus)
+			if (m.hits != m.count)
 			{
-				Log("%s: %d places found instead of one. It stays as it is.", g_menus[i].name, hits[i]);
-				g_menus[i].number = nullptr;
+				Log("%s: %d places found instead of %d. No change there. Another plugin may have been first.", m.name, m.hits, m.count);
+				m.count = 0;
 			}
 	}
 
@@ -159,15 +173,17 @@ namespace
 		Log("Window %ld x %ld: %s", win.w, win.h, wide ? "wider than 16:9, no bars" : "as in the game");
 		for (auto& m : g_menus)
 		{
-			if (!m.number)
-				continue;
 			const auto want = static_cast<std::uint8_t>((wide ? m.flags & ~kLetterbox : m.flags) >> 24);  // the bit is in the last byte
-			DWORD      old;
-			if (m.number[3] == want || !VirtualProtect(m.number + 3, 1, PAGE_EXECUTE_READWRITE, &old))
-				continue;
-			m.number[3] = want;
-			VirtualProtect(m.number + 3, 1, old, &old);
-			FlushInstructionCache(GetCurrentProcess(), m.number, 4);
+			for (int i = 0; i < m.count; ++i)
+			{
+				auto* at = m.number[i] + 3;
+				DWORD old;
+				if (*at == want || !VirtualProtect(at, 1, PAGE_EXECUTE_READWRITE, &old))
+					continue;
+				*at = want;
+				VirtualProtect(at, 1, old, &old);
+				FlushInstructionCache(GetCurrentProcess(), at, 1);
+			}
 		}
 	}
 
@@ -188,7 +204,7 @@ namespace
 bool SFSEPlugin_Load(const SFSEInterface* sfse)
 {
 	auto* messages = sfse ? static_cast<SFSEMessaging*>(sfse->QueryInterface(kMessaging)) : nullptr;
-	Log("HearthlightWide 1.0.0");
+	Log("HearthlightWide 1.1.0");
 	if (!messages || !messages->RegisterListener(sfse->GetPluginHandle(), "SFSE", Receive))
 		Log("SFSE's messages are not available. Nothing is changed.");
 	return true;

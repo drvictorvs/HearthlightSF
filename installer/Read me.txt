@@ -1,4 +1,4 @@
-HEARTHLIGHT 2.17.1
+HEARTHLIGHT 2.18.0
 An interface theme for Starfield 1.16.244 (English): walnut, brass,
 leather and lamplight, after old libraries and modern mountain lodges.
 
@@ -17,8 +17,8 @@ Install the archive with your mod manager and pick the parts you want:
   Pages               light paper or dark leather for the research
                       laboratory, mission boards, terminals and kiosks,
                       data slates and the character creator
-  Ultrawide inventory for screens wider than 16:9: no black bars beside the
-                      inventory, containers and trade. Needs SFSE
+  Ultrawide menus     for screens wider than 16:9: no black bars beside
+                      most menus. Needs SFSE
   Hearthlight FX      light that follows the mouse, blur behind the menus.
                       Needs SFSE, Address Library for SFSE and OSF UI 2.x
   Warm tone shaders   a warm tone for neutral greys. Need Luma (build
@@ -67,11 +67,15 @@ Documents\My Games\Starfield\StarfieldCustom.ini:
   bPlayMainMenuMusic=0
 
 ULTRAWIDE SCREENS
-The inventory, containers and trade use the whole width of the screen if
-the black bars are gone. Tick "Ultrawide inventory", or use Native
-Ultrawide Menus (nexusmods.com/starfield/mods/9410) and let Hearthlight win
-over it. The other menus of Hearthlight are made for 16:9 and keep the
-bars; with that mod they show their frame in the middle of the screen.
+Hearthlight's menus fill the screen if the game's black bars are gone. Tick
+"Ultrawide menus", or use Native Ultrawide Menus
+(nexusmods.com/starfield/mods/9410) and let Hearthlight win over it.
+  Contents over the whole width: inventory, containers, trade
+  Frame and background to the edges, contents in the middle: data menu,
+    status, skills, missions, crew, research, the five workbenches, pause
+  The game beside the menu: outpost builder, mission board
+  Black bars as before: main menu, Creations, login, character creator,
+    terminals, slates and documents
 The plugin writes what it did to HearthlightWide.log, in
 Documents\My Games\Starfield\SFSE\Logs.
 

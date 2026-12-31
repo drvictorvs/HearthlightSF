@@ -4,7 +4,7 @@ Only patches whose licence or author allows it belong in the list."""
 import os,sys,shutil,subprocess,hashlib,re,zlib
 from xml.sax.saxutils import escape as X,quoteattr as Q
 sys.path[:0]=['/work/core'];from diffed import C,M,norm
-V='2.17.1';ART='/work/core/pictures/'
+V='2.18.0';ART='/work/core/pictures/'
 L=lambda *n:[x+s for x in n for s in('','_lrg')]
 swf=lambda *n:['Interface/%s.swf'%x for x in n];gfx=lambda *n:['Interface/%s.gfx'%x for x in n]
 P='SFSE\\Plugins\\';I='Interface\\'
@@ -47,7 +47,7 @@ def build():
     ps=[p for p in PATCH if p[4]];own={f for p in PATCH for f in p[5] if p[0]=='Transporter'}
     for k,s in C.items():
         if k.startswith('Docs/'):continue
-        d='Video/' if k.startswith('Video/') else 'Hearthlight FX/' if FX(k) else 'Liftoff theme/' if LI(k) else 'Ultrawide inventory/' if WI(k) else 'Warm tone shaders/' if SH(k) else None if k in own else 'Core/'
+        d='Video/' if k.startswith('Video/') else 'Hearthlight FX/' if FX(k) else 'Liftoff theme/' if LI(k) else 'Ultrawide menus/' if WI(k) else 'Warm tone shaders/' if SH(k) else None if k in own else 'Core/'
         if d is None:continue
         put(s,W+({'Video/':'Fireside video/'}.get(d,d))+k)
     D=W+'Core/Docs/Hearthlight/';os.makedirs(D);open(D+'Read me.txt','wb').write(crlf(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'Read me.txt'),encoding='utf-8').read()))
@@ -88,7 +88,7 @@ def pages(W,art=ART):
     step('Your mods can\'t be seen','      <visible><fileDependency file=%s state="Missing"/></visible>\n'%Q(ALWAYS));group('Please read this','SelectAll')
     plug('The next pages can\'t tick the boxes for you','Mod Organizer 2 hides the files of your mods from installers, unless you allow it. So the next two pages don\'t know which mods you have, apart from those with an esm.\n\nTo allow it, close this installer and open Settings > Plugins > Fomod Installer. Set use_any_file to true, then install Hearthlight again. You only need to do this once.\n\nOr go on, and tick the boxes yourself.',typ='Required');eg();es()
     step('Extras');group('Each one needs the mods named in its description','SelectAny')
-    plug('Ultrawide inventory','For screens wider than 16:9. The game shows the inventory, containers and trade between black bars. This small plugin takes them away, and the page, the list and the item card spread over the whole width. On 32:9 they stop a little beyond 21:9, so that everything stays in sight.\n\nNeeds SFSE. Leave it out on a 16:9 screen, where nothing changes. Native Ultrawide Menus (Nexus mod 9410) does the same for these menus. If you use it, leave this out and let Hearthlight win.','Ultrawide inventory','wide')
+    plug('Ultrawide menus','For screens wider than 16:9. The game shows its big menus between black bars. This small plugin takes them away, and Hearthlight\'s menus fill the screen.\n\nThe inventory, containers and trade use the whole width for their contents. In the data menu, status, skills, missions, crew, research, the workbenches and the pause menu the frame and the background go to the edges, and the contents stay in the middle. The outpost builder and the mission board show the game beside them. On 32:9 the frame stops a little beyond 21:9.\n\nNeeds SFSE. Leave it out on a 16:9 screen, where nothing changes. Native Ultrawide Menus (Nexus mod 9410) takes the bars away too. If you use it, leave this out and let Hearthlight win.','Ultrawide menus','wide')
     plug('Hearthlight FX','Lamplight follows the mouse across the menus, and the view behind them is blurred.\n\nNeeds SFSE, Address Library for SFSE and OSF UI 2.x.','Hearthlight FX','fx',P+'OSFUI.dll')
     plug('Warm tone shaders','The greys the menus still draw by themselves take a warm tone, and 1080p menu videos get a frosted pane.\n\nNeeds Luma (build ebe4a52) and Starfield Shader Injector. Leave this out with any other build of Luma.','Warm tone shaders','shaders')
     plug('Theme for Liftoff','Liftoff\'s progress box, drawn to match the loading screen.\n\nNeeds Liftoff 1.2.0 or later.','Liftoff theme','liftoff',P+'Liftoff.dll');eg();es()

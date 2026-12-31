@@ -47,10 +47,13 @@ W=; for m in inventorymenu containermenu bartermenu; do for x in '' _lrg; do [ !
 if [ -n "$W" ]; then python3 wide.py done $W; fi             # inventory, containers and trade on screens wider than 16:9 (needs the Flex SDK, see README.md)
 if [ -f done/inventorymenu.swf ]; then python3 widepage.py done/inventorymenu.swf done; fi      # and the frame they load there
 for f in invitemcard fanfaremenu; do for x in .swf .gfx _lrg.swf _lrg.gfx; do [ ! -f done/$f$x ] || python3 cardpanel.py done/$f$x; done; done      # the item card's lower panel at every height (needs the Flex SDK too); last, so nothing takes its frames apart
+W=; for f in done/*.swf; do m=$(basename $f .swf); case ${m%_lrg} in datamenu|statusmenu|skillsmenu|missionmenu|shipcrewmenu|researchmenu|pausebackgroundassets|workshopbuildermenu|*craftingmenu) W="$W $m.swf";; esac; done
+if [ -n "$W" ]; then python3 widemenus.py done $W; fi        # the other menus: contents in the middle, a wide page around them
+if [ $# = 0 ]; then python3 widepage.py others done done; python3 widemenus.py dark researchmenu.swf researchmenu_lrg.swf; python3 widepage.py others dark dark done research; fi       # and their wide pages
 python3 drawcheck.py done                                   # "could crash" has to be 0
 if [ -f merged/missionmenu_lrg.swf ] && [ -f merged/shipcrewmenu_lrg.swf ]; then            # the lists with lower rows, in /work/core/compact
   python3 compact.py merged low; python3 resize.py low compact core; python3 crewlook.py compact; python3 room.py compact; python3 dress.py compact; python3 clear.py compact
   rm -f safe/*; python3 safe.py compact safe; [ -z "$(ls safe)" ] || cp safe/* compact/
-  python3 lighter.py compact; python3 steady.py "$GAME" compact
+  python3 lighter.py compact; python3 steady.py "$GAME" compact; python3 widemenus.py compact missionmenu.swf missionmenu_lrg.swf shipcrewmenu.swf shipcrewmenu_lrg.swf
   python3 drawcheck.py compact
 fi
