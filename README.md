@@ -4,7 +4,7 @@
 
 An interface theme for Starfield: walnut, brass, leather and lamplight, after old libraries and modern mountain lodges. It covers every menu of the game and the HUD, in normal and large text.
 
-Status: 2.18.0, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
+Status: 2.19.0, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
 
 This repository holds the source: the artwork, the scripts that put it into the menus, the main menu's video room, the plugin, the shaders and the installer. The finished menus aren't here because they contain Bethesda's files. You build them from your own copy of the game.
 
@@ -61,6 +61,7 @@ Two mods can't both supply the same menu. For a mod that needs its own menus and
 | `menus/font/` | Libre Franklin in the game's font file, with the characters StarUI Injector writes behind item names (`marks.py`, drawn for this from its silhouettes; `boxes.py` centres each in a box of one size, so that they stand evenly) |
 | `menus/conditions.py` | The marks of afflictions, treatments and hazards in the inventory, the item card, the data menu, the status page, the pharmaceutical lab and the notices, as the cut stones the HUD has |
 | `menus/cardicons.py` | The signs of the item card and wherever else they appear: legendary effects as cut stars, mods as a cogwheel, damage as in the favorites menu, resistances as the HUD's stones. It finds them by the labels of their frames, so it works on other versions of a menu too |
+| `menus/sorticons.py`, `menus/sorts/` | The signs of the categories in the inventory, containers and trade, in the wide list and in StarUI Inventory's narrow column. The menus coloured the sign by the rarity of what is equipped; the sign gets a class of its own, `HearthlightSort.as`, that undoes the colour of the row it is in, so only the letters and the row show the rarity |
 | `menus/cardpanel.py`, `menus/card/` | The item card's panel for effects and mods, whose height the menu sets to fit its text: one frame for every 2 units of height, and a class that picks it, so the rims and corners keep their size |
 | `menus/rev/` | Reads from `Starfield.exe` which pictures the game can draw |
 | `fireside/` | The room behind the main menu: Blender scene, fire simulation, Bink video writer. `Notes.txt` has the steps |
@@ -112,7 +113,7 @@ With the folder of Fields of Expertise 0.4 it makes the patch for that mod. That
 
 These, the favorites menu and the wide layouts need a Flex SDK as `/work/flex/lib/flex_sdk` and `playerglobal.swc` 11.1 in `/work/flex/` (npm packages `flex-sdk` and `playerglobal`). `build.sh` in `menus/` puts the files for Enhanced Subtitles in `/work/core/subtitles`.
 
-To change artwork, run a script in `/work/art` (for example `python3 ring.py`) and build again. The scripts that render need the photos listed under Credits in `/work/art/src/`; `python3 standins.py` makes plain stand-ins for the ones that aren't there. The icons are finished in `art/out/ic/`. To render them again: `cd /work/core && python3 icons.py render weapons 32` (or `kinds`, `powers`, `signs`, `injector`, `food`; `MISSING=1` leaves out what is there). The last two take their outlines from a release of StarUI Injector in `/work/input/mods/StarUIInjectorSF/`. The item card's stars and cogwheel come from `cd /work/art && python3 icons.py Star1,Star2,Star3,Star4,Cog 96`. Two sheets at a time need about 8 GB.
+To change artwork, run a script in `/work/art` (for example `python3 ring.py`) and build again. The scripts that render need the photos listed under Credits in `/work/art/src/`; `python3 standins.py` makes plain stand-ins for the ones that aren't there. The icons are finished in `art/out/ic/`. To render them again: `cd /work/core && python3 icons.py render weapons 32` (or `kinds`, `powers`, `signs`, `injector`, `food`; `MISSING=1` leaves out what is there). The last two take their outlines from a release of StarUI Injector in `/work/input/mods/StarUIInjectorSF/`. The item card's stars and cogwheel come from `cd /work/art && python3 icons.py Star1,Star2,Star3,Star4,Cog 96`, those of the inventory's categories from `python3 icons.py Crate,Throwables,Ammo,Notes,Resources,All 96`. Two sheets at a time need about 8 GB.
 
 Hearthlight FX needs Visual Studio 2022 or later, CommonLibSF, spdlog 1.16.0 and JSON for Modern C++ 3.12.0. Set the folders at the top of `plugin/build.cmd` and run it. `plugin/wide/build.sh` makes HearthlightWide with MinGW-w64 and, if Wine is there, tests it in a small program that has the game's instructions. The shaders are compiled with the DirectX Shader Compiler:
 

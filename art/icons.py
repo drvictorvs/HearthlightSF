@@ -236,6 +236,51 @@ def Cog():
     c.ground(d,1.8);c.part(d,'brass',base=.9,rad=4.6,h=.75);c.part(16.8-r,('1a1410','4a3626','a88a62'),base=2.4,rim=1.6,rad=9,h=.2,seam=False,vein=.1);c.part(9.2-r,AQUA,base=3.6,rim=2.2,rad=7,h=.5,hot=1.25);return c.end()
 CARD=dict(Star1=stars((0,0,30,SAPPHIRE)),Star2=stars((-18.6,0,17.2,AMETHYST),(18.6,0,17.2,AMETHYST)),Star3=stars((0,-15.4,17,TOPAZ),(-18.4,11.6,17,TOPAZ),(18.4,11.6,17,TOPAZ)),Star4=stars((0,-19.4,16.6,SAPPHIRE),(-19.4,0,16.6,AMETHYST),(19.4,0,16.6,RUBY),(0,19.4,16.6,TOPAZ)),Cog=Cog)
 # ---- powers
+# ---- the categories of the inventory; the others are those of the favorites menu (HERO) and Cog
+def Grenade():
+    c=Cell(31);x,y=-3,8.5;body=oval(x,y,18.6,21);neck=rr(x-6.4,-20.5,12.8,10,1.6);lever=lambda g:(g.set_line_width(5.6),g.set_line_join(1),g.set_line_cap(1),g.move_to(x-3,-21.6),g.line_to(x+11,-21.6),g.curve_to(x+19,-20,x+23.4,-8,x+24.4,8),g.stroke())
+    ring=lambda g:(g.set_line_width(3.2),g.arc(x-14.6,-20.6,6.8,0,7),g.stroke());c.ground(c.field(both(body,neck,lever,ring)),1.6);c.shape(ring,'brass',base=.8,rad=1.6,h=.9);c.shape(neck,'brass',base=1.2,rad=4,h=.6)
+    d=c.field(body);c.part(d,('2e3514','87964a','e0e6a8'),base=1.,rad=17,h=.46,hot=1.05);g=c.field(both(lambda g:(g.set_line_width(2.),g.move_to(x-30,y-7),g.curve_to(x-8,y-3.4,x+8,y-3.4,x+30,y-7),g.stroke()),lambda g:(g.set_line_width(2.),g.move_to(x-30,y+6),g.curve_to(x-8,y+10,x+8,y+10,x+30,y+6),g.stroke()),mirrored(lambda g:(g.set_line_width(2.),g.move_to(3.4,y-21),g.curve_to(8.6,y-8,8.6,y+8,3.4,y+21),g.stroke()),x)))
+    m=smooth(-.6,.7,np.minimum(g,d-1.2));c.z-=1.5*m;c.col=(c.col*(1-.72*m[...,None])).astype(np.float32);c.shape(lever,'steel',base=6.4,rad=2.8,h=.7);return c.end()
+def mirrored(f,x):
+    """f, and f turned over about the upright line at x; f is drawn as if x were 0"""
+    return lambda g:(g.save(),g.translate(x,0),mirror(f)(g),g.restore())
+def Ammo():
+    """three cartridges, the middle one in front"""
+    c=Cell(32);case=lambda x,y:rr(x-7.4,y-7,14.8,33,1.2);foot=lambda x,y:rr(x-8.4,y+24,16.8,5.4,1.4);tip=lambda x,y:(lambda g:(g.move_to(x-6.4,y-5),g.curve_to(x-6.2,y-17,x-3,y-25,x,y-28),g.curve_to(x+3,y-25,x+6.2,y-17,x+6.4,y-5),g.close_path(),g.fill()))
+    P=((-18.6,3.6),(18.6,3.6),(0,0));c.ground(c.field(both(*[both(case(*p),foot(*p),tip(*p)) for p in P])),1.6)
+    for i,p in enumerate(P):
+        b=.9+(i==2)*1.6;c.shape(tip(*p),('4a1808','c8622e','ffc79a'),base=b,rad=6,h=.7,seed=33+i,vein=.15,hot=1.15);c.shape(case(*p),'brass',base=b+.5,rad=7,h=.7);c.shape(rr(p[0]-7.4,p[1]-7,14.8,3.6,.6),'steel',base=b+4.4,rad=1.6,h=.6);c.shape(foot(*p),'brass',base=b+3.,rad=2.4,h=.8)
+    return c.end()
+def Notes():
+    """a sheet with a turned corner, three lines and a seal"""
+    c=Cell(33);sheet=poly_([(-20.5,-29),(9,-29),(20.5,-17.5),(20.5,29),(-20.5,29)],1.);d=c.field(sheet);c.ground(d,1.6);c.part(d,('b08a54','ecd3a2','fff2d6'),base=1.,rim=1.5,rad=5,h=.22,vein=.3,hot=1.05)
+    c.shape(both(*[rr(-13.6,y,w,3.6,.9) for y,w in((-15.4,19.5),(-5,27.2),(5.4,27.2))]),'dark',base=1.9,rad=1.4,h=.12,seam=False);c.shape(poly_([(8.6,-28.4),(8.6,-17),(20,-17)],.8),'brass',base=2.6,rad=3.4,h=.5)
+    x,y=9.4,20.4;r=np.hypot(c.X-x,c.Y-y)*(1+.045*np.sin(5*np.arctan2(c.Y-y,c.X-x)+.6));c.part(8.4-r,GARNET,base=2.8,rad=5,h=.45,hot=1.15,ext=9);c.part(4.6-r,GARNET,base=3.6,rad=3,h=.4,seam=False,hot=1.35,ext=6);return c.end()
+def Resources():
+    """three blocks of ore, stacked"""
+    c=Cell(34);S=15.6;C=((-14.4,12.4,('0a3a44','2f9aa8','c4f4f4')),(14.4,12.4,('16330f','6aa844','dcf4ae')),(0,-12.2,('6a3400','ec9a26','ffe6a4')));hexa=lambda x,y:poly_([(x+S*.98*math.sin(math.radians(60*i)),y-S*.98*math.cos(math.radians(60*i))) for i in range(6)],.5);c.ground(c.field(both(*[hexa(x,y) for x,y,_ in C])),1.8)
+    for i,(x,y,t) in enumerate(C):
+        d=c.field(hexa(x,y));c.part(d,t,base=.9+.6*i,rim=1.7,rad=5,h=.3,seed=40+i,ext=20,vein=.35);X,Y=c.X-x,c.Y-y;top=Y<-np.abs(X)*.577;f=np.where(top,1.32,np.where(X<0,.98,.62)).astype(np.float32);m=d>1.7;c.col=np.where(m[...,None],np.clip(c.col*blur(f,.12*RI)[...,None],0,1),c.col).astype(np.float32)
+        c.part(np.minimum(c.field(both(line([(x,y),(x,y+S)],1.8,0),line([(x,y),(x-S*.85,y-S*.49)],1.8,0),line([(x,y),(x+S*.85,y-S*.49)],1.8,0))),d-.6),'brass',base=3.+.6*i,rad=.9,h=.9,seam=False)
+    return c.end()
+def All():
+    """four drawers of a case"""
+    c=Cell(35);T=((-14.6,-14.6,GARNET),(14.6,-14.6,('6a3400','f0a22a','fff0b4')),(-14.6,14.6,AQUA),(14.6,14.6,MOSS));q=lambda x,y:rr(x-12.6,y-12.6,25.2,25.2,3.4);c.ground(c.field(both(*[q(x,y) for x,y,_ in T])),2.2)
+    for i,(x,y,t) in enumerate(T):c.shape(q(x,y),t,base=.9,rim=2.6,rad=8,h=.34,seed=50+i,ext=22,hot=1.08)
+    return c.end()
+def spark(x,y,R,w=.2):return poly_([(x+(R if i%2==0 else R*w)*math.sin(math.radians(45*i)),y-(R if i%2==0 else R*w)*math.cos(math.radians(45*i))) for i in range(8)],.3)
+def Crate():
+    """an open crate with two stars rising from it: something new, and what can be bought back"""
+    c=Cell(36);box=poly_([(-21,1),(21,1),(18.6,29),(-18.6,29)],1.2);L=poly_([(-20.6,1.6),(-30.6,-9.4),(-10,-13.4),(-3.4,-3)],1.);R=mirror(L);S=((-5.4,-21.4,12.6),(11.8,-23.4,8.2))
+    back=poly_([(-20,2),(-3,-5.4),(3,-5.4),(20,2)],.6);c.ground(c.field(both(box,L,R,back,*[spark(*q) for q in S])),1.7)
+    W=('3a1d0a','a8662e','ecb878');c.shape(back,('1c0e05','4a2810','7a4a22'),base=.7,rad=3,h=.2,seam=False)
+    for f,k in((L,7),(R,8)):c.shape(f,W,base=1.8,rim=1.5,rad=4,h=.3,seed=k,vein=.4)
+    c.shape(box,W,base=2.2,rim=1.9,rad=8,h=.28,seed=9,vein=.45);c.shape(rr(-20.8,13.4,41.6,2.,.5),('1c0e05','4a2810','6a3c18'),base=3.2,rad=1.,h=.1,seam=False)
+    c.shape(rr(-5.4,3.4,10.8,11.,1.6),'brass',base=4.,rad=3,h=.5);c.shape(oval(0,8.8,2.5,2.5),AQUA,base=5.2,rad=2.4,h=.6,seam=False,hot=1.25)
+    for q in S:c.shape(spark(*q),('8a5a10','f6c84a','fff6cc'),base=3.4,rad=4,h=.7,hot=1.2)
+    return c.end()
+SORTS=dict(Crate=Crate,Throwables=Grenade,Ammo=Ammo,Notes=Notes,Resources=Resources,All=All)
 def medallion(cov,seed=1):
     """a power's sign inlaid in gold on a dish of night blue enamel, with a stone in its middle"""
     c=Cell(seed);r=np.hypot(c.X,c.Y);c.ground(35.2-r,.9);c.part(35.2-r,('04080f','0d2030','2c5a70'),base=.6,rim=2.4,rad=24,h=.16,hot=.8,tint='c8974e',vein=0)
@@ -265,4 +310,4 @@ def contact(names,path,out='/work/art/out/ic/',cols=8,cell=240,bg=(64,50,38),z=1
         q=np.load(out+n+'.npz')['im'];q=cv2.resize(q,None,fx=z,fy=z,interpolation=cv2.INTER_AREA) if z!=1 else q;h,w=q.shape[:2];y=i//cols*cell+(cell-h)//2;x=i%cols*cell+(cell-w)//2;a=q[...,3:]/255.;T[y:y+h,x:x+w]=T[y:y+h,x:x+w]*(1-a)+q[...,:3]*a
     cv2.imwrite(path,T[...,::-1].astype(np.uint8))
 if __name__=='__main__':
-    H={**HERO,**CARD};w=list(HERO) if sys.argv[1]=='all' else sys.argv[1].split(',');sheets([(k,H[k]) for k in w],int(sys.argv[2]) if len(sys.argv)>2 else 64);contact(w,'/work/tmp/icons.png',cols=4)
+    H={**HERO,**CARD,**SORTS};w=list(HERO) if sys.argv[1]=='all' else sys.argv[1].split(',');sheets([(k,H[k]) for k in w],int(sys.argv[2]) if len(sys.argv)>2 else 64);contact(w,'/work/tmp/icons.png',cols=4)
