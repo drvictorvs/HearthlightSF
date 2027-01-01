@@ -445,19 +445,16 @@ def Arms():
     c.shape(fin,'brass',base=1.,rad=4,h=.5);c.shape(body,IVORY,base=2.2,rim=1.4,rad=6,h=.55);c.shape(nose,GARNET,base=2.4,rim=1.4,rad=6,h=.6,hot=1.2);c.shape(rr(16.4,2,13.2,5.4,.5),GARNET,base=4.8,rim=1.1,rad=3,h=.4,hot=1.15);return c.end()
 Weight=put((hoop(0,-18,9.4,6.6),'brass',dict(rad=3.3,h=.8)),(poly_([(-17,-9),(17,-9),(27,28),(-27,28)],1.6),'steel',dict(base=1.6,rad=8,h=.5)),(rr(-10.6,6,21.2,11.4,1.8),IVORY,dict(base=5.6,rim=1.6,rad=4,h=.4)),seed=170)
 Plating=put((poly_([(-30,-24),(30,-24),(30,24),(-30,24)],2.),'steel',dict(rad=4,h=.4)),(both(rr(-26.4,-20.6,25,19.4,1.4),rr(1.4,1.2,25,19.4,1.4)),IVORY,dict(base=2.4,rim=1.5,rad=6,h=.35)),(both(rr(1.4,-20.6,25,19.4,1.4),rr(-26.4,1.2,25,19.4,1.4)),AQUA,dict(base=2.4,rim=1.5,rad=6,h=.35)),seed=171)
-def Ingot():
-    """a bar of metal lying on its broad side, seen from a little above: the lit top and the sloping front. Rendered in grey; METAL has what it is dyed in"""
-    c=Cell(180);top=poly_([(-26.4,-2.6),(26.4,-2.6),(23.4,-8.4),(-23.4,-8.4)],.5);front=poly_([(-27,-2.6),(27,-2.6),(31,8.6),(-31,8.6)],.5);d=c.field(both(top,front));c.ground(d,.8);c.part(d,'steel',base=2,rad=1.2,h=.8,tint='c8c8c8',rough=.24,seam=False)
-    y=c.Y;e=np.clip(d/1.3,0,1);z=np.where(y<-2.4,6.4-.62*(-2.4-y),6.4-.17*(y+2.4));on=d>0;c.z=np.where(on,1.2+blur(z.astype(np.float32),.35*RI)*np.sqrt(np.clip(1-(1-e)**2,0,1)),c.z).astype(np.float32);c.col=np.where(on[...,None],np.clip(c.col*np.where(y<-2.6,1.3,1.)[...,None],0,1),c.col).astype(np.float32);return c.end()
+def Bar():
+    """a flat rectangular bar of metal with bevelled edges, a little arched so that the light runs across it. Rendered in grey; METAL has what it is dyed in"""
+    c=Cell(180);d=c.field(rr(-31,-6.6,62,13.2,.7));c.ground(d,.8);c.part(d,'steel',base=2,rad=1.2,h=.8,tint='c8c8c8',rough=.24,seam=False)
+    e=np.clip(d/2.1,0,1);z=3.4-.011*c.Y**2-.14*c.Y;on=d>0;c.z=np.where(on,1.2+blur(z.astype(np.float32),.35*RI)*np.sqrt(np.clip(1-(1-e)**2,0,1)),c.z).astype(np.float32);return c.end()
 METAL=dict(Gold=('120700','7a4406','d8941e','ffd766','fff6cc'),GoldLit=('1c0c00','b06c10','ffc03c','fff0a4','ffffff'),Gain=('02100f','0c5a58','2cb4ac','8cf0e4','f0ffff'),Loss=('140202','6e0c0a','cc2a20','ff8a70','fff0e6'),Lead=('0a0a0a','24282a','474d50','7c8486','c0c6c8'))
 def dyed(out='/work/art/out/ic/ship/'):
     """the grey bar in every metal: what was dark, middling and bright in it takes the metal's own dark, middle and bright colour"""
-    z=np.load(out+'Ingot.npz');im=z['im'];l=im[...,:3].astype(np.float32).mean(2);m=im[...,3]>200;lo,hi=np.percentile(l[m],(4,97));t=np.clip((l-lo)/(hi-lo),0,1)
+    z=np.load(out+'Bar.npz');im=z['im'];l=im[...,:3].astype(np.float32).mean(2);m=im[...,3]>200;lo,hi=np.percentile(l[m],(4,97));t=np.clip((l-lo)/(hi-lo),0,1)
     for n,T in METAL.items():q=im.copy();q[...,:3]=np.dstack([np.interp(t,(0,.22,.5,.84,1),[int(h[i:i+2],16) for h in T]) for i in(0,2,4)]).round();np.savez_compressed(out+n+'.npz',im=q,box=z['box'])
-def Shelf():
-    """what a stack stands on"""
-    c=Cell(190);d=c.field(rr(-34,-2.3,68,4.6,1.2));c.ground(d,.8);c.part(d,'brass',base=1.,rad=2.3,h=.7);return c.end()
-SHIP=dict(ClassA=Class('A',MOSS),ClassB=Class('B',LAPIS),ClassC=Class('C',('3a0e00','b4500c','ffb468')),ClassM=Class('M',('4a0508','b81a20','ff8a6a')),Crew=Crew,Jump=Jump,Arms=Arms,Weight=Weight,Plating=Plating,Ingot=Ingot,Shelf=Shelf)
+SHIP=dict(ClassA=Class('A',MOSS),ClassB=Class('B',LAPIS),ClassC=Class('C',('3a0e00','b4500c','ffb468')),ClassM=Class('M',('4a0508','b81a20','ff8a6a')),Crew=Crew,Jump=Jump,Arms=Arms,Weight=Weight,Plating=Plating,Bar=Bar)
 # ---- rendering
 def sheets(jobs,samples=64,scale=3.,per=4,out='/work/art/out/ic/'):
     """jobs: [(name, function that returns a cell)]. One picture per name, scale px a unit, with its box in units"""
@@ -479,5 +476,5 @@ def contact(names,path,out='/work/art/out/ic/',cols=8,cell=240,bg=(64,50,38),z=1
 if __name__=='__main__':
     H={**HERO,**CARD,**SORTS};w=list(HERO) if sys.argv[1]=='all' else list(HORIZON) if sys.argv[1]=='horizon' else sys.argv[1].split(',');n=int(sys.argv[2]) if len(sys.argv)>2 else 64
     if w[0] in HORIZON:sheets([(k,HORIZON[k]) for k in w],n,out='/work/art/out/ic/horizon/');contact(w,'/work/tmp/icons.png','/work/art/out/ic/horizon/',cols=8,cell=200)
-    elif w[0] in SHIP or w[0]=='ship':w=list(SHIP) if w[0]=='ship' else w;sheets([(k,SHIP[k]) for k in w],n,out='/work/art/out/ic/ship/');dyed() if 'Ingot' in w else None;contact(w+list(METAL)*('Ingot' in w),'/work/tmp/icons.png','/work/art/out/ic/ship/',cols=5,cell=240,bg=(28,40,46))
+    elif w[0] in SHIP or w[0]=='ship':w=list(SHIP) if w[0]=='ship' else w;sheets([(k,SHIP[k]) for k in w],n,out='/work/art/out/ic/ship/');dyed() if 'Bar' in w else None;contact(w+list(METAL)*('Bar' in w),'/work/tmp/icons.png','/work/art/out/ic/ship/',cols=5,cell=240,bg=(28,40,46))
     else:sheets([(k,H[k]) for k in w],n);contact(w,'/work/tmp/icons.png',cols=4)
