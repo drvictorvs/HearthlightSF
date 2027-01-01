@@ -4,7 +4,7 @@
 
 An interface theme for Starfield: walnut, brass, leather and lamplight, after old libraries and modern mountain lodges. It covers every menu of the game and the HUD, in normal and large text.
 
-Status: 2.20.0, for Starfield 1.16.244 with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
+Status: 2.21.0, for Starfield 1.16.244. The menus were checked with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
 
 This repository holds the source: the artwork, the scripts that put it into the menus, the main menu's video room, the plugin, the shaders and the installer. The finished menus aren't here because they contain Bethesda's files. You build them from your own copy of the game.
 
@@ -37,18 +37,46 @@ These are renders of the mod's files with sample data, not screenshots.
 
 | Part | Needs |
 |---|---|
-| Menus and HUD, with Libre Franklin as the lettering | nothing else |
+| Menus and HUD, with Franklin Gothic or Libre Franklin as the lettering | nothing else |
 | Rendered icons in the favorites menu for food, medicine, grenades, mines and clothes, by the rules of StarUI Injector (without it, one icon for each kind) | [StarUI Injector SF](https://github.com/drvictorvs/StarUIInjector-SF) 0.24.0 or later |
 | Compact rows: 14 missions or 11 crew members on one screen, instead of 10 or 6 | nothing else |
-| Dark pages: light ink on dark leather for the research laboratory, mission boards, terminals and kiosks, data slates and the character creator | nothing else |
-| Ultrawide menus: on screens wider than 16:9, no black bars beside most menus. The inventory, containers and trade use the whole width. The data menu, status, skills, missions, crew, research, workbenches and pause menu get a wide frame and background around their contents | [SFSE](https://www.nexusmods.com/starfield/mods/106), or [Native Ultrawide Menus](https://www.nexusmods.com/starfield/mods/9410) with Hearthlight winning over it |
+| Dark pages: light ink on dark leather for the research laboratory, mission boards, terminals and kiosks, data slates and the character creator. Light paper is the other choice | nothing else |
+| Sentence case text: the game's text and the labels of its menus with fewer capitals, in English, German, Spanish, French, Italian, Polish and Brazilian Portuguese | nothing else |
+| Ultrawide: on screens wider than 16:9, no black bars beside most menus, the game's and those of the mods below alike. The inventory, containers and trade use the whole width. The data menu, status, skills, missions, crew, research, workbenches, pause menu and character creator get a wide frame and background around their contents. Bars stay beside the main menu, Creations, the login window, terminals, slates and documents | [SFSE](https://www.nexusmods.com/starfield/mods/106), or [Native Ultrawide Menus](https://www.nexusmods.com/starfield/mods/9410) with Hearthlight winning over it |
 | Fireside room, a 4K video behind the main menu | nothing else |
 | Hearthlight FX: lamplight that follows the mouse, blur behind the menus | [SFSE](https://www.nexusmods.com/starfield/mods/106), [Address Library](https://www.nexusmods.com/starfield/mods/3256), [OSF UI](https://www.nexusmods.com/starfield/mods/17711) 2.x |
 | Warm tone shaders | [Luma](https://www.nexusmods.com/starfield/mods/4821) build ebe4a52, Starfield Shader Injector |
 | Theme for Liftoff | [Liftoff](https://github.com/drvictorvs/Liftoff-SF) 1.2.0 or later |
-| Patches for [Transit Report](https://www.nexusmods.com/starfield/mods/18687), [OSF Settings](https://www.nexusmods.com/starfield/mods/18326), [Spacefaring Economy](https://www.nexusmods.com/starfield/mods/12022), [Skill Menu UI Overhaul](https://www.nexusmods.com/starfield/mods/18393), [Enhanced Subtitles](https://www.nexusmods.com/starfield/mods/1914), [Enhanced Dialogue Interface](https://www.nexusmods.com/starfield/mods/871) (colors only, in a settings file of ours that the mod reads) and [Transporter](https://github.com/drvictorvs/Transporter-SF) | the mod in question |
+| Menus that only one mod has: [OSF Settings](https://www.nexusmods.com/starfield/mods/18326), [ChronoMark MK II](https://www.nexusmods.com/starfield/mods/18954) and [Transporter](https://github.com/drvictorvs/Transporter-SF) | the mod in question |
 
-Two mods can't both supply the same menu. For a mod that needs its own menus and has no patch here, such as StarUI, let that mod win.
+## Mods with menus of their own
+
+The installer asks once for each menu. Vanilla is the game's own menu in Hearthlight's look. The others are the menus of these mods in the same look, and need the mod. All of them have an ultrawide version.
+
+| Menu | Besides Vanilla |
+|---|---|
+| Inventory, containers and trade | [StarUI Inventory](https://www.nexusmods.com/starfield/mods/773) |
+| Workbenches | [StarUI Workbench](https://www.nexusmods.com/starfield/mods/4966) |
+| Outpost building and ship decoration | [StarUI Outpost](https://www.nexusmods.com/starfield/mods/5766) |
+| Ship builder | [StarUI Ship Builder](https://www.nexusmods.com/starfield/mods/6402) |
+| Ship page | [Spacefaring Economy](https://www.nexusmods.com/starfield/mods/12022) |
+| Skills | [Fields of Expertise](https://www.nexusmods.com/starfield/mods/18819), [Skill Menu UI Overhaul](https://www.nexusmods.com/starfield/mods/18393) |
+| Powers | [Aetherium - Schools of Power](https://www.nexusmods.com/starfield/mods/18063) |
+| Mission log | [Compact Mission Menu](https://www.nexusmods.com/starfield/mods/682), compact rows |
+| Crew list | [Compact Crew Menu](https://www.nexusmods.com/starfield/mods/3014), compact rows |
+| Character creator | [CharGenMenu](https://www.nexusmods.com/starfield/mods/6850) |
+| Container list, item card and messages | [StarUI HUD](https://www.nexusmods.com/starfield/mods/3444) |
+| Watch and health | [Suit Protection Meter](https://www.nexusmods.com/starfield/mods/17863) |
+| Subtitles | [Enhanced Subtitles](https://www.nexusmods.com/starfield/mods/1914) |
+| Favorites | [Faster Favorites Menu](https://www.nexusmods.com/starfield/mods/1581) |
+| Cockpit | [Ship HUD Tweaks](https://www.nexusmods.com/starfield/mods/5518) |
+| Grav jump gauge | [Grav Jump Component UI Overhaul](https://www.nexusmods.com/starfield/mods/15154) |
+| Conversations | [Enhanced Dialogue Interface](https://www.nexusmods.com/starfield/mods/871), [Better Dialogue Controls](https://www.nexusmods.com/starfield/mods/1223) |
+| Dialogue by radio | [Better Dialogue Controls](https://www.nexusmods.com/starfield/mods/1223) |
+| Star map | [Immersive Play - Planet Descriptions](https://www.nexusmods.com/starfield/mods/18091) |
+| Loading screen | [Transit Report](https://www.nexusmods.com/starfield/mods/18687) |
+
+The installer preselects the mods it finds. In Mod Organizer 2 that needs the setting `use_any_file` of its Fomod Installer, under Settings > Plugins. Without it, and in Vortex, an installer sees only esm, esp and esl files, and a page says so. For a mod that isn't here and brings a menu of its own, pick Vanilla and let that mod win.
 
 ## What is where
 
@@ -66,12 +94,13 @@ Two mods can't both supply the same menu. For a mod that needs its own menus and
 | `text/` | The game's text and interface labels in sentence case, for English, German, Spanish, French, Italian, Polish and Brazilian Portuguese. `sentencecase.py` changes only what is all capitals, and gives each word the form that the language's own running text in the game gives it, so German nouns, names and acronyms keep their capitals. `names/` has the exceptions, `check.py` compares the result with the original. The result is the game's text, so it isn't here. |
 | `menus/rev/` | Reads from `Starfield.exe` which pictures the game can draw |
 | `fireside/` | The room behind the main menu: Blender scene, fire simulation, Bink video writer. `Notes.txt` has the steps |
-| `plugin/`, `shaders/` | Hearthlight FX and the two shaders. `plugin/wide/` is HearthlightWide, which takes one flag from 17 of the game's menus while the window is wider than 16:9, so that the game doesn't put them between black bars. It finds the places by their bytes and doesn't depend on the game's version |
+| `plugin/`, `shaders/` | Hearthlight FX and the two shaders. `plugin/wide/` is HearthlightWide, which takes one flag from 18 of the game's menus while the window is wider than 16:9, so that the game doesn't put them between black bars. It finds the places by their bytes and doesn't depend on the game's version |
 | `transit-report/` | Scripts and pictures of the Transit Report patch, and what changed from the original |
 | `skill-menu-ui-overhaul/` | The patch for that mod, which draws its menu by script: `as3/` is a class of our own that lays painted pieces into its sprites, `script.py` adds the calls to its methods, `pieces.py` makes the pieces and adds them with the class. It also handles Fields of Expertise, which is built on that menu and adds pages of its own |
-| `enhanced-dialogue-interface/` | For that mod: `settings.py` writes Hearthlight's colors as the preset file that the mod reads, which is the part in the installer. `rows.py` and `as3/` lay painted plates behind the lines, which the mod draws by script, on your own copy of its menu |
+| `enhanced-dialogue-interface/` | For that mod: `settings.py` writes Hearthlight's colors as the preset file that the mod reads. `rows.py` and `as3/` lay painted plates behind the lines, which the mod draws by script |
 | `liftoff-theme/` | The theme for Liftoff, ready to use |
-| `installer/` | Writes and tests the FOMOD installer |
+| `menus/widecreator.py`, `menus/wide/` | The wide layouts. The first does the character creator: the parts of its page go on beyond the stage as mirrored copies, and a class of ours tells the game where the character stands. It works on the game's menu and on CharGenMenu's |
+| `installer/` | Writes and tests the FOMOD installer. The tables in `fomod.py` list every choice, the files it brings and what preselects it |
 | `bench/` | Runs whole menus outside the game with sample data |
 
 ## Build
@@ -111,9 +140,9 @@ The patch for Skill Menu UI Overhaul is built from the mod's own two files, vers
 sh skill-menu-ui-overhaul/build.sh "/work/input/mods/Skill Menu UI Overhaul/Interface" /work/output/skillmenu
 ```
 
-With the folder of Fields of Expertise 0.4 it makes the patch for that mod. That one isn't in the public installer.
+With the folder of Fields of Expertise 0.4 it makes the patch for that mod.
 
-The patch for Enhanced Dialogue Interface is built from your own copy of version 2.0.1. The finished menus are only for your own use: the mod's author wants to be asked before changed files are shared. So the installer has just the settings file.
+The patch for Enhanced Dialogue Interface is built from version 2.0.1, the one for 120 frames per second.
 
 ```
 sh enhanced-dialogue-interface/build.sh "/work/input/mods/Enhanced Dialogue Interface/Interface" /work/output/dialogue
@@ -132,7 +161,16 @@ dxc -T ps_6_6 -E PS -WX -O3 -Fo BinkMovie_1FEAD_ps.bin BinkMovie_1FEAD.hlsl
 
 `python3 bench/hud.py core watch pic` shows the watch with every kind of marker (`PHC` names another `playerhudcomponents` to look at). `WIDE=2.3889 python3 bench/wide.py core inventory out.png` shows the inventory as on a 3440x1440 screen. `container` and `barter` are the other two menus, `star` in place of `core` takes StarUI Inventory's, and without `WIDE` the screen is 16:9. `WIDE=2.3889 python3 bench/many.py OUTDIR - missionmenu skillsmenu` does the same for the other menus. `bench/fresh.py` changes a movie so that Ruffle treats a replaced child as the game does. `favorites.py out.png folder` shows the favorites menu with icons of every sort. `pages.py` shows the laboratory, boards, terminals and slates, `workbench.py` the spacesuit workbench of StarUI Workbench, and `skillmenu.py` the menu of Skill Menu UI Overhaul with any clicks you list. For Fields of Expertise, `fields.py` first puts a class into the file that answers in place of the mod's plugin. `dialogue.py talk out.png` shows a conversation and `persuade` a persuasion, with a movie and the folder of its settings files if you name them. `subs.py` shows a subtitle; Ruffle refuses the class of Enhanced Subtitles until its two `AdjustPositioningAndSize` methods return the same type.
 
-The bench also needs `playwright`, Google Chrome, [Ruffle](https://ruffle.rs) as `/work/ruffle/node_modules/@ruffle-rs/ruffle` and the game's `interface` folder as `/work/bench/van`. The installer test needs `lxml` and `pyfomod`. It answers the installer's questions about files the way Mod Organizer 2 does, with its `use_any_file` setting on and off.
+The bench also needs `playwright`, Google Chrome, [Ruffle](https://ruffle.rs) as `/work/ruffle/node_modules/@ruffle-rs/ruffle` and the game's `interface` folder as `/work/bench/van`.
+
+The installer is made from a folder that holds each part in a folder of its own, laid out like the game's `Data` folder, under the names that the tables in `installer/fomod.py` give (`Core`, `Dark pages/Pages`, `Patches/StarUI Inventory` and so on):
+
+```
+python3 installer/fomod.py /work/parts pack
+python3 installer/fomodtest.py /work/parts
+```
+
+The test needs `lxml` and `pyfomod`. It goes through every pair of choices and 3000 random whole installs and checks that each gives exactly the files that were picked. It answers the installer's questions about files the way Mod Organizer 2 does, with its `use_any_file` setting on and off. A list of the files in a setup as the second argument shows what opens preselected there.
 
 ## Credits
 
@@ -142,9 +180,9 @@ The bench also needs `playwright`, Google Chrome, [Ruffle](https://ruffle.rs) as
 - [Transit Report](https://github.com/JerKnuts/Transit-Report) by JerKnuts (GPL-3.0-or-later)
 - [OSF Settings and OSF UI](https://github.com/ozooma10) by ozooma10 (GPL-3.0)
 - Spacefaring Economy by rbt - S1NDERION (CC BY-SA 4.0)
-- [Skill Menu UI Overhaul](https://www.nexusmods.com/starfield/mods/18393) by LX6R (patch made with permission)
+- With permission: StarUI by m8r98a4f2; Compact Mission Menu (with a change by Unreleasedd), Compact Crew Menu, Faster Favorites Menu and Ship HUD Tweaks by Stentorious; [Skill Menu UI Overhaul](https://www.nexusmods.com/starfield/mods/18393) by LX6R; Fields of Expertise by moron30; Aetherium by Kilonova24; Better Dialogue Controls by Jonathan Feenstra; Planet Descriptions by fabs1; CharGenMenu by Expired6978; ChronoMark MK II by Wekon01; Suit Protection Meter by Fyntastic; Grav Jump Component UI Overhaul by PeterMaster; the icon characters of [IconSortingTags](https://www.nexusmods.com/starfield/mods/312); Franklin Gothic
 - [Enhanced Subtitles](https://www.nexusmods.com/starfield/mods/1914) by Seb263. The patch contains nothing of it
-- [Enhanced Dialogue Interface](https://www.nexusmods.com/starfield/mods/871) by Seb263. The installer contains nothing of it
+- [Enhanced Dialogue Interface](https://www.nexusmods.com/starfield/mods/871) by Seb263. Only the look was changed
 - [Luma](https://github.com/EndlesslyFlowering/Starfield-Luma) by Ersh, Pumbo, Nukem, Lilium and ShortFuse, and [CommonLibSF](https://github.com/libxse/commonlibsf) (GPL-3.0 with exceptions). The plugin interface of [SFSE](https://github.com/ianpatt/sfse), by Ian Patterson (MIT)
 - Tables of the Bink format: [FFmpeg](https://ffmpeg.org) (LGPL 2.1 or later)
 

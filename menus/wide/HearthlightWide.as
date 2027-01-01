@@ -17,7 +17,7 @@ package
 
       /* The parts of the screen the game draws an item, a planet or a weapon into. It takes 0 to 1920 for the whole
          width of the screen, however wide that is, so on a wide screen a smaller part has to be told in that measure. */
-      private static const SCENES:Array = [["ModelPreview_mc","ModelBounds_mc"],["PlanetPreview_mc","PlanetTextureHolder_mc"],["InventoryWeaponPreview_mc","InventoryTextureHolder_mc"],["InventoryPreviewClipMask_mc"]];
+      private static const SCENES:Array = [["ModelPreview_mc","ModelBounds_mc"],["PlanetPreview_mc","PlanetTextureHolder_mc"],["InventoryWeaponPreview_mc","InventoryTextureHolder_mc"],["InventoryPreviewClipMask_mc"],["ChargenPaperdollSceneRect_mc"]];
 
       private static var keeper:DisplayObject = null;
       private static var held:Array = null;

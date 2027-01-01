@@ -11,7 +11,7 @@
 // planets and the character at the right proportions for a menu without the flag.
 //
 // Not in the list, because they need their bars: the main menu (its video is 16:9), Creations, the login window, the
-// character creator, slates, documents and terminals.
+// slates, documents and terminals.
 //
 // The instructions are found by their bytes, so nothing here depends on a version of the game. If there are more or fewer
 // of them than expected, that menu stays as it is. License: GPL-3.0 with the modding exceptions, see licences/.
@@ -55,7 +55,7 @@ enum : std::uint32_t { kMessaging = 1, kPostDataLoad = 2 };
 
 extern "C"
 {
-	__declspec(dllexport) SFSEPluginVersionData SFSEPlugin_Version{ 1, 0x01010000, "HearthlightWide", "drvictorvs", 1 /* signatures */, 1 /* no structures */, {}, 0, 0, 0 };
+	__declspec(dllexport) SFSEPluginVersionData SFSEPlugin_Version{ 1, 0x01020000, "HearthlightWide", "drvictorvs", 1 /* signatures */, 1 /* no structures */, {}, 0, 0, 0 };
 	__declspec(dllexport) bool                  SFSEPlugin_Load(const SFSEInterface* sfse);
 }
 
@@ -81,6 +81,7 @@ namespace
 		{ "ShipCrewMenu", 0x08000313 },
 		{ "PauseMenu", 0x08000713 },
 		{ "MissionBoardMenu", 0x08000213 },
+		{ "ChargenMenu", 0x09000383 },
 		{ "WorkshopBuilderMenu", 0x28020201 },
 		{ "The five workbenches and ResearchMenu", 0x28000201, 6 },
 	};
@@ -204,7 +205,7 @@ namespace
 bool SFSEPlugin_Load(const SFSEInterface* sfse)
 {
 	auto* messages = sfse ? static_cast<SFSEMessaging*>(sfse->QueryInterface(kMessaging)) : nullptr;
-	Log("HearthlightWide 1.1.0");
+	Log("HearthlightWide 1.2.0");
 	if (!messages || !messages->RegisterListener(sfse->GetPluginHandle(), "SFSE", Receive))
 		Log("SFSE's messages are not available. Nothing is changed.");
 	return true;

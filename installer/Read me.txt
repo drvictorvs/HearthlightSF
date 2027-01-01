@@ -1,54 +1,52 @@
-HEARTHLIGHT 2.20.0
-An interface theme for Starfield 1.16.244 (English): walnut, brass,
-leather and lamplight, after old libraries and modern mountain lodges.
+HEARTHLIGHT 2.21.0
+An interface theme for Starfield 1.16.244: walnut, brass, leather and
+lamplight, after old libraries and modern mountain lodges.
 
 The menus work with the game's own interface. No other mod is needed for
-them.
+them. For menus that other mods change, there are versions of those mods'
+menus in the same look.
 
 INSTALL
-Install the archive with your mod manager and pick the parts you want:
-  Menus and HUD       every menu of the game, normal and large text, the
-                      interface text in sentence case, and Libre Franklin
-                      as the lettering
-  Main menu video     the fireside room (4K, 60 fps, loops), or keep the
-                      video you have
-  Rows                as high as in the game, or compact ones for the
-                      mission log and the crew list
-  Pages               light paper or dark leather for the research
-                      laboratory, mission boards, terminals and kiosks,
-                      data slates and the character creator
-  Ultrawide menus     for screens wider than 16:9: no black bars beside
-                      most menus. Needs SFSE
-  Hearthlight FX      light that follows the mouse, blur behind the menus.
-                      Needs SFSE, Address Library for SFSE and OSF UI 2.x
-  Warm tone shaders   a warm tone for neutral greys. Need Luma (build
-                      ebe4a52) and Starfield Shader Injector. Leave them
-                      out with another build of Luma
-  Theme for Liftoff   needs Liftoff 1.2.0 or later
-  Patches             themed versions of the menus of other mods
+Install the archive with your mod manager. The pages ask for:
+  Ultrawide           one box for screens wider than 16:9. Every menu you
+                      pick after it is then ultrawide. Needs SFSE
+  Look                main menu video, dark leather or light paper,
+                      lettering, the game's text in sentence case or not
+  One choice for      "Vanilla" is the game's own menu in Hearthlight's
+  each menu           look. The others are named after the mod whose menu
+                      they are, and need that mod
+  Extras              menus that only one mod has, Hearthlight FX (needs
+                      SFSE, Address Library for SFSE and OSF UI 2.x), warm
+                      tone shaders (need Luma build ebe4a52 and Starfield
+                      Shader Injector), a theme for Liftoff 1.2.0 or later
 
-Mod Organizer 2 hides the files of your mods from installers, so the boxes
-of most patches aren't ticked by themselves. To change that once and for
-all, open Settings > Plugins > Fomod Installer and set use_any_file to
-true.
+What you pick is what you get: no choice changes another one. Only the
+character creator depends on two of them, its own and the paper or leather
+of the first page.
 
-In Mod Organizer 2, put Hearthlight below your other interface mods, and
-below Hearthlight the ones that need their own menus and have no patch
-here, such as StarUI. In other mod managers, let Hearthlight win over the
-first kind and lose to the second. To add or remove a part later, install
-the archive again.
+LOAD ORDER
+Let Hearthlight win over all other interface mods, also over those whose
+menus you pick here. Keep those mods installed. If you use a mod that isn't
+named here for one of the menus, pick "Vanilla" and let that mod win. Its
+menu then has its own look.
+To change a choice later, install the archive again.
 
-WITH OTHER INTERFACE MODS
-Two mods can't both supply the same menu:
-  There is a patch    tick it, and let Hearthlight win
-  Hearthlight wins    the menu has this look, without the other mod's
-                      additions
-  The other mod wins  the menu has its additions, without this look
-
-ENHANCED DIALOGUE INTERFACE
-The patch for this mod is only a file with Hearthlight's colours, which the
-mod reads by itself. Its conversation menu isn't included, so let the mod
-win over Hearthlight. Your own "My Edits" file wins over these colours.
+WHAT IS PRESELECTED
+The version of the mods you have. Where you have none, it is "Vanilla".
+Where you have two mods for one menu, these win: Fields of Expertise over
+Skill Menu UI Overhaul, Enhanced Dialogue Interface over Better Dialogue
+Controls.
+  In Mod Organizer 2, open Settings > Plugins > Fomod Installer and set
+  use_any_file to true, once. Before that, it shows installers only esm,
+  esp and esl files, so most mods can't be recognized. Vortex has no such
+  setting. A page of the installer tells you if your mods can't be seen.
+  Six mods have no file by which they could be told: Ship HUD Tweaks,
+  Compact Mission Menu, Compact Crew Menu, Planet Descriptions, Grav Jump
+  Component UI Overhaul and Suit Protection Meter. For these, the installer
+  goes by what you picked the last time. The first time, it assumes them if
+  another mod supplies their menu.
+  Ultrawide, compact rows, light paper, Libre Franklin and the other things
+  that don't depend on a mod stay as you picked them the last time.
 
 INVENTORY CATEGORIES
 The categories of the inventory, containers and trade have rendered icons
@@ -60,15 +58,22 @@ Weapons, powers and every kind of item have rendered icons. With StarUI
 Injector SF 0.24.0 or later, food, medicine, grenades, mines and clothes
 show the icon that its rules give them, rendered in the same way. An icon
 that Hearthlight has no picture of, such as another mod's weapon, is shown
-in one colour as before. The pictures are in
+in one color as before. The pictures are in
 Interface\Hearthlight\Favorites.
 
 ICONS BEHIND ITEM NAMES
 StarUI Injector SF writes small icons for the effects of food and medicine
-behind their names. Its icons are characters of the font, and Hearthlight's
-font has its own drawings for the ones it uses. If you use other icons of
-IconSortingTags (nexusmods.com/starfield/mods/312), let that mod's
-fonts_en files win over Hearthlight's. The lettering is then the game's.
+behind their names. Its icons are characters of IconSortingTags' fonts. Both
+letterings here include all of them, so let Hearthlight win over
+IconSortingTags.
+
+SENTENCE CASE TEXT
+These are the game's text files and the labels of its menus with fewer
+capitals, in English, German, Spanish, French, Italian, Polish and Brazilian
+Portuguese. Nothing else in them is changed. Japanese and Chinese have no
+capitals. Expansions and creations keep their own text.
+After a game update that brings new text, install again and pick "As in the
+game" until Hearthlight is updated, or new lines are missing.
 
 SOUND OF THE FIREPLACE
 The crackling is the video's own sound. The game's menu music plays over
@@ -78,21 +83,55 @@ Documents\My Games\Starfield\StarfieldCustom.ini:
 
 ULTRAWIDE SCREENS
 Hearthlight's menus fill the screen if the game's black bars are gone. Tick
-"Ultrawide menus", or use Native Ultrawide Menus
-(nexusmods.com/starfield/mods/9410) and let Hearthlight win over it.
+"Ultrawide", or use Native Ultrawide Menus
+(nexusmods.com/starfield/mods/9410) and let Hearthlight win over it. This
+goes for the vanilla menus and for those of the mods alike.
   Contents over the whole width: inventory, containers, trade
   Frame and background to the edges, contents in the middle: data menu,
-    status, skills, missions, crew, research, the five workbenches, pause
+    status, skills, missions, crew, research, the five workbenches, pause,
+    character creator
   The game beside the menu: outpost builder, mission board
-  Black bars as before: main menu, Creations, login, character creator,
-    terminals, slates and documents
+  Never had black bars: HUD, dialogue, favorites, powers, star map, ship
+    builder, ship page, building in outposts and ships, loading screen
+  Black bars as before: main menu, Creations, login, terminals, slates and
+    documents
 The plugin writes what it did to HearthlightWide.log, in
 Documents\My Games\Starfield\SFSE\Logs.
 
 REMOVE
 Turn the mod off. Nothing is stored in saves.
 
-CREDITS - PATCHES
+CREDITS - MENUS OF OTHER MODS
+Themed versions of these mods' files. Changed here: the look, and the
+layout on wide screens. Shared with their authors' permission, unless a
+license or a note says otherwise.
+  IconSortingTags (its icon characters, in both letterings)
+      nexusmods.com/starfield/mods/312
+  StarUI HUD, StarUI Inventory, StarUI Workbench, StarUI Outpost,
+  StarUI Ship Builder, by m8r98a4f2
+      nexusmods.com/starfield/mods/3444, 773, 4966, 5766, 6402
+  Ship HUD Tweaks, Compact Mission Menu, Compact Crew Menu,
+  Faster Favorites Menu, by Stentorious
+      nexusmods.com/starfield/mods/5518, 682, 3014, 1581
+      Compact Mission Menu includes a change by Unreleasedd.
+  Fields of Expertise, by moron30, on Skill Menu UI Overhaul, by LX6R
+      nexusmods.com/starfield/mods/18819, 18393
+  Aetherium - Schools of Power, by Kilonova24
+      nexusmods.com/starfield/mods/18063
+  Better Dialogue Controls, by Jonathan Feenstra
+      nexusmods.com/starfield/mods/1223
+  Immersive Play - fabs1's Planet Descriptions, by fabs1
+      nexusmods.com/starfield/mods/18091
+  CharGenMenu, by Expired6978
+      nexusmods.com/starfield/mods/6850
+  ChronoMark MK II, by Wekon01
+      nexusmods.com/starfield/mods/18954
+  Enhanced Dialogue Interface, by Seb263
+      nexusmods.com/starfield/mods/871
+      Only the look was changed.
+  Enhanced Subtitles, by Seb263
+      nexusmods.com/starfield/mods/1914
+      The patch loads that mod's subtitles and contains nothing of it.
   Transit Report, by JerKnuts (code GPL-3.0-or-later)
       nexusmods.com/starfield/mods/18687
       github.com/JerKnuts/Transit-Report
@@ -102,16 +141,10 @@ CREDITS - PATCHES
   Spacefaring Economy, by rbt - S1NDERION (CC BY-SA 4.0)
       nexusmods.com/starfield/mods/12022
       creativecommons.org/licenses/by-sa/4.0
-      Changed here: the look of the ship information menu.
-  Skill Menu UI Overhaul, by LX6R (with permission)
-      nexusmods.com/starfield/mods/18393
-      Changed here: the look.
-  Enhanced Subtitles, by Seb263
-      nexusmods.com/starfield/mods/1914
-      The patch loads that mod's subtitles and contains nothing of it.
-  Enhanced Dialogue Interface, by Seb263
-      nexusmods.com/starfield/mods/871
-      The patch is a settings file of our own and contains nothing of it.
+  Suit Protection Meter, by Fyntastic
+      nexusmods.com/starfield/mods/17863
+  Grav Jump Component UI Overhaul, by PeterMaster
+      nexusmods.com/starfield/mods/15154
 
 CREDITS - SHADERS AND PLUGIN
   Luma, by Ersh, Pumbo, Nukem, Lilium and ShortFuse (GPL-3.0)
@@ -126,6 +159,7 @@ CREDITS - SHADERS AND PLUGIN
       github.com/ianpatt/sfse
 
 CREDITS - ART, LETTERING AND SOUND
+  Franklin Gothic, used with permission
   Libre Franklin, by the Libre Franklin Project Authors (SIL OFL 1.1)
       github.com/googlefonts/Libre-Franklin
   Letters on the beam: Cinzel, by the Cinzel Project Authors (SIL OFL 1.1)
@@ -133,11 +167,11 @@ CREDITS - ART, LETTERING AND SOUND
   Room light and leather grain (Rob Tuytel): Poly Haven (CC0), polyhaven.com
   Fire sound: "Fireplace" by ezwa, public domain, soundbible.com/1543
 
-LICENCES
+LICENSES
   HearthlightFX.dll, HearthlightWide.dll, the two shaders and the patches
   for Transit Report and OSF Settings are under the GNU GPL 3.0. Their
   source is at
-  github.com/drvictorvs/HearthlightSF. The licence and the exceptions of the
+  github.com/drvictorvs/HearthlightSF. The license and the exceptions of the
   libraries are in this folder.
   The patch for Spacefaring Economy is under CC BY-SA 4.0.
   The Libre Franklin letters inside fonts_en.gfx and fonts_en.swf are under
