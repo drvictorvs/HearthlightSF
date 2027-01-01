@@ -12,7 +12,7 @@ How the pages are made:
 - What is ticked when a page opens: see seen() below."""
 import os,sys,shutil,subprocess,zlib
 from xml.sax.saxutils import escape as X,quoteattr as Q
-V='2.23.0';HERE=os.path.dirname(os.path.abspath(__file__))+'/';ART=HERE+'pictures/';PARTS='/work/parts/'
+V='2.23.1';HERE=os.path.dirname(os.path.abspath(__file__))+'/';ART=HERE+'pictures/';PARTS='/work/parts/'
 L=lambda *n:[x+s for x in n for s in('','_lrg')]
 swf=lambda *n:['Interface/%s.swf'%x for x in n];gfx=lambda *n:['Interface/%s.gfx'%x for x in n]
 P='SFSE\\Plugins\\';I='Interface\\';D='Docs\\Hearthlight\\'

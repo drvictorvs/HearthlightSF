@@ -1,4 +1,4 @@
-HEARTHLIGHT 2.23.0
+HEARTHLIGHT 2.23.1
 An interface theme for Starfield 1.16.244: walnut, brass, leather and
 lamplight, after old libraries and modern mountain lodges.
 
@@ -48,8 +48,9 @@ Hearthlight until there is a new version here.
   the first of its colors, are called brass and leather here. It starts with
   the game's lettering, and Exo 2 and the others are under Appearance >
   Typography.
-  Health and oxygen have the cream of Hearthlight's own bars. They still
-  turn amber and red when they run low.
+  Health and oxygen have the cream of Hearthlight's own bars, and the
+  jetpack has the blue of its boost bar. They still turn amber or red when
+  they run low.
 
 LOAD ORDER
 Let Hearthlight win over all other interface mods, also over those whose

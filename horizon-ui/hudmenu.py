@@ -52,6 +52,10 @@ def build(src,dst,plain=False):
     E['hz41VitCol']=re.sub(r'getlex .*"(HZ_GREEN|HZ_O2_BLUE)"\)','pushint %d\nconvert_u'%0xF7E2B6,M['hz41VitCol'])
     # oxygen on the digital watch, in the colour of the tube
     t=M['hz43Gauge'];O='getlex QName(PrivateNamespace("HUDMenu"),"HZ43_O2")';assert t.count(O)==2;E['hz43Gauge']=t.replace(O,'pushint %d\nconvert_u'%0xF7E2B6)
+    # the boost pack: pale blue, as on Hearthlight's own HUD, also while it fills up again (the words and the bolt beside it tell). The red warning stays. Without glass the liquid has to be blue itself
+    own='getlex QName(PrivateNamespace("HUDMenu"),"%s")';blue='pushint %d\nconvert_u'%(0x8CC8F0 if plain else 0xDDF1FF)
+    for f,n in(('hzOnJetpack',2),('hz41VitCol',1),('hzJ19Sync',1)):
+        t=E.get(f,M[f]);assert t.count(own%'HZ_ACCENT')==n,f;t=t.replace(own%'HZ_ACCENT',blue);E[f]=t.replace(own%'HZ_AMB',blue,1) if f=='hzJ19Sync' else t
     import cards;E.update(cards.hudscanner(M))
     setmany(src,dst+'.1',{CLS:E})
     print('colours',look.warm(dst+'.1'));print('lettering',look.lettering(dst+'.1'))

@@ -50,6 +50,8 @@ package
       /** the glass tubes that lie over the drawing: [x, y, width, height, grown by] of each, and how many of the ink's children they use */
       private var tubes:Array = [];
       private var lids:int = 0;
+      /** the boost pack's tube stays cold while it is empty or its liquid is red */
+      private var cold:Boolean = false;
 
       public function HearthlightInk(s:Sprite, asPage:Boolean)
       {
@@ -459,7 +461,7 @@ package
                collar(x - gap / 2,y - last[4],h + 2 * last[4]);
                return true;
             }
-            t = [x,y,w,h,h >= 7 && h < 9 ? 1 : 0,lids,true];
+            t = [x,y,w,h,h >= 7 && h < 9 ? 1 : 0,lids,!cold];
             tubes.push(t);
             lids++;
             box(g,x - 1,y - t[4] - 0.5,w + 2,h + 2 * t[4] + 1,3,0x120D09,1);
@@ -488,13 +490,20 @@ package
             w = Math.min(w,t[0] + t[2] - x);
             y -= t[4];
             h += 2 * t[4];
-            box(g,x,y,w,h,2,lit(color),opacity);
+            // the blue glass takes most of a red away: it gets a stronger one
+            box(g,x,y,w,h,2,!t[6] && (color >> 16 & 255) > 2 * (color >> 8 & 255) && (color >> 16 & 255) > 2 * (color & 255) ? 0xFF2A0C : lit(color),opacity);
             if(opacity > 0.85)
             {
-               if(t[6] && (color >> 16 & 255) + 20 < (color & 255))
+               var seen:uint = lit(color);
+               var blue:Boolean = (seen >> 16 & 255) + 20 < (seen & 255);
+               if(t[6] == blue && (blue || (seen >> 8 & 255) > 0x80))
                {
-                  t[6] = false;      // a cold colour gets the glass of the boost pack's tube, without the amber in it
+                  t[6] = !blue;      // a cold colour gets the glass of the boost pack's tube, without the amber in it. Red goes with either
                   glassOver(t);
+               }
+               if(tubes.length == 1)
+               {
+                  cold = !t[6];
                }
                if(x + w < t[0] + t[2] - 2 && w > 3)
                {
