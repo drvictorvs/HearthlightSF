@@ -1,0 +1,26 @@
+# words and phrases that the language's running text gets wrong or doesn't have; WRONG=right where more than the capitals changes; ~ is a fixed space
+Add-ons
+Fav
+Inv
+Rev
+Val
+Wt
+(rng)
+(val)
+(wt)
+(KG)
+May 7
+Creations
+Hab suit
+Warning: You
+Argos Extractors
+Die!
+Mule
+Reliant Medical
+United Colonies
+Crimson Fleet
+Settled Systems
+Bethesda Game Studios
+RadAway
+Pip-Boy
+Junk Jet

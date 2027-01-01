@@ -8,7 +8,7 @@ G,O=sys.argv[1:3];bad=0
 def same(l,w,a,b,odd):
     global bad
     if a==b:return 0
-    if not caps(a) or TAG.findall(a)!=TAG.findall(b) or len(a)!=len(b) and a.upper()!=b.upper():bad+=1;print('BAD',l,w,repr(a)[:90],repr(b)[:90])
+    if not caps(a) and a not in S.LOWER or TAG.findall(a)!=TAG.findall(b) or len(a)!=len(b) and a.upper()!=b.upper():bad+=1;print('BAD',l,w,repr(a)[:90],repr(b)[:90])
     elif a.upper()!=b.upper():odd.append(b)
     return 1
 for l in S.LANGS:
@@ -18,7 +18,7 @@ for l in S.LANGS:
             f=f'/strings/{p}_{l}.{e}';q=O+f'/Strings/{p}_{l}.{e}';d1,e1,T1=strings.load(G+f);d2,e2,T2=strings.load(q);tot+=len(e1)
             if [i for i,_ in e1]!=[i for i,_ in e2] or int.from_bytes(d2[4:8],'little')!=len(d2)-8-8*len(e2):bad+=1;print('BAD table',q)
             for (i,o),(_,o2) in zip(e1,e2):
-                a,b=T1[o],T2[o2];n+=a!=b and same(l,i,a.rstrip(b'\0').decode(),b.rstrip(b'\0').decode(),odd)
+                a,b=T1[o],T2[o2];n+=a!=b and same(l,i,a.rstrip(b'\0').decode('utf-8','surrogateescape'),b.rstrip(b'\0').decode('utf-8','surrogateescape'),odd)
                 if a.count(b'\0')!=b.count(b'\0'):bad+=1
     x,y=(S.labels(r+f'/{d}/translate_{l}.txt').split('\r\n') for r,d in((G,'interface'),(O,'Interface')));m=0
     if len(x)!=len(y):bad+=1;print('BAD lines',l)

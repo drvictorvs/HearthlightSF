@@ -11,4 +11,4 @@ def load(p):
         else: T[o]=d[q:d.index(b'\0',q)+1]
     return d,ents,T
 def texts(p):
-    d,e,T=load(p);return {i:T[o].rstrip(b'\0').decode('utf8','replace') for i,o in e}
+    d,e,T=load(p);return {i:T[o].rstrip(b'\0').decode('utf-8','surrogateescape') for i,o in e}
