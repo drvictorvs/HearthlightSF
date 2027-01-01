@@ -26,9 +26,10 @@ def one(C,v,en,key=None,l=''):
     if not caps(v):return (v.capitalize() if l=='en' and v in LOWER else v),[]
     if key in('$LY','$KM','$KG'):return v,[]
     if key in SHORT and len(cased(v))<=5 and (v==en or len(cased(v))<4 or not C.word(v.strip(' .()'))[1]):return v,[]
-    if key is None and code(v,en) and v.strip().lower() not in [n.lower() for _,n in C.names]:return v,[]
+    named=v.strip().lower() in [n.lower() for _,n in C.names]
+    if key is None and code(v,en) and not named:return v,[]
     t,d=C.text(v,key is not None)
-    return (v,[]) if key is None and d and ' ' not in v.strip() and (v==en and l!='en' and v[-1]!='!' or len(cased(v))<5) else (t,d)
+    return (v,[]) if key is None and d and not named and ' ' not in v.strip() and (v==en and l!='en' and v[-1]!='!' or len(cased(v))<5) else (t,d)
 def rewrite(src,out,f):
     "same table, same order, same offsets where the length allows; a text that grows or shrinks moves the ones behind it"
     d,ents,T=strings.load(src);il=not src.endswith('.strings');new=bytearray();at={};ids={}
