@@ -4,7 +4,7 @@ sys.path[:0]=['/work/bench','/work/core/hl','/work/core/s1']
 import pcode as P
 import link as LK
 from movie import unpack,tag,u16
-ED={'core':'/work/core/pkg/Interface/','full':'/work/pub/m/Interface/'}
+ED={'core':os.environ.get('CORE','/work/core/pkg')+'/Interface/','full':os.environ.get('FULL','/work/pub/m')+'/Interface/'}      # CORE and FULL: other folders to look at
 CACHE='/work/bench/cache/';os.makedirs(CACHE,exist_ok=True)
 def table():
     T={}

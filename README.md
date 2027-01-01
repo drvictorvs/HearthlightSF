@@ -4,7 +4,7 @@
 
 An interface theme for Starfield: walnut, brass, leather and lamplight, after old libraries and modern mountain lodges. It covers every menu of the game and the HUD, in normal and large text.
 
-Status: 2.21.0, for Starfield 1.16.244. The menus were checked with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
+Status: 2.22.0, for Starfield 1.16.244. The menus were checked with English text. The changes since 2.8.4 were tested with the tools in this repository, not yet in the game.
 
 This repository holds the source: the artwork, the scripts that put it into the menus, the main menu's video room, the plugin, the shaders and the installer. The finished menus aren't here because they contain Bethesda's files. You build them from your own copy of the game.
 
@@ -13,6 +13,10 @@ This repository holds the source: the artwork, the scripts that put it into the 
 | ![Main menu](docs/main-menu.jpg) | ![HUD with an open container](docs/hud.jpg) |
 | ![Inventory](docs/inventory.jpg) | ![Ship](docs/ship.jpg) |
 | ![Skills](docs/skills.jpg) | ![Loading screen](docs/loading-screen.jpg) |
+
+The HUD in its other look, minimalistic:
+
+![The minimalistic HUD with an open container](docs/hud-minimalistic.jpg)
 
 Compact rows:
 
@@ -39,6 +43,7 @@ These are renders of the mod's files with sample data, not screenshots.
 |---|---|
 | Menus and HUD, with Franklin Gothic or Libre Franklin as the lettering | nothing else |
 | Rendered icons in the favorites menu for food, medicine, grenades, mines and clothes, by the rules of StarUI Injector (without it, one icon for each kind) | [StarUI Injector SF](https://github.com/drvictorvs/StarUIInjector-SF) 0.24.0 or later |
+| Minimalistic HUD: dark see-through grounds, thin brass lines and slim bars in place of wood, leather and glass. For the container list, item card, watch, health panel, notices, hiding and the enemy's health, and for the versions of StarUI HUD, Suit Protection Meter, Enhanced Subtitles and ChronoMark MK II. The cockpit, the favorites menu and the key caps keep the other look | nothing else |
 | Compact rows: 14 missions or 11 crew members on one screen, instead of 10 or 6 | nothing else |
 | Dark pages: light ink on dark leather for the research laboratory, mission boards, terminals and kiosks, data slates and the character creator. Light paper is the other choice | nothing else |
 | Sentence case text: the game's text and the labels of its menus with fewer capitals, in English, German, Spanish, French, Italian, Polish and Brazilian Portuguese | nothing else |
@@ -92,6 +97,7 @@ The installer preselects the mods it finds. In Mod Organizer 2 that needs the se
 | `menus/sorticons.py`, `menus/sorts/` | The signs of the categories in the inventory, containers and trade, in the wide list and in StarUI Inventory's narrow column. The menus coloured the sign by the rarity of what is equipped; the sign gets a class of its own, `HearthlightSort.as`, that undoes the colour of the row it is in, so only the letters and the row show the rarity |
 | `menus/cardpanel.py`, `menus/card/` | The item card's panel for effects and mods, whose height the menu sets to fit its text: one frame for every 2 units of height, and a class that picks it, so the rims and corners keep their size |
 | `text/` | The game's text and interface labels in sentence case, for English, German, Spanish, French, Italian, Polish and Brazilian Portuguese. `sentencecase.py` changes only what is all capitals, and gives each word the form that the language's own running text in the game gives it, so German nouns, names and acronyms keep their capitals. `names/` has the exceptions, `check.py` compares the result with the original. The result is the game's text, so it isn't here. |
+| `menus/minimal.py`, `menus/mincheck.py` | The minimalistic HUD, made from the finished one: only shapes change, into plain colours, which the game can draw in every mode. Names, places and scripts stay. `minimal.py parts FOLDER` makes the installer's part `HUD look`. The second compares the two looks and stops if anything else differs |
 | `menus/rev/` | Reads from `Starfield.exe` which pictures the game can draw |
 | `fireside/` | The room behind the main menu: Blender scene, fire simulation, Bink video writer. `Notes.txt` has the steps |
 | `plugin/`, `shaders/` | Hearthlight FX and the two shaders. `plugin/wide/` is HearthlightWide, which takes one flag from 18 of the game's menus while the window is wider than 16:9, so that the game doesn't put them between black bars. It finds the places by their bytes and doesn't depend on the game's version |
@@ -159,13 +165,14 @@ dxc -T ps_6_6 -E PS -HV 2021 -WX -O3 -Fo ScaleformComposite_1FEAC_ps.bin Scalefo
 dxc -T ps_6_6 -E PS -WX -O3 -Fo BinkMovie_1FEAD_ps.bin BinkMovie_1FEAD.hlsl
 ```
 
-`python3 bench/hud.py core watch pic` shows the watch with every kind of marker (`PHC` names another `playerhudcomponents` to look at). `WIDE=2.3889 python3 bench/wide.py core inventory out.png` shows the inventory as on a 3440x1440 screen. `container` and `barter` are the other two menus, `star` in place of `core` takes StarUI Inventory's, and without `WIDE` the screen is 16:9. `WIDE=2.3889 python3 bench/many.py OUTDIR - missionmenu skillsmenu` does the same for the other menus. `bench/fresh.py` changes a movie so that Ruffle treats a replaced child as the game does. `favorites.py out.png folder` shows the favorites menu with icons of every sort. `pages.py` shows the laboratory, boards, terminals and slates, `workbench.py` the spacesuit workbench of StarUI Workbench, and `skillmenu.py` the menu of Skill Menu UI Overhaul with any clicks you list. For Fields of Expertise, `fields.py` first puts a class into the file that answers in place of the mod's plugin. `dialogue.py talk out.png` shows a conversation and `persuade` a persuasion, with a movie and the folder of its settings files if you name them. `subs.py` shows a subtitle; Ruffle refuses the class of Enhanced Subtitles until its two `AdjustPositioningAndSize` methods return the same type.
+`python3 bench/hud.py core watch pic` shows the watch with every kind of marker (`PHC` names another `playerhudcomponents` to look at). `WIDE=2.3889 python3 bench/wide.py core inventory out.png` shows the inventory as on a 3440x1440 screen. `container` and `barter` are the other two menus, `star` in place of `core` takes StarUI Inventory's, and without `WIDE` the screen is 16:9. `WIDE=2.3889 python3 bench/many.py OUTDIR - missionmenu skillsmenu` does the same for the other menus. `bench/fresh.py` changes a movie so that Ruffle treats a replaced child as the game does. `favorites.py out.png folder` shows the favorites menu with icons of every sort. `pages.py` shows the laboratory, boards, terminals and slates, `workbench.py` the spacesuit workbench of StarUI Workbench, and `skillmenu.py` the menu of Skill Menu UI Overhaul with any clicks you list. For Fields of Expertise, `fields.py` first puts a class into the file that answers in place of the mod's plugin. `dialogue.py talk out.png` shows a conversation and `persuade` a persuasion, with a movie and the folder of its settings files if you name them. `notices.py PREFIX core` shows the notices of a mission, a place and a level, and hiding with an enemy's health. `subs.py` shows a subtitle; Ruffle refuses the class of Enhanced Subtitles until its two `AdjustPositioningAndSize` methods return the same type.
 
 The bench also needs `playwright`, Google Chrome, [Ruffle](https://ruffle.rs) as `/work/ruffle/node_modules/@ruffle-rs/ruffle` and the game's `interface` folder as `/work/bench/van`.
 
 The installer is made from a folder that holds each part in a folder of its own, laid out like the game's `Data` folder, under the names that the tables in `installer/fomod.py` give (`Core`, `Dark pages/Pages`, `Patches/StarUI Inventory` and so on):
 
 ```
+python3 menus/minimal.py parts /work/parts      # the HUD's second look
 python3 installer/fomod.py /work/parts pack
 python3 installer/fomodtest.py /work/parts
 ```

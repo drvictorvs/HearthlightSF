@@ -7,10 +7,12 @@ How the pages are made:
   one of the mods. An option's files go over Core's, so Vanilla needs none. No file is in two groups, so nothing is ever settled by a hidden order (fomodtest.py makes sure).
 - Ultrawide is one box. It installs the plugin that takes the black bars away. The wide layout is in every version of every menu, so the box never changes which file is right.
 - The character creator has a light and a dark version for each of its two owners. Flags bring in the one that fits both choices.
+- The HUD has two looks, wood and brass or minimalistic, and the choice goes for every version of it. Flags bring in the files that fit both choices, out of "HUD look"
+  (menus/minimal.py parts PARTS makes that folder). What both looks share is in the mod's own folder.
 - What is ticked when a page opens: see seen() below."""
 import os,sys,shutil,subprocess,zlib
 from xml.sax.saxutils import escape as X,quoteattr as Q
-V='2.21.0';HERE=os.path.dirname(os.path.abspath(__file__))+'/';ART=HERE+'pictures/';PARTS='/work/parts/'
+V='2.22.0';HERE=os.path.dirname(os.path.abspath(__file__))+'/';ART=HERE+'pictures/';PARTS='/work/parts/'
 L=lambda *n:[x+s for x in n for s in('','_lrg')]
 swf=lambda *n:['Interface/%s.swf'%x for x in n];gfx=lambda *n:['Interface/%s.gfx'%x for x in n]
 P='SFSE\\Plugins\\';I='Interface\\';D='Docs\\Hearthlight\\'
@@ -72,6 +74,9 @@ def one(name,wide,vanilla,*mods,pic='',flag=()):
         O.insert(1,m)
     return (name,'SelectExactlyOne',O)
 BDC=lambda *n:swf(*L(*n))
+LOOK=('Look of the HUD','SelectExactlyOne',[
+ Opt('Wood and brass','The HUD in walnut, leather and brass, like the menus.\n\nThis goes for the container list, the item card, the watch, the health panel, the subtitles\' notices, hiding and the enemy\'s health, in the version you pick below.\n\n'+GAME,pic='hud',default=True,flag=('HUD','Wood')),
+ Opt('Minimalistic','The same HUD without wood, leather and glass: dark see-through grounds, thin brass lines and slim bars. Everything stays in its place, with its icons and colors.\n\nThis goes for the container list, the item card, the watch, the health panel, the notices, hiding and the enemy\'s health, in the version you pick below, vanilla or a mod\'s. Also for the messages of ChronoMark MK II.\n\nThe favorites menu, the cockpit, the grav jump gauge, the menus and the key caps keep wood and brass.\n\n'+GAME,'HUD look/Minimalistic/Minimalistic choice','hudminimal',marks=(choice('Minimalistic HUD'),),flag=('HUD','Minimalistic'))])
 MENUS=[
  ('Items, building and ships',[
   one('Inventory, containers and trade',EDGE,'The game\'s own inventory in Hearthlight\'s look.',('StarUI Inventory','StarUI Inventory in Hearthlight\'s look. Brings its own StarUI Inventory.ini.'),pic='inventory'),
@@ -93,9 +98,10 @@ MENUS=[
   one('Character creator',SIDES,'The game\'s own character creator in Hearthlight\'s look, on light paper or dark leather as you picked on the first page.',
    ('CharGenMenu','CharGenMenu in Hearthlight\'s look, on light paper or dark leather as you picked on the first page.','','',()),flag=('Creator',))]),
  ('HUD',[
-  one('Container list, item card and messages',GAME,'The game\'s own HUD in Hearthlight\'s look.',('StarUI HUD','StarUI HUD in Hearthlight\'s look. Brings its own StarUI HUD.ini.','hud'),pic='hudgame'),
-  one('Watch and health',GAME,'The game\'s own watch and health panel in Hearthlight\'s look.',('Suit Protection Meter','Its watch and health panel in Hearthlight\'s look, for normal text. With large text, the vanilla one is shown, because the mod has none.'),pic='hudgame'),
-  one('Subtitles',GAME,'The game\'s own subtitles and notices in Hearthlight\'s look.',('Enhanced Subtitles','The mod\'s subtitles, with Hearthlight\'s messages and quest notices around them. Brings its own Enhanced Subtitles - My Edits.ini for the colors of the text.')),
+  LOOK,
+  one('Container list, item card and messages',GAME,'The game\'s own HUD in Hearthlight\'s look.',('StarUI HUD','StarUI HUD in Hearthlight\'s look. Brings its own StarUI HUD.ini.','hud'),pic='hudgame',flag=('List',)),
+  one('Watch and health',GAME,'The game\'s own watch and health panel in Hearthlight\'s look.',('Suit Protection Meter','Its watch and health panel in Hearthlight\'s look, for normal text. With large text, the vanilla one is shown, because the mod has none.'),pic='hudgame',flag=('Watch',)),
+  one('Subtitles',GAME,'The game\'s own subtitles and notices in Hearthlight\'s look.',('Enhanced Subtitles','The mod\'s subtitles, with Hearthlight\'s messages and quest notices around them. Brings its own Enhanced Subtitles - My Edits.ini for the colors of the text.'),flag=('Messages',)),
   one('Favorites',GAME,'The game\'s own favorites menu in Hearthlight\'s look.',('Faster Favorites Menu','Its favorites menu in Hearthlight\'s look.')),
   one('Cockpit',GAME,'The game\'s own cockpit HUD in Hearthlight\'s look.',('Ship HUD Tweaks','Its cockpit HUD in Hearthlight\'s look.')),
   one('Grav jump gauge',GAME,'The game\'s own grav jump gauge in Hearthlight\'s look.',('Grav Jump UI Overhaul','Its grav jump gauge in Hearthlight\'s look.'))]),
@@ -108,8 +114,8 @@ MENUS=[
   one('Star map',GAME,'The game\'s own star map and planet cards in Hearthlight\'s look.',('Planet Descriptions','The star map and planet cards with its descriptions, in Hearthlight\'s look, for normal text. With large text, the vanilla ones are shown, because the mod has none.')),
   one('Loading screen',GAME,'The game\'s own loading screen in Hearthlight\'s look.',('Transit Report','Its loading screen with statistics, experience, clock and badge, in Hearthlight\'s look.','transit'),pic='loading')]),
 ]
-def extra(k,text,pic=''):
-    q=MODS[k];return Opt(q.name,'%s\n\nNeeds %s%s. Let Hearthlight win over it.'%(text,q.needs,' (Nexus mod %d)'%q.nexus if q.nexus else ''),'Patches/'+k,pic,k,files=q.files)
+def extra(k,text,pic='',flag=()):
+    q=MODS[k];return Opt(q.name,'%s\n\nNeeds %s%s. Let Hearthlight win over it.'%(text,q.needs,' (Nexus mod %d)'%q.nexus if q.nexus else ''),'Patches/'+k,pic,k,files=q.files,flag=flag)
 ALWAYS_ON=('Always installed','SelectAll',[Opt('Hearthlight menus and HUD','The theme for the game\'s own menus and HUD, normal and large text. Made for Starfield 1.16.244.\n\nFor menus that other mods change too, the next pages ask which version you want. "Vanilla" always means the game\'s own menu in Hearthlight\'s look.\n\nThe pictures here are renders of the mod\'s files with sample data.',pic='core')])
 FIRST=('Look and screen',[ALWAYS_ON,
  ('Screen','SelectAny',[Opt('Ultrawide','For screens wider than 16:9. The game shows its big menus between black bars. With this, every menu that you pick on the next pages is ultrawide, whichever mod it comes from. Each choice says what that looks like.\n\nThe black bars stay beside the main menu, whose video is 16:9, and beside Creations, the login window, terminals, slates and documents. On 32:9 the frame of most menus stops a little beyond 21:9.\n\nNeeds SFSE. On a 16:9 screen nothing changes. Native Ultrawide Menus (Nexus mod 9410) takes the bars away too. If you use it, leave this out and let Hearthlight win.','Ultrawide menus','wide',marks=(P+'HearthlightWide.dll',))]),
@@ -123,13 +129,16 @@ FIRST=('Look and screen',[ALWAYS_ON,
   Opt('As in the game','The game\'s own text and labels, or those of another mod.','Choices/Game text',marks=(choice('Game text'),))])])
 BLIND=('Your mods can\'t be seen',[('Please read this','SelectAll',[Opt('The next pages can\'t preselect your mods','Your mod manager doesn\'t tell this installer which files your mods have. So on the next pages most menus start at "Vanilla", even if you have a mod for them. Only mods with an esm are recognized. Pick the others yourself.\n\nMod Organizer 2 can change that, and you only need to do it once: close this installer, open Settings > Plugins > Fomod Installer, set use_any_file to true, and install Hearthlight again.\n\nVortex has no such setting.')])])
 LAST=('Extras',[('Menus that only these mods have','SelectAny',[extra('OSF Settings','Its page with cream lettering in place of white. The rest already takes this look from the game\'s settings menu.','osf'),
-  extra('Transporter','The menus of the Transporter mod.','transporter'),extra('ChronoMark MK II','Its calls and messages in Hearthlight\'s look.')]),
+  extra('Transporter','The menus of the Transporter mod.','transporter'),extra('ChronoMark MK II','Its calls and messages in Hearthlight\'s look.',flag=('ChronoMark','Yes'))]),
  ('Light, shaders and themes','SelectAny',[Opt('Hearthlight FX','Lamplight follows the mouse across the menus, and the view behind them is blurred.\n\nNeeds SFSE, Address Library for SFSE and OSF UI 2.x.','Hearthlight FX','fx',marks=(P+'OSFUI.dll',)),
   Opt('Warm tone shaders','The grays the menus still draw by themselves take a warm tone, and 1080p menu videos get a frosted pane.\n\nNeeds Luma (build ebe4a52) and Starfield Shader Injector. Leave this out with any other build of Luma. The installer can\'t tell the build, so this is preselected only if it was your choice the last time.','Warm tone shaders','shaders',marks=('shadersfx\\ScaleformComposite\\ScaleformComposite_1FEAC_ps.bin',)),
   Opt('Theme for Liftoff','Liftoff\'s progress box, drawn to match the loading screen.\n\nNeeds Liftoff 1.2.0 or later.','Liftoff theme','liftoff',marks=(P+'Liftoff.dll',))])])
 STEPS=[FIRST,BLIND,*MENUS,LAST]
-# flags -> folder, for the one menu that two pages decide
+# flags -> folder, for the menus that two choices decide. The second flag is that of the menu's own group
 BOTH=[((('Pages','Dark'),('Creator','Vanilla')),'Dark pages/Character creator'),((('Pages','Light'),('Creator','CharGenMenu')),'Patches/CharGenMenu/Light paper'),((('Pages','Dark'),('Creator','CharGenMenu')),'Patches/CharGenMenu/Dark leather')]
+for _flag,_part,_mod in(('List','Container list','StarUI HUD'),('Watch','Watch and health','Suit Protection Meter'),('Messages','Subtitles','Enhanced Subtitles')):
+    BOTH+=[((('HUD','Minimalistic'),(_flag,'Vanilla')),'HUD look/Minimalistic/'+_part),((('HUD','Wood'),(_flag,_mod)),'HUD look/Wood and brass/'+_mod),((('HUD','Minimalistic'),(_flag,_mod)),'HUD look/Minimalistic/'+_mod)]
+BOTH+=[((('HUD',a),('ChronoMark','Yes')),'HUD look/%s/ChronoMark MK II'%b) for a,b in(('Wood','Wood and brass'),('Minimalistic','Minimalistic'))]
 LANGUAGES=dict(en='English',de='German',es='Spanish',fr='French',it='Italian',ja='Japanese',pl='Polish',ptbr='Brazilian Portuguese',zhhans='Simplified Chinese')
 def languages(W):
     n=[LANGUAGES[k] for k in LANGUAGES if os.path.exists(W+'Sentence case text/Strings/starfield_%s.strings'%k)];assert n,'no text files';return n[0] if len(n)==1 else ', '.join(n[:-1])+' and '+n[-1]

@@ -47,6 +47,7 @@ class Pack:
             for k,v in s.T[p].items():
                 assert o.get(k,('Core',))[0]=='Core','%s is in %s and %s'%(k,o[k][0],p);o[k]=(p,v)
         return o
+MK='ChronoMark MK II';HUD={'Container list, item card and messages':'Container list','Watch and health':'Watch and health','Subtitles':'Subtitles','Menus that only these mods have':''}
 def main(W,have):
     P=Pack(W);print('format rules, folders and pictures: passed');base=P.open()
     groups=[(st.get('name'),g.get('name'),g.get('type'),[p.get('name') for p in g.iter('plugin')]) for st in P.steps for g in st.iter('group')]
@@ -56,11 +57,10 @@ def main(W,have):
     for s,g,t,N in groups:
         for n in N:
             o=opt[s,g,n];fs=set(P.T[o.folder]) if o.folder else set()
-            for c,f in F.BOTH:
-                if g=='Character creator':fs|=set(P.T[f])
+            both=[set(P.T[f]) for c,f in F.BOTH if o.flag and c[1]==tuple(o.flag)];fs|=set().union(*both)      # what two choices decide belongs to the menu's own group
             for f in fs:
                 if not f.startswith('docs/'):assert own.setdefault(f,g)==g,(f,own[f],g)
-            if o.files and o.folder:assert {x.lower() for x in o.files}=={x for x in P.T[o.folder] if not x.startswith('docs/')},(n,o.folder)
+            if o.files and o.folder:assert {x.lower() for x in o.files}=={x for x in fs if not x.startswith('docs/')} and all(b==both[0] for b in both),(n,o.folder)
     print('no file is in two groups:',len(own),'files that depend on a choice')
     # every option of every group beside every option of every other one, and every combination of the two boxes that share the character creator
     n=0;alone={}
@@ -75,6 +75,10 @@ def main(W,have):
                 if o.folder:want.update({k:o.folder for k in P.T[o.folder]})
         f={('Vanilla','Dark leather'):'Dark pages/Character creator',('CharGenMenu','Light paper'):'Patches/CharGenMenu/Light paper',('CharGenMenu','Dark leather'):'Patches/CharGenMenu/Dark leather'}.get(creator)
         if f:want.update({k:f for k in P.T[f]})
+        look=picks['HUD','Look of the HUD'][0]
+        for g,part in HUD.items():
+            m=picks.get(('HUD',g) if part else ('Extras',g),['Vanilla']);m=m[0] if part else MK if MK in m else ''
+            if m and not(look=='Wood and brass' and m=='Vanilla'):f='HUD look/%s/%s'%(look,part if m=='Vanilla' else m);want.update({k:f for k in P.T[f]})
         assert all(r[k][0]==want.get(k,'Core') for k in r) and not set(want)-set(r),'not what was picked'
         return r
     PAGES=next(g for s,g,t,N in groups if 'Dark leather' in N)

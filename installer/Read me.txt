@@ -1,4 +1,4 @@
-HEARTHLIGHT 2.21.0
+HEARTHLIGHT 2.22.0
 An interface theme for Starfield 1.16.244: walnut, brass, leather and
 lamplight, after old libraries and modern mountain lodges.
 
@@ -20,9 +20,18 @@ Install the archive with your mod manager. The pages ask for:
                       tone shaders (need Luma build ebe4a52 and Starfield
                       Shader Injector), a theme for Liftoff 1.2.0 or later
 
-What you pick is what you get: no choice changes another one. Only the
-character creator depends on two of them, its own and the paper or leather
-of the first page.
+What you pick is what you get: no choice changes another one. Two things
+depend on two choices each. The character creator has its own and the paper
+or leather of the first page. The HUD has its look and the versions of its
+parts.
+
+LOOK OF THE HUD
+Wood and brass, like the menus, or minimalistic: dark see-through grounds,
+thin brass lines and slim bars, with everything in the same place.
+  Goes for the container list, item card, watch, health panel, notices,
+    hiding, the enemy's health and ChronoMark MK II's messages, whether they
+    are the game's own or a mod's
+  Keep wood and brass: favorites, cockpit, grav jump gauge, key caps
 
 LOAD ORDER
 Let Hearthlight win over all other interface mods, also over those whose
@@ -45,7 +54,7 @@ Controls.
   Component UI Overhaul and Suit Protection Meter. For these, the installer
   goes by what you picked the last time. The first time, it assumes them if
   another mod supplies their menu.
-  Ultrawide, compact rows, light paper, Libre Franklin and the other things
+  Ultrawide, the look of the HUD, compact rows, light paper, Libre Franklin and the other things
   that don't depend on a mod stay as you picked them the last time.
 
 INVENTORY CATEGORIES
