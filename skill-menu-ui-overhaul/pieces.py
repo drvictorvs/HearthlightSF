@@ -6,6 +6,7 @@ from movie import *
 from rack import Mov,rect_shape,put,SAFE
 import dress as D,meters3 as M3
 HERE=os.path.dirname(os.path.abspath(__file__))+'/';W='/work/tmp/skin/'
+ROOT='HearthlightSkin';AS=[HERE+'as3/']      # enhanced-dialogue-interface/rows.py sets its own class, folders and pieces
 FLEX=os.environ.get('FLEX','/work/flex/lib/flex_sdk');PG=os.environ.get('PLAYERGLOBAL','/work/flex/playerglobal.swc')
 # name: material, width, height, corner across and down, all in units
 SIGN={0:'plate',1:'sign:7a302a',2:'sign:2c5868',3:'sign:594870',4:'sign:42583c',5:'sign:8f6732',6:'sign:68628a'}
@@ -28,9 +29,12 @@ def picture(spec,w,h):
     return D.material(spec,w,h,(60,60,60),sc),sc
 def compiled():
     shutil.rmtree(W,ignore_errors=True);os.makedirs(W+'src')
-    for f in glob.glob(HERE+'as3/*.as'):shutil.copy(f,W+'src/')
+    for d in AS:
+        for f in glob.glob(d+'*.as'):
+            if d==HERE+'as3/' and ROOT!='HearthlightSkin' and not f.endswith('HearthlightPiece.as'):continue
+            shutil.copy(f,W+'src/')
     for n,(s,w,h,cx,cy) in {**PIECES,**FIELDS}.items():open(W+'src/Hearthlight%s.as'%n,'w').write('package\n{\n   public class Hearthlight%s extends HearthlightPiece\n   {\n      public function Hearthlight%s()\n      {\n         super(%s,%s,%s,%s);\n      }\n   }\n}\n'%(n,n,w,h,cx,cy))
-    r=subprocess.run(['java','-Xmx1g','-jar',FLEX+'/lib/mxmlc.jar','+flexlib='+FLEX+'/frameworks','-load-config=','-external-library-path='+PG,'-library-path=','-source-path='+W+'src','-static-link-runtime-shared-libraries=true','-debug=false','-optimize=true','-target-player=11.1.0','-swf-version=14','-output',W+'skin.swf',W+'src/HearthlightSkin.as'],capture_output=True,text=True)
+    r=subprocess.run(['java','-Xmx1g','-jar',FLEX+'/lib/mxmlc.jar','+flexlib='+FLEX+'/frameworks','-load-config=','-external-library-path='+PG,'-library-path=','-source-path='+W+'src','-static-link-runtime-shared-libraries=true','-debug=false','-optimize=true','-target-player=11.1.0','-swf-version=14','-output',W+'skin.swf',W+'src/'+ROOT+'.as'],capture_output=True,text=True)
     if not os.path.exists(W+'skin.swf'):raise SystemExit(r.stdout+r.stderr)
     hd,ts=unpack(open(W+'skin.swf','rb').read());L=[b for t,b,_ in ts if t==82];assert L;return L
 def add(src,dst):

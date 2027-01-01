@@ -11,6 +11,7 @@ import swfdraw as SD,dress as D,resize as RS
 from rack import Mov,SAFE
 from resize import prune
 from movie import *
+from tools22 import mat
 SKIP=('ExecuteButtonBackground_mc',)                                                           # the sweep of a held key is drawn picture by picture, and its scripts leave it alone
 PLAIN=('CreateButton',)                                                                       # a press button whose own plate no script touches: it keeps its gold leaf when pressed
 def births(b):
@@ -154,14 +155,51 @@ def steady(pa,pb,out,every=False,log=None):
         if log is not None:log.append(('steady',c,d,name,len(Y),'pictures ->',base))
     if n or pb!=out:open(out,'wb').write(prune(M.out()) if n else open(pb,'rb').read())
     return n
+def named(M,k):
+    """{name: [characters]} of a clip's own named children"""
+    x=M.db.get(k);R={}
+    if not x or x[0]!=39:return R
+    for t,v,_ in tags(x[1],4):
+        if t in(26,70):
+            o=obj(t,v)
+            if o[0] is not None and o[1]:R.setdefault(o[1],[]).append(o[0])
+    return R
+def lost(A,B):
+    """[(path, original child, clip in B, its name in B, themed child, names its scripts can no longer find)]: a picture put in a clip's place has none of the clip's own
+    children, and a script that reaches for one stops there (the game sets BG_mc.Base_mc.height for a line of persuasion: without it the list stays empty)"""
+    R=[];seen=set();st=[(bare(c),A.cls[c],B.cls[c]) for c in sorted(A.cls) if c in B.cls]
+    while st:
+        c,a,b=st.pop()
+        if (a,b) in seen:continue
+        seen.add((a,b));ka,kb=named(A,a),named(B,b)
+        for n,L in ka.items():
+            if n not in kb:continue
+            want=set(named(A,L[0]))
+            for y in kb[n]:
+                miss=sorted(want-set(named(B,y)))
+                if miss:R.append((c+'/'+n,L[0],b,n,y,miss))
+            st.append((c+'/'+n,L[0],kb[n][0]))
+    return R
+def keep(pa,pb,out):
+    """a picture that took the place of a clip with one named child becomes that child: the clip's name leads to a holder, and the child's name to the picture"""
+    A,V=SD.Movie(pa),SD.Movie(pb);F=lost(A,V);M=Mov(pb);n=0
+    for c,a,b,name,y,miss in F:
+        if len(miss)!=1 or named(V,y) or len(named(A,a))!=1:continue
+        k=next(M.ids);M.before(b,tag(39,w16(k)+w16(1)+tag(26,bytes([2|4|32])+w16(1)+w16(y)+mat(1,1,0,0)+miss[0].encode()+b'\0')+tag(1,b'')+tag(0,b'')))
+        def fn(fr,lab,t,v,full,o):
+            if o and o[0]==y and o[1]==name:i=3 if t==26 else 4;assert t==26;return tag(t,v[:i]+w16(k)+v[i+2:])
+        M.sprite(b,fn);n+=1
+    if n or pb!=out:open(out,'wb').write(M.out() if n else open(pb,'rb').read())
+    return n,lost(A,SD.Movie(out))
 def folder(A,B,every=False):
     """every movie of a folder, in place"""
     O={f.lower():f for f in os.listdir(A)}
     for f in sorted(os.listdir(B)):
         if f.lower() in O and f.endswith(('.swf','.gfx')) and not f.startswith('fonts'):
             n=steady(A+'/'+O[f.lower()],B+'/'+f,B+'/'+f,every);left=faults(SD.Movie(A+'/'+O[f.lower()]),SD.Movie(B+'/'+f),every)
-            if n or left:print(f,n,'places',*(['STILL A NEW CHILD:',*left] if left else []),flush=True)
+            m,gone=keep(A+'/'+O[f.lower()],B+'/'+f,B+'/'+f)
+            if n or left or m or gone:print(f,n,'places,',m,'names kept',*(['STILL A NEW CHILD:',*left] if left else []),*(['A NAME LEADS NOWHERE:',*gone] if gone else []),flush=True)
 if __name__=='__main__':
     a=[q for q in sys.argv[1:] if q!='all'];ev='all' in sys.argv
     if len(a)==2:folder(*a,ev)
-    else:L=[];n=steady(*a,every=ev,log=L);print(os.path.basename(a[1]),n,'places');[print('   ',*l) for l in L]
+    else:L=[];n=steady(*a,every=ev,log=L);print(*keep(a[0],a[2],a[2]));print(os.path.basename(a[1]),n,'places');[print('   ',*l) for l in L]

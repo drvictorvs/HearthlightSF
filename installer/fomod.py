@@ -4,7 +4,7 @@ Only patches whose licence or author allows it belong in the list."""
 import os,sys,shutil,subprocess,hashlib,re,zlib
 from xml.sax.saxutils import escape as X,quoteattr as Q
 sys.path[:0]=['/work/core'];from diffed import C,M,norm
-V='2.19.0';ART='/work/core/pictures/'
+V='2.20.0';ART='/work/core/pictures/'
 L=lambda *n:[x+s for x in n for s in('','_lrg')]
 swf=lambda *n:['Interface/%s.swf'%x for x in n];gfx=lambda *n:['Interface/%s.gfx'%x for x in n]
 P='SFSE\\Plugins\\';I='Interface\\'
@@ -18,11 +18,12 @@ PATCH=[
  ('Spacefaring Economy','Spacefaring Economy','rbt - S1NDERION',12022,1,swf(*L('spaceshipinfomenu')),'rbt_SpacefaringEconomy.esm','CC','economy','Its ship page with the added trade figures.'),
  ('Transporter','Transporter','drvictorvs',0,1,swf(*L('transportercomponent','transportercountdown','transporter_sf_countdown')),P+'Transporter_SF.dll','','transporter','The menus of the Transporter mod.'),
  ('Enhanced Subtitles','Enhanced Subtitles','Seb263',1914,1,gfx(*L('hudmessagesmenu'))+['Interface/Enhanced Subtitles - My Edits.ini'],I+'Enhanced Subtitles.ini','OWN','','Its subtitles, with Hearthlight\'s messages and quest notices around them. Brings its own Enhanced Subtitles - My Edits.ini for the colours of the text.'),
+ ('Enhanced Dialogue Interface','Enhanced Dialogue Interface','Seb263',871,1,['Interface/Enhanced Dialogue Interface - Preset.ini'],I+'Enhanced Dialogue Interface.ini','INI','','Hearthlight\'s colours for its conversation menu, as a settings file that the mod reads by itself. The menu stays the mod\'s own, so let Enhanced Dialogue Interface win over Hearthlight.'),
  ('Skill Menu UI Overhaul','Skill Menu UI Overhaul','LX6R',18393,1,swf(*L('skillsmenu')),I+'SkillsMenuRedesign.ini','YES','skillmenu','Its skill menu in leather, mahogany and brass. Made from version 1.5.0.'),
 ]
 LOW='/work/core/compact/';ROWS=['%s%s.swf'%(n,x) for n in('missionmenu','shipcrewmenu') for x in('','_lrg')]        # menus/compact.py
 NIGHT='/work/core/dark/';PAGES=sorted(os.listdir(NIGHT))        # menus/night.py
-OVER={'Skill Menu UI Overhaul':'/work/output/skillmenu/','Enhanced Subtitles':'/work/core/subtitles/'}        # skill-menu-ui-overhaul/build.sh, menus/subtitles.py
+OVER={'Skill Menu UI Overhaul':'/work/output/skillmenu/','Enhanced Subtitles':'/work/core/subtitles/','Enhanced Dialogue Interface':'/work/output/dialogue/'}        # skill-menu-ui-overhaul/build.sh, menus/subtitles.py, enhanced-dialogue-interface/settings.py
 def source(p,f):
     q=OVER.get(p[0],'')+f.split('/')[-1];return q if p[0] in OVER and os.path.isfile(q) else M[f] if f in M else C[f]
 FX=lambda k:k.startswith('SFSE/Plugins/HearthlightFX') or k.startswith('SFSE/Plugins/OSF/')
@@ -33,13 +34,14 @@ def put(src,dst):
     if b[:3]==b'CWS':open(dst,'wb').write(b[:8]+zlib.compress(zlib.decompress(b[8:]),0))       # stored: the archive finds shared pictures
 crlf=lambda s:s.replace('\r\n','\n').replace('\n','\r\n').encode()
 def note(p):
-    k,n,a,i,free,fs,see,lic,pic,d=p;t=['HEARTHLIGHT %s - PATCH FOR %s'%(V,n.upper()),'',('Hearthlight\'s HUD messages for %s, by %s.' if lic=='OWN' else 'Themed versions of files from %s, by %s.')%(n,a)]
+    k,n,a,i,free,fs,see,lic,pic,d=p;t=['HEARTHLIGHT %s - PATCH FOR %s'%(V,n.upper()),'',('Hearthlight\'s HUD messages for %s, by %s.' if lic=='OWN' else 'Hearthlight\'s colours for %s, by %s.' if lic=='INI' else 'Themed versions of files from %s, by %s.')%(n,a)]
     if i:t+=['nexusmods.com/starfield/mods/%d'%i]
-    t+=['The original mod is needed. Let this patch win over it.','','FILES']+['  '+f for f in fs]
+    t+=['The original mod is needed. '+('Its menu is not included, so let the mod win\nover Hearthlight.' if lic=='INI' else 'Let this patch win over it.'),'','FILES']+['  '+f for f in fs]
     if lic=='GPL':t+=['','LICENCE','The files are under the GNU GPL 3.0, like the original.' if k!='Transit Report' else 'The files are under the GNU GPL 3.0 or later, like the original\'s code.',
         {'Transit Report':'Changed: the look, the layout of the loading screen and its scripts, and\nHearthlight\'s own badge. The original\'s artwork is not included.','OSF Settings':'Changed: the colour of the lettering. Its scripts are as they were.'}[k],'The source of the changes is at github.com/drvictorvs/HearthlightSF.','The licence is in Docs\\Hearthlight\\GPL-3.0.txt.']+(['github.com/JerKnuts/Transit-Report'] if k=='Transit Report' else ['github.com/ozooma10/osf-settings'])
     if lic=='CC':t+=['','LICENCE','The files are under Creative Commons Attribution-ShareAlike 4.0, like the','original: creativecommons.org/licenses/by-sa/4.0','Changed: the look of the ship information menu.']
     if lic=='OWN':t+=['','The two menu files are Hearthlight\'s own, made from the game\'s files. They load','the subtitles from the original mod and contain nothing of it.']
+    if lic=='INI':t+=['','The file is Hearthlight\'s own and contains nothing of the mod. The mod reads it\nafter its own settings. To change something, use your own\n"Enhanced Dialogue Interface - My Edits.ini", which wins over it.']
     if lic=='YES':t+=['','Made from the files of version 1.5.0 and shared with LX6R\'s permission.','Changed: the look. The menu works as before.']
     return '\n'.join(t)+'\n'
 def build():

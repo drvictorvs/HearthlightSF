@@ -1,4 +1,4 @@
-HEARTHLIGHT 2.19.0
+HEARTHLIGHT 2.20.0
 An interface theme for Starfield 1.16.244 (English): walnut, brass,
 leather and lamplight, after old libraries and modern mountain lodges.
 
@@ -44,6 +44,11 @@ Two mods can't both supply the same menu:
   Hearthlight wins    the menu has this look, without the other mod's
                       additions
   The other mod wins  the menu has its additions, without this look
+
+ENHANCED DIALOGUE INTERFACE
+The patch for this mod is only a file with Hearthlight's colours, which the
+mod reads by itself. Its conversation menu isn't included, so let the mod
+win over Hearthlight. Your own "My Edits" file wins over these colours.
 
 INVENTORY CATEGORIES
 The categories of the inventory, containers and trade have rendered icons
@@ -104,6 +109,9 @@ CREDITS - PATCHES
   Enhanced Subtitles, by Seb263
       nexusmods.com/starfield/mods/1914
       The patch loads that mod's subtitles and contains nothing of it.
+  Enhanced Dialogue Interface, by Seb263
+      nexusmods.com/starfield/mods/871
+      The patch is a settings file of our own and contains nothing of it.
 
 CREDITS - SHADERS AND PLUGIN
   Luma, by Ersh, Pumbo, Nukem, Lilium and ShortFuse (GPL-3.0)
