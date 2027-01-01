@@ -77,7 +77,7 @@ def main(W,have):
         if f:want.update({k:f for k in P.T[f]})
         look=picks['HUD','Look of the HUD'][0]
         for g,part in HUD.items():
-            m=picks.get(('HUD',g) if part else ('Extras',g),['Vanilla']);m=m[0] if part else MK if MK in m else ''
+            m=picks.get(('HUD',g) if part else ('Extras',g),['Vanilla']);m=(opt['HUD',g,m[0]].flag[1] if m[0]!='Vanilla' else 'Vanilla') if part else MK if MK in m else ''
             if m and not(look=='Wood and brass' and m=='Vanilla'):f='HUD look/%s/%s'%(look,part if m=='Vanilla' else m);want.update({k:f for k in P.T[f]})
         assert all(r[k][0]==want.get(k,'Core') for k in r) and not set(want)-set(r),'not what was picked'
         return r

@@ -18,6 +18,10 @@ The HUD in its other look, minimalistic:
 
 ![The minimalistic HUD with an open container](docs/hud-minimalistic.jpg)
 
+Horizon UI's HUD in Hearthlight's look:
+
+![Horizon UI's cards in leather and brass](docs/horizon-ui.jpg)
+
 Compact rows:
 
 ![Mission log and crew list with compact rows](docs/compact-rows.jpg)
@@ -43,7 +47,7 @@ These are renders of the mod's files with sample data, not screenshots.
 |---|---|
 | Menus and HUD, with Franklin Gothic or Libre Franklin as the lettering | nothing else |
 | Rendered icons in the favorites menu for food, medicine, grenades, mines and clothes, by the rules of StarUI Injector (without it, one icon for each kind) | [StarUI Injector SF](https://github.com/drvictorvs/StarUIInjector-SF) 0.24.0 or later |
-| Minimalistic HUD: dark see-through grounds, thin brass lines and slim bars in place of wood, leather and glass. For the container list, item card, watch, health panel, notices, hiding and the enemy's health, and for the versions of StarUI HUD, Suit Protection Meter, Enhanced Subtitles and ChronoMark MK II. The cockpit, the favorites menu and the key caps keep the other look | nothing else |
+| Minimalistic HUD: dark see-through grounds, thin brass lines and slim bars in place of wood, leather and glass. For the container list, item card, watch, health panel, notices, hiding and the enemy's health, and for the versions of StarUI HUD, Horizon UI, Suit Protection Meter, Enhanced Subtitles and ChronoMark MK II. The cockpit, the favorites menu and the key caps keep the other look | nothing else |
 | Compact rows: 14 missions or 11 crew members on one screen, instead of 10 or 6 | nothing else |
 | Dark pages: light ink on dark leather for the research laboratory, mission boards, terminals and kiosks, data slates and the character creator. Light paper is the other choice | nothing else |
 | Sentence case text: the game's text and the labels of its menus with fewer capitals, in English, German, Spanish, French, Italian, Polish and Brazilian Portuguese | nothing else |
@@ -52,7 +56,7 @@ These are renders of the mod's files with sample data, not screenshots.
 | Hearthlight FX: lamplight that follows the mouse, blur behind the menus | [SFSE](https://www.nexusmods.com/starfield/mods/106), [Address Library](https://www.nexusmods.com/starfield/mods/3256), [OSF UI](https://www.nexusmods.com/starfield/mods/17711) 2.x |
 | Warm tone shaders | [Luma](https://www.nexusmods.com/starfield/mods/4821) build ebe4a52, Starfield Shader Injector |
 | Theme for Liftoff | [Liftoff](https://github.com/drvictorvs/Liftoff-SF) 1.2.0 or later |
-| Menus that only one mod has: [OSF Settings](https://www.nexusmods.com/starfield/mods/18326), [ChronoMark MK II](https://www.nexusmods.com/starfield/mods/18954) and [Transporter](https://github.com/drvictorvs/Transporter-SF) | the mod in question |
+| Menus that only one mod has: [OSF Settings](https://www.nexusmods.com/starfield/mods/18326), [ChronoMark MK II](https://www.nexusmods.com/starfield/mods/18954), the scope card of [Horizon UI](https://www.nexusmods.com/starfield/mods/18726) and [Transporter](https://github.com/drvictorvs/Transporter-SF) | the mod in question |
 
 ## Mods with menus of their own
 
@@ -63,25 +67,28 @@ The installer asks once for each menu. Vanilla is the game's own menu in Hearthl
 | Inventory, containers and trade | [StarUI Inventory](https://www.nexusmods.com/starfield/mods/773) |
 | Workbenches | [StarUI Workbench](https://www.nexusmods.com/starfield/mods/4966) |
 | Outpost building and ship decoration | [StarUI Outpost](https://www.nexusmods.com/starfield/mods/5766) |
-| Ship builder | [StarUI Ship Builder](https://www.nexusmods.com/starfield/mods/6402) |
+| Ship builder | [Horizon Ship Builder](https://www.nexusmods.com/starfield/mods/19372), [StarUI Ship Builder](https://www.nexusmods.com/starfield/mods/6402) |
 | Ship page | [Spacefaring Economy](https://www.nexusmods.com/starfield/mods/12022) |
 | Skills | [Fields of Expertise](https://www.nexusmods.com/starfield/mods/18819), [Skill Menu UI Overhaul](https://www.nexusmods.com/starfield/mods/18393) |
 | Powers | [Aetherium - Schools of Power](https://www.nexusmods.com/starfield/mods/18063) |
 | Mission log | [Compact Mission Menu](https://www.nexusmods.com/starfield/mods/682), compact rows |
 | Crew list | [Compact Crew Menu](https://www.nexusmods.com/starfield/mods/3014), compact rows |
 | Character creator | [CharGenMenu](https://www.nexusmods.com/starfield/mods/6850) |
-| Container list, item card and messages | [StarUI HUD](https://www.nexusmods.com/starfield/mods/3444) |
+| Container list, item card and messages | [Horizon UI](https://www.nexusmods.com/starfield/mods/18726) (its whole HUD and the F11 window), [StarUI HUD](https://www.nexusmods.com/starfield/mods/3444) |
 | Watch and health | [Suit Protection Meter](https://www.nexusmods.com/starfield/mods/17863) |
-| Subtitles | [Enhanced Subtitles](https://www.nexusmods.com/starfield/mods/1914) |
-| Favorites | [Faster Favorites Menu](https://www.nexusmods.com/starfield/mods/1581) |
+| Subtitles | [Horizon UI](https://www.nexusmods.com/starfield/mods/18726), [Enhanced Subtitles](https://www.nexusmods.com/starfield/mods/1914) |
+| Favorites | [Horizon UI](https://www.nexusmods.com/starfield/mods/18726), [Faster Favorites Menu](https://www.nexusmods.com/starfield/mods/1581) |
+| Hand scanner | [Horizon UI](https://www.nexusmods.com/starfield/mods/18726), together with its HUD |
 | Cockpit | [Ship HUD Tweaks](https://www.nexusmods.com/starfield/mods/5518) |
 | Grav jump gauge | [Grav Jump Component UI Overhaul](https://www.nexusmods.com/starfield/mods/15154) |
-| Conversations | [Enhanced Dialogue Interface](https://www.nexusmods.com/starfield/mods/871), [Better Dialogue Controls](https://www.nexusmods.com/starfield/mods/1223) |
+| Conversations | [Horizon UI](https://www.nexusmods.com/starfield/mods/18726), [Enhanced Dialogue Interface](https://www.nexusmods.com/starfield/mods/871), [Better Dialogue Controls](https://www.nexusmods.com/starfield/mods/1223) |
 | Dialogue by radio | [Better Dialogue Controls](https://www.nexusmods.com/starfield/mods/1223) |
 | Star map | [Immersive Play - Planet Descriptions](https://www.nexusmods.com/starfield/mods/18091) |
 | Loading screen | [Transit Report](https://www.nexusmods.com/starfield/mods/18687) |
 
 The installer preselects the mods it finds. In Mod Organizer 2 that needs the setting `use_any_file` of its Fomod Installer, under Settings > Plugins. Without it, and in Vortex, an installer sees only esm, esp and esl files, and a page says so. For a mod that isn't here and brings a menu of its own, pick Vanilla and let that mod win.
+
+The Horizon menus are made from Horizon UI 0.44.4 and Horizon Ship Builder 0.2.0.0. Its F11 settings keep working. After an update of Horizon, pick Vanilla and let Horizon win until there is a new version here.
 
 ## What is where
 
@@ -104,6 +111,7 @@ The installer preselects the mods it finds. In Mod Organizer 2 that needs the se
 | `transit-report/` | Scripts and pictures of the Transit Report patch, and what changed from the original |
 | `skill-menu-ui-overhaul/` | The patch for that mod, which draws its menu by script: `as3/` is a class of our own that lays painted pieces into its sprites, `script.py` adds the calls to its methods, `pieces.py` makes the pieces and adds them with the class. It also handles Fields of Expertise, which is built on that menu and adds pages of its own |
 | `enhanced-dialogue-interface/` | For that mod: `settings.py` writes Hearthlight's colors as the preset file that the mod reads. `rows.py` and `as3/` lay painted plates behind the lines, which the mod draws by script |
+| `horizon-ui/` | For Horizon UI and its ship builder, which draw everything by script. `as3/HearthlightInk.as` is a pen that takes the place of a sprite's `graphics`: it lays painted pieces under cards, windows and rows, and turns bars into brass tubes with glass over the liquid. `hudmenu.py`, `cards.py` and `shipbuilder.py` hand it to their drawing functions and change nothing else in their scripts, `look.py` makes the pieces and the colours, `settings.py` lets them start with the game's lettering. `build.sh` runs it all on your own copy of the mod |
 | `liftoff-theme/` | The theme for Liftoff, ready to use |
 | `menus/widecreator.py`, `menus/wide/` | The wide layouts. The first does the character creator: the parts of its page go on beyond the stage as mirrored copies, and a class of ours tells the game where the character stands. It works on the game's menu and on CharGenMenu's |
 | `installer/` | Writes and tests the FOMOD installer. The tables in `fomod.py` list every choice, the files it brings and what preselects it |
@@ -187,7 +195,7 @@ The test needs `lxml` and `pyfomod`. It goes through every pair of choices and 3
 - [Transit Report](https://github.com/JerKnuts/Transit-Report) by JerKnuts (GPL-3.0-or-later)
 - [OSF Settings and OSF UI](https://github.com/ozooma10) by ozooma10 (GPL-3.0)
 - Spacefaring Economy by rbt - S1NDERION (CC BY-SA 4.0)
-- With permission: StarUI by m8r98a4f2; Compact Mission Menu (with a change by Unreleasedd), Compact Crew Menu, Faster Favorites Menu and Ship HUD Tweaks by Stentorious; [Skill Menu UI Overhaul](https://www.nexusmods.com/starfield/mods/18393) by LX6R; Fields of Expertise by moron30; Aetherium by Kilonova24; Better Dialogue Controls by Jonathan Feenstra; Planet Descriptions by fabs1; CharGenMenu by Expired6978; ChronoMark MK II by Wekon01; Suit Protection Meter by Fyntastic; Grav Jump Component UI Overhaul by PeterMaster; the icon characters of [IconSortingTags](https://www.nexusmods.com/starfield/mods/312); Franklin Gothic
+- With permission: StarUI by m8r98a4f2; Compact Mission Menu (with a change by Unreleasedd), Compact Crew Menu, Faster Favorites Menu and Ship HUD Tweaks by Stentorious; [Skill Menu UI Overhaul](https://www.nexusmods.com/starfield/mods/18393) by LX6R; Fields of Expertise by moron30; Aetherium by Kilonova24; Better Dialogue Controls by Jonathan Feenstra; [Horizon UI](https://github.com/moragar360/HorizonUI-Starfield) and Horizon Ship Builder by moragar; Planet Descriptions by fabs1; CharGenMenu by Expired6978; ChronoMark MK II by Wekon01; Suit Protection Meter by Fyntastic; Grav Jump Component UI Overhaul by PeterMaster; the icon characters of [IconSortingTags](https://www.nexusmods.com/starfield/mods/312); Franklin Gothic
 - [Enhanced Subtitles](https://www.nexusmods.com/starfield/mods/1914) by Seb263. The patch contains nothing of it
 - [Enhanced Dialogue Interface](https://www.nexusmods.com/starfield/mods/871) by Seb263. Only the look was changed
 - [Luma](https://github.com/EndlesslyFlowering/Starfield-Luma) by Ersh, Pumbo, Nukem, Lilium and ShortFuse, and [CommonLibSF](https://github.com/libxse/commonlibsf) (GPL-3.0 with exceptions). The plugin interface of [SFSE](https://github.com/ianpatt/sfse), by Ian Patterson (MIT)

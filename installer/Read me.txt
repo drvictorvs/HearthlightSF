@@ -1,4 +1,4 @@
-HEARTHLIGHT 2.22.0
+HEARTHLIGHT 2.23.0
 An interface theme for Starfield 1.16.244: walnut, brass, leather and
 lamplight, after old libraries and modern mountain lodges.
 
@@ -30,8 +30,26 @@ Wood and brass, like the menus, or minimalistic: dark see-through grounds,
 thin brass lines and slim bars, with everything in the same place.
   Goes for the container list, item card, watch, health panel, notices,
     hiding, the enemy's health and ChronoMark MK II's messages, whether they
-    are the game's own or a mod's
-  Keep wood and brass: favorites, cockpit, grav jump gauge, key caps
+    are the game's own or a mod's. Also for Horizon UI's cards, F11 window
+    and subtitles
+  Keep wood and brass: favorites, conversations, cockpit, grav jump gauge,
+    key caps
+
+HORIZON UI
+The choices named "Horizon UI" are that mod's own menus in Hearthlight's
+look, made from version 0.44.4. "Horizon Ship Builder" is made from 0.2.0.0.
+After an update of either mod, pick "Vanilla" and let Horizon win over
+Hearthlight until there is a new version here.
+  Pick "Horizon UI" for the container list, item card and messages to get
+  its HUD and the F11 window. The hand scanner needs that HUD: its cards are
+  drawn there. The other parts go with any choice. Each part needs the same
+  part of Horizon's installer.
+  The settings in F11 keep working, with two differences. Cyan and slate,
+  the first of its colors, are called brass and leather here. It starts with
+  the game's lettering, and Exo 2 and the others are under Appearance >
+  Typography.
+  Health and oxygen have the cream of Hearthlight's own bars. They still
+  turn amber and red when they run low.
 
 LOAD ORDER
 Let Hearthlight win over all other interface mods, also over those whose
@@ -42,9 +60,9 @@ To change a choice later, install the archive again.
 
 WHAT IS PRESELECTED
 The version of the mods you have. Where you have none, it is "Vanilla".
-Where you have two mods for one menu, these win: Fields of Expertise over
-Skill Menu UI Overhaul, Enhanced Dialogue Interface over Better Dialogue
-Controls.
+Where you have two mods for one menu, these win: Horizon UI over all others,
+Fields of Expertise over Skill Menu UI Overhaul, Enhanced Dialogue Interface
+over Better Dialogue Controls.
   In Mod Organizer 2, open Settings > Plugins > Fomod Installer and set
   use_any_file to true, once. Before that, it shows installers only esm,
   esp and esl files, so most mods can't be recognized. Vortex has no such
@@ -133,6 +151,9 @@ license or a note says otherwise.
       nexusmods.com/starfield/mods/18091
   CharGenMenu, by Expired6978
       nexusmods.com/starfield/mods/6850
+  Horizon UI and Horizon Ship Builder, by moragar
+      nexusmods.com/starfield/mods/18726, 19372
+      github.com/moragar360/HorizonUI-Starfield
   ChronoMark MK II, by Wekon01
       nexusmods.com/starfield/mods/18954
   Enhanced Dialogue Interface, by Seb263

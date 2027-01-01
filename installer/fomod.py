@@ -12,7 +12,7 @@ How the pages are made:
 - What is ticked when a page opens: see seen() below."""
 import os,sys,shutil,subprocess,zlib
 from xml.sax.saxutils import escape as X,quoteattr as Q
-V='2.22.0';HERE=os.path.dirname(os.path.abspath(__file__))+'/';ART=HERE+'pictures/';PARTS='/work/parts/'
+V='2.23.0';HERE=os.path.dirname(os.path.abspath(__file__))+'/';ART=HERE+'pictures/';PARTS='/work/parts/'
 L=lambda *n:[x+s for x in n for s in('','_lrg')]
 swf=lambda *n:['Interface/%s.swf'%x for x in n];gfx=lambda *n:['Interface/%s.gfx'%x for x in n]
 P='SFSE\\Plugins\\';I='Interface\\';D='Docs\\Hearthlight\\'
@@ -28,6 +28,9 @@ class Mod:
     def __init__(s,key,name,by,nexus,files,see='',loose=(),missing=(),lic='',made='',note='',needs=''):
         s.key,s.name,s.by,s.nexus,s.files,s.see,s.loose,s.missing,s.lic,s.made,s.note,s.needs=key,name,by,nexus,files,see,loose,missing,lic,made,note,needs or '%s by %s'%(name,by);assert see or loose,key
 M8='m8r98a4f2';ST='Stentorious'
+def hz(key,name,files,part,made='0.44.4',note=''):
+    """Horizon UI comes in parts that its installer lets one leave out, each with a marker file"""
+    return Mod(key,name,'moragar',18726,files,I+'HorizonUI\\modules\\%s.marker'%part[0] if part else P+'HorizonUI.dll',made=made,note=note,lic='HZ',needs='Horizon UI by moragar%s'%(', with its part "%s"'%part[1] if part else ''))
 MODS={m.key:m for m in(
  Mod('StarUI Inventory','StarUI Inventory',M8,773,swf(*L('inventorymenu','containermenu','bartermenu'))+['Interface/StarUI Inventory.ini','Interface/translation/starui_inventory_en.txt'],I+'StarUI Inventory (default).ini'),
  Mod('StarUI Workbench','StarUI Workbench',M8,4966,swf(*L('armorcraftingmenu','drugscraftingmenu','foodcraftingmenu','industrialcraftingmenu','weaponscraftingmenu'))+['Interface/StarUI Workbench.ini','Interface/translation/starui_workbench_en.txt'],I+'StarUI Workbench (default).ini'),
@@ -53,6 +56,13 @@ MODS={m.key:m for m in(
  Mod('OSF Settings','OSF Settings','ozooma10',18326,swf(*L('osfsettingsmenu')),P+'OSFSettings.dll',lic='GPL'),
  Mod('Transporter','Transporter','drvictorvs',0,swf(*L('transportercomponent','transportercountdown','transporter_sf_countdown')),P+'Transporter_SF.dll',lic='MINE'),
  Mod('ChronoMark MK II','ChronoMark MK II','Wekon01',18954,swf(*L('commsrelaydevice')),'CommsRelay.esm'),
+ hz('Horizon UI','Horizon UI',gfx(*L('hudmenu','hudrolloveractivationwidget'))+['Interface/HorizonUI/HorizonUI.default.ini'],(),note='HorizonUI.default.ini is the mod\'s own but for one line: FontFace=0, the game\'s\nlettering. What you set in F11 is in HorizonUI.user.ini and wins over it.\n\nhudrolloveractivationwidget is not from Horizon UI. It is the game\'s list of a\ncontainer, which shows if you turn off Horizon\'s cards for it.'),
+ hz('Horizon UI subtitles','Horizon UI',gfx(*L('hudmessagesmenu')),('comms','Comms (Subtitles)')),
+ hz('Horizon UI quick menu','Horizon UI',swf(*L('favoritesmenu')),('quickmenu','Quick Menu (Favorites)')),
+ hz('Horizon UI conversations','Horizon UI',swf(*L('dialoguemenu')),('comms_dialogue','Comms Dialogue')),
+ hz('Horizon UI scanner','Horizon UI',swf(*L('monoclemenu')),('scanner','Scanner')),
+ hz('Horizon UI scope','Horizon UI, scope',swf(*L('scopemenu')),('scope','Scope (hold-breath chip)')),
+ Mod('Horizon Ship Builder','Horizon Ship Builder','moragar',19372,swf(*L('spaceshipeditormenu'))+['Interface/HorizonUI/shipbuilder/HorizonShipBuilder.default.ini'],P+'HorizonShipBuilder.dll',made='0.2.0.0',lic='HZ',note='HorizonShipBuilder.default.ini is the mod\'s own but for one line: Font=Game, the\ngame\'s lettering. What you set in its window is in HorizonShipBuilder.user.ini and\nwins over it.'),
 )}
 EDGE='Ultrawide: the contents spread to the edges of the screen.'
 MIDDLE='Ultrawide: the frame and the background reach the edges of the screen, and the contents stay in the middle.'
@@ -76,13 +86,15 @@ def one(name,wide,vanilla,*mods,pic='',flag=()):
 BDC=lambda *n:swf(*L(*n))
 LOOK=('Look of the HUD','SelectExactlyOne',[
  Opt('Wood and brass','The HUD in walnut, leather and brass, like the menus.\n\nThis goes for the container list, the item card, the watch, the health panel, the subtitles\' notices, hiding and the enemy\'s health, in the version you pick below.\n\n'+GAME,pic='hud',default=True,flag=('HUD','Wood')),
- Opt('Minimalistic','The same HUD without wood, leather and glass: dark see-through grounds, thin brass lines and slim bars. Everything stays in its place, with its icons and colors.\n\nThis goes for the container list, the item card, the watch, the health panel, the notices, hiding and the enemy\'s health, in the version you pick below, vanilla or a mod\'s. Also for the messages of ChronoMark MK II.\n\nThe favorites menu, the cockpit, the grav jump gauge, the menus and the key caps keep wood and brass.\n\n'+GAME,'HUD look/Minimalistic/Minimalistic choice','hudminimal',marks=(choice('Minimalistic HUD'),),flag=('HUD','Minimalistic'))])
+ Opt('Minimalistic','The same HUD without wood, leather and glass: dark see-through grounds, thin brass lines and slim bars. Everything stays in its place, with its icons and colors.\n\nThis goes for the container list, the item card, the watch, the health panel, the notices, hiding and the enemy\'s health, in the version you pick below, vanilla or a mod\'s. Also for the messages of ChronoMark MK II, and for Horizon UI\'s cards, its F11 window and its subtitles.\n\nThe favorites menu, conversations, the cockpit, the grav jump gauge, the menus and the key caps keep wood and brass, whichever mod they are from.\n\n'+GAME,'HUD look/Minimalistic/Minimalistic choice','hudminimal',marks=(choice('Minimalistic HUD'),),flag=('HUD','Minimalistic'))])
 MENUS=[
  ('Items, building and ships',[
   one('Inventory, containers and trade',EDGE,'The game\'s own inventory in Hearthlight\'s look.',('StarUI Inventory','StarUI Inventory in Hearthlight\'s look. Brings its own StarUI Inventory.ini.'),pic='inventory'),
   one('Workbenches',MIDDLE,'The game\'s own five workbenches in Hearthlight\'s look.',('StarUI Workbench','StarUI Workbench in Hearthlight\'s look. Brings its own StarUI Workbench.ini.')),
   one('Outpost building and ship decoration',GAME,'The game\'s own building menu in Hearthlight\'s look.',('StarUI Outpost','StarUI Outpost in Hearthlight\'s look. Brings its own StarUI Outpost.ini.')),
-  one('Ship builder',GAME,'The game\'s own ship builder in Hearthlight\'s look.',('StarUI Ship Builder','StarUI Ship Builder in Hearthlight\'s look. Brings its own StarUI Ship Builder.ini.')),
+  one('Ship builder',GAME,'The game\'s own ship builder in Hearthlight\'s look.',
+   ('Horizon Ship Builder','Horizon\'s ship builder in Hearthlight\'s look: parts list, power, statistics, colors, and its settings, which all keep working. It starts with the game\'s lettering.','horizonship'),
+   ('StarUI Ship Builder','StarUI Ship Builder in Hearthlight\'s look. Brings its own StarUI Ship Builder.ini.')),
   one('Ship page',GAME,'The game\'s own ship page in Hearthlight\'s look.',('Spacefaring Economy','The ship page with the mod\'s trade figures, in Hearthlight\'s look.','economy'),pic='ship')]),
  ('Character and missions',[
   one('Skills',MIDDLE,'The game\'s own skill menu in Hearthlight\'s look.',
@@ -99,14 +111,22 @@ MENUS=[
    ('CharGenMenu','CharGenMenu in Hearthlight\'s look, on light paper or dark leather as you picked on the first page.','','',()),flag=('Creator',))]),
  ('HUD',[
   LOOK,
-  one('Container list, item card and messages',GAME,'The game\'s own HUD in Hearthlight\'s look.',('StarUI HUD','StarUI HUD in Hearthlight\'s look. Brings its own StarUI HUD.ini.','hud'),pic='hudgame',flag=('List',)),
+  one('Container list, item card and messages',GAME,'The game\'s own HUD in Hearthlight\'s look.',
+   ('Horizon UI','Horizon\'s whole HUD and its F11 window, in the look that you picked above. Its bars have Hearthlight\'s brass, glass and liquid.\n\nEverything in F11 keeps working, also other colors and fonts. It starts with the game\'s lettering. Horizon\'s cards take the place of the watch and the health panel, so the choice below only shows if you turn on the game\'s watch in F11.','horizon'),
+   ('StarUI HUD','StarUI HUD in Hearthlight\'s look. Brings its own StarUI HUD.ini.','hud'),pic='hudgame',flag=('List',)),
   one('Watch and health',GAME,'The game\'s own watch and health panel in Hearthlight\'s look.',('Suit Protection Meter','Its watch and health panel in Hearthlight\'s look, for normal text. With large text, the vanilla one is shown, because the mod has none.'),pic='hudgame',flag=('Watch',)),
-  one('Subtitles',GAME,'The game\'s own subtitles and notices in Hearthlight\'s look.',('Enhanced Subtitles','The mod\'s subtitles, with Hearthlight\'s messages and quest notices around them. Brings its own Enhanced Subtitles - My Edits.ini for the colors of the text.'),flag=('Messages',)),
-  one('Favorites',GAME,'The game\'s own favorites menu in Hearthlight\'s look.',('Faster Favorites Menu','Its favorites menu in Hearthlight\'s look.')),
+  one('Subtitles',GAME,'The game\'s own subtitles and notices in Hearthlight\'s look.',
+   ('Horizon UI subtitles','Horizon\'s subtitles, messages and reactions, in the look that you picked above.','horizontalk'),
+   ('Enhanced Subtitles','The mod\'s subtitles, with Hearthlight\'s messages and quest notices around them. Brings its own Enhanced Subtitles - My Edits.ini for the colors of the text.'),flag=('Messages',)),
+  one('Favorites',GAME,'The game\'s own favorites menu in Hearthlight\'s look.',
+   ('Horizon UI quick menu','Horizon\'s quick menu in Hearthlight\'s look.','horizonfav'),
+   ('Faster Favorites Menu','Its favorites menu in Hearthlight\'s look.')),
+  one('Hand scanner',GAME,'The game\'s own hand scanner in Hearthlight\'s look.',('Horizon UI scanner','Horizon\'s hand scanner in Hearthlight\'s look. Its cards are drawn by Horizon\'s HUD, so pick Horizon UI for the container list, item card and messages too.','horizonscan')),
   one('Cockpit',GAME,'The game\'s own cockpit HUD in Hearthlight\'s look.',('Ship HUD Tweaks','Its cockpit HUD in Hearthlight\'s look.')),
   one('Grav jump gauge',GAME,'The game\'s own grav jump gauge in Hearthlight\'s look.',('Grav Jump UI Overhaul','Its grav jump gauge in Hearthlight\'s look.'))]),
  ('Dialogue and travel',[
   one('Conversations',GAME,'The game\'s own conversation menu in Hearthlight\'s look.',
+   ('Horizon UI conversations','Horizon\'s conversation menu and persuasion in Hearthlight\'s look.','horizontalk'),
    ('Enhanced Dialogue Interface','Its conversation menu and persuasion, with painted plates behind the lines.'),
    ('Better Dialogue Controls','Its conversation menu in Hearthlight\'s look. The dialogue by radio is the next choice.','','Patches/Better Dialogue Controls/Conversations',BDC('dialoguemenu'))),
   one('Dialogue by radio',GAME,'The game\'s own dialogue with other ships in Hearthlight\'s look.',
@@ -129,15 +149,17 @@ FIRST=('Look and screen',[ALWAYS_ON,
   Opt('As in the game','The game\'s own text and labels, or those of another mod.','Choices/Game text',marks=(choice('Game text'),))])])
 BLIND=('Your mods can\'t be seen',[('Please read this','SelectAll',[Opt('The next pages can\'t preselect your mods','Your mod manager doesn\'t tell this installer which files your mods have. So on the next pages most menus start at "Vanilla", even if you have a mod for them. Only mods with an esm are recognized. Pick the others yourself.\n\nMod Organizer 2 can change that, and you only need to do it once: close this installer, open Settings > Plugins > Fomod Installer, set use_any_file to true, and install Hearthlight again.\n\nVortex has no such setting.')])])
 LAST=('Extras',[('Menus that only these mods have','SelectAny',[extra('OSF Settings','Its page with cream lettering in place of white. The rest already takes this look from the game\'s settings menu.','osf'),
-  extra('Transporter','The menus of the Transporter mod.','transporter'),extra('ChronoMark MK II','Its calls and messages in Hearthlight\'s look.',flag=('ChronoMark','Yes'))]),
+  extra('Transporter','The menus of the Transporter mod.','transporter'),extra('ChronoMark MK II','Its calls and messages in Hearthlight\'s look.',flag=('ChronoMark','Yes')),
+  extra('Horizon UI scope','Horizon\'s little card that shows your breath in a scope, in Hearthlight\'s look. Made from version 0.44.4.')]),
  ('Light, shaders and themes','SelectAny',[Opt('Hearthlight FX','Lamplight follows the mouse across the menus, and the view behind them is blurred.\n\nNeeds SFSE, Address Library for SFSE and OSF UI 2.x.','Hearthlight FX','fx',marks=(P+'OSFUI.dll',)),
   Opt('Warm tone shaders','The grays the menus still draw by themselves take a warm tone, and 1080p menu videos get a frosted pane.\n\nNeeds Luma (build ebe4a52) and Starfield Shader Injector. Leave this out with any other build of Luma. The installer can\'t tell the build, so this is preselected only if it was your choice the last time.','Warm tone shaders','shaders',marks=('shadersfx\\ScaleformComposite\\ScaleformComposite_1FEAC_ps.bin',)),
   Opt('Theme for Liftoff','Liftoff\'s progress box, drawn to match the loading screen.\n\nNeeds Liftoff 1.2.0 or later.','Liftoff theme','liftoff',marks=(P+'Liftoff.dll',))])])
 STEPS=[FIRST,BLIND,*MENUS,LAST]
 # flags -> folder, for the menus that two choices decide. The second flag is that of the menu's own group
 BOTH=[((('Pages','Dark'),('Creator','Vanilla')),'Dark pages/Character creator'),((('Pages','Light'),('Creator','CharGenMenu')),'Patches/CharGenMenu/Light paper'),((('Pages','Dark'),('Creator','CharGenMenu')),'Patches/CharGenMenu/Dark leather')]
-for _flag,_part,_mod in(('List','Container list','StarUI HUD'),('Watch','Watch and health','Suit Protection Meter'),('Messages','Subtitles','Enhanced Subtitles')):
-    BOTH+=[((('HUD','Minimalistic'),(_flag,'Vanilla')),'HUD look/Minimalistic/'+_part),((('HUD','Wood'),(_flag,_mod)),'HUD look/Wood and brass/'+_mod),((('HUD','Minimalistic'),(_flag,_mod)),'HUD look/Minimalistic/'+_mod)]
+for _flag,_part,*_mods in(('List','Container list','Horizon UI','StarUI HUD'),('Watch','Watch and health','Suit Protection Meter'),('Messages','Subtitles','Horizon UI subtitles','Enhanced Subtitles')):
+    BOTH+=[((('HUD','Minimalistic'),(_flag,'Vanilla')),'HUD look/Minimalistic/'+_part)]
+    for _mod in _mods:BOTH+=[((('HUD','Wood'),(_flag,_mod)),'HUD look/Wood and brass/'+_mod),((('HUD','Minimalistic'),(_flag,_mod)),'HUD look/Minimalistic/'+_mod)]
 BOTH+=[((('HUD',a),('ChronoMark','Yes')),'HUD look/%s/ChronoMark MK II'%b) for a,b in(('Wood','Wood and brass'),('Minimalistic','Minimalistic'))]
 LANGUAGES=dict(en='English',de='German',es='Spanish',fr='French',it='Italian',ja='Japanese',pl='Polish',ptbr='Brazilian Portuguese',zhhans='Simplified Chinese')
 def languages(W):
@@ -164,6 +186,7 @@ def note(m,files=None):
         {'Transit Report':'Changed: the look, the layout of the loading screen and its scripts, and\nHearthlight\'s own badge. The original\'s artwork is not included.','OSF Settings':'Changed: the color of the lettering. Its scripts are as they were.'}[m.key],'The source of the changes is at github.com/drvictorvs/HearthlightSF.','The license is in Docs\\Hearthlight\\GPL-3.0.txt.',{'Transit Report':'github.com/JerKnuts/Transit-Report','OSF Settings':'github.com/ozooma10/osf-settings'}[m.key]]
     elif m.lic=='CC':t+=['','LICENSE','The files are under Creative Commons Attribution-ShareAlike 4.0, like the','original: creativecommons.org/licenses/by-sa/4.0','Changed: the look of the ship information menu.']
     elif m.lic=='OWN':t+=['','The two menu files are Hearthlight\'s own, made from the game\'s files. They load','the subtitles from the original mod and contain nothing of it.']
+    elif m.lic=='HZ':t+=['','Changed: only the look. Shared with the author\'s permission.','','Horizon UI\'s own scripts are under the GNU GPL 3.0, and so are the changes to them.','github.com/moragar360/HorizonUI-Starfield','The source of the changes is at github.com/drvictorvs/HearthlightSF, in horizon-ui.','The license is in Docs\\Hearthlight\\GPL-3.0.txt.']
     elif m.lic=='LOOK':t+=['','Changed: only the look.']
     elif m.lic!='MINE':t+=['','Changed: the look. Shared with the author\'s permission.']
     return '\n'.join(t)+'\n'

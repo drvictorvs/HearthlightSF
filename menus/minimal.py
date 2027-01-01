@@ -264,6 +264,16 @@ def parts(W):
                 if os.path.exists(a):os.makedirs(os.path.dirname(q),exist_ok=True);shutil.move(a,q)
                 a=q
             assert make(a,L+'Minimalistic/%s/Interface/'%n+f),f
+    horizon(W)
+def horizon(W):
+    """Horizon UI's HUD comes in both looks from horizon-ui/build.sh. The list of a container is the game's, for the case that Horizon's own is turned off: copies of Core's"""
+    import shutil;L=W+'/HUD look/'
+    for a,b in((W+'/Core','Wood and brass'),(L+'Minimalistic/Container list','Minimalistic')):
+        for f in('hudrolloveractivationwidget.gfx','hudrolloveractivationwidget_lrg.gfx'):
+            q=L+b+'/Horizon UI/Interface/'+f
+            if os.path.isdir(os.path.dirname(q)):
+                if os.path.lexists(q):os.remove(q)
+                shutil.copyfile(a+'/Interface/'+f,q)
 if __name__=='__main__':
     if sys.argv[1]=='parts':parts(sys.argv[2].rstrip('/'))
     else:
