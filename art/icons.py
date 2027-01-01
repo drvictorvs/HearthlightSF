@@ -446,9 +446,9 @@ def Arms():
 Weight=put((hoop(0,-18,9.4,6.6),'brass',dict(rad=3.3,h=.8)),(poly_([(-17,-9),(17,-9),(27,28),(-27,28)],1.6),'steel',dict(base=1.6,rad=8,h=.5)),(rr(-10.6,6,21.2,11.4,1.8),IVORY,dict(base=5.6,rim=1.6,rad=4,h=.4)),seed=170)
 Plating=put((poly_([(-30,-24),(30,-24),(30,24),(-30,24)],2.),'steel',dict(rad=4,h=.4)),(both(rr(-26.4,-20.6,25,19.4,1.4),rr(1.4,1.2,25,19.4,1.4)),IVORY,dict(base=2.4,rim=1.5,rad=6,h=.35)),(both(rr(1.4,-20.6,25,19.4,1.4),rr(-26.4,1.2,25,19.4,1.4)),AQUA,dict(base=2.4,rim=1.5,rad=6,h=.35)),seed=171)
 def Bar():
-    """a flat rectangular bar of metal with bevelled edges, a little arched so that the light runs across it. Rendered in grey; METAL has what it is dyed in"""
-    c=Cell(180);d=c.field(rr(-31,-6.6,62,13.2,.7));c.ground(d,.8);c.part(d,'steel',base=2,rad=1.2,h=.8,tint='c8c8c8',rough=.24,seam=False)
-    e=np.clip(d/2.1,0,1);z=3.4-.011*c.Y**2-.14*c.Y;on=d>0;c.z=np.where(on,1.2+blur(z.astype(np.float32),.35*RI)*np.sqrt(np.clip(1-(1-e)**2,0,1)),c.z).astype(np.float32);return c.end()
+    """a flat rectangular bar of metal, shaded like one that lies on its broad side and is seen from a little above: the lit top, an edge, and the darker front. Rendered in grey; METAL has what it is dyed in"""
+    c=Cell(180);d=c.field(rr(-31,-6.6,62,13.2,.5));c.ground(d,.8);c.part(d,'steel',base=2,rad=1.2,h=.8,tint='c8c8c8',rough=.24,seam=False)
+    y=c.Y;m=-1.9;e=np.clip(d/1.3,0,1);z=np.where(y<m,6.4-.62*(m-y),6.4-.17*(y-m));on=d>0;c.z=np.where(on,1.2+blur(z.astype(np.float32),.35*RI)*np.sqrt(np.clip(1-(1-e)**2,0,1)),c.z).astype(np.float32);c.col=np.where(on[...,None],np.clip(c.col*np.where(y<m-.1,1.3,1.)[...,None],0,1),c.col).astype(np.float32);return c.end()
 METAL=dict(Gold=('120700','7a4406','d8941e','ffd766','fff6cc'),GoldLit=('1c0c00','b06c10','ffc03c','fff0a4','ffffff'),Gain=('02100f','0c5a58','2cb4ac','8cf0e4','f0ffff'),Loss=('140202','6e0c0a','cc2a20','ff8a70','fff0e6'),Lead=('0a0a0a','24282a','474d50','7c8486','c0c6c8'))
 def dyed(out='/work/art/out/ic/ship/'):
     """the grey bar in every metal: what was dark, middling and bright in it takes the metal's own dark, middle and bright colour"""
