@@ -88,7 +88,7 @@ The installer asks once for each menu. Vanilla is the game's own menu in Hearthl
 
 The installer preselects the mods it finds. In Mod Organizer 2 that needs the setting `use_any_file` of its Fomod Installer, under Settings > Plugins. Without it, and in Vortex, an installer sees only esm, esp and esl files, and a page says so. For a mod that isn't here and brings a menu of its own, pick Vanilla and let that mod win.
 
-The Horizon menus are made from Horizon UI 0.44.4 and Horizon Ship Builder 0.2.0.0. The ship builder works with the [standalone mod](https://www.nexusmods.com/starfield/mods/19372) and with the one in Horizon UI's own installer; the standalone doesn't need the rest of Horizon UI. Its F11 settings keep working. After an update of Horizon, pick Vanilla and let Horizon win until there is a new version here.
+The Horizon menus are made from Horizon UI 0.44.4 and Horizon Ship Builder 0.2.0.0. The ship builder works with the [standalone mod](https://www.nexusmods.com/starfield/mods/19372) and with the one in Horizon UI's own installer; the standalone doesn't need the rest of Horizon UI. The settings in Horizon's F11 window keep working. After an update of Horizon, pick Vanilla and let Horizon win until there is a new version here.
 
 ## What is where
 
