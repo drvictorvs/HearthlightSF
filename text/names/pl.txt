@@ -1,0 +1,14 @@
+# words and phrases that the language's running text gets wrong or doesn't have; WRONG=right where more than the capitals changes; ~ is a fixed space
+Bethesda Game Studios
+% zbadania
+Pip-Boy
+elitarna załoga
+adresu e-mail
+Kolektywu Wolnych Gwiazd
+bak statku
+(M)
+SPNOVA
+GTAO
+PD: Nienawidzę
+Rozdział I
+Zebrane\r\nodczyty\r\nspektrometru

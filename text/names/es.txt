@@ -1,0 +1,10 @@
+# words and phrases that the language's running text gets wrong or doesn't have; WRONG=right where more than the capitals changes; ~ is a fixed space
+% de revisión
+(dan)=(DAÑ)
+Salida\r\ndel espectrómetro\r\nde masas
+FW: Te odio
+Bethesda Game Studios
+RadAway
+Junk Jet
+pt habilidad
+SCNOVA

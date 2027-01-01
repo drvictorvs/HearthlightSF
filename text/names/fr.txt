@@ -1,0 +1,16 @@
+# words and phrases that the language's running text gets wrong or doesn't have; WRONG=right where more than the capitals changes; ~ is a fixed space
+Bethesda Game Studios
+RadAway
+Junk Jet
+1er
+int - ext
+N/A
+nb mu
+pt compétence
+pts de comp
+SYCNOV
+>~J=>~j
+Production\r\nspectromètre\r\nde masse
+TR~: Je te hais
+Chapitre~I
+% analyse

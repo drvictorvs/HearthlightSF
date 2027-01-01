@@ -1,0 +1,15 @@
+# words and phrases that the language's running text gets wrong or doesn't have; WRONG=right where more than the capitals changes; ~ is a fixed space
+Bethesda Game Studios
+RadAway
+Junk Jet
+eye liner
+max
+pti abilità
+Dist eff
+UT (24 ore)
+note
+modalità cancella
+Massa\r\nspettrometro\r\noutput
+Capitolo I
+I: Ti odio
+% rilevamento

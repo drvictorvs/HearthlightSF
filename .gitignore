@@ -7,3 +7,7 @@ __pycache__/
 *.exe
 *.dll
 /menus/s1/art/*.z
+*.strings
+*.dlstrings
+*.ilstrings
+translate_*.txt

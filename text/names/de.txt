@@ -1,0 +1,54 @@
+# words and phrases that the language's running text gets wrong or doesn't have; WRONG=right where more than the capitals changes; ~ is a fixed space
+unsachgemässe=unsachgemäße
+zum Bearbeiten
+zum Scannen
+beim Beenden
+zum Stehlen
+zum Ablegen
+zum Kaufen
+zum Verkaufen
+zum Auftanken
+zum Aufzeichnen und Transferieren
+zum Ausrüsten
+zum Entfernen
+zum Hinzufügen
+zum Lernen
+zum Platzieren
+zum Registrieren
+zum Verbessern
+zum Verlassen
+automatisches Kochen
+Auto-Speichern
+Admin-Login
+Debug-Tools
+stimme zu
+Visite
+Add-Ons
+Forschungsvorhaben
+Achtung: Du
+FW: Ich
+"Gefällt mir"
+Bethesda Game Studios
+Creations
+Mod. abbrechen
+Raumschiff-Editor
+ausgewichen
+durchschalten
+Teint
+tiefes All
+Modifikator
+Isolierung
+Abbremsung
+(atem.)
+(Siedl.)
+Lippenstift-Akzente
+Spalte
+Spielstand
+physischer SCH
+(SCH)
+24 Std
+organ. Mat.
+RadAway
+O2-Wert
+benöt. Enr.
+BE~– KT07

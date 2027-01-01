@@ -1,0 +1,12 @@
+# words and phrases that the language's running text gets wrong or doesn't have; WRONG=right where more than the capitals changes; ~ is a fixed space
+Bethesda Game Studios
+RadAway
+pts
+pt habilidade
+Max
+Min
+Fav
+Resultado da\r\nespectrometria\r\nde massa
+abcdefghijklmnopqrstuvwxyz
+% de inspeção
+ENC: Eu te odeio
