@@ -411,6 +411,53 @@ def medallion(cov,seed=1):
     R_=max(core or 0,4.6);inner=[r[L==i].min() for i in range(1,n+1) if not(mid is not None and i==L[mid][0])];R_=min(R_,(min(inner) if inner else 9)-.8)
     if R_>2:c.part(R_-r,AQUA,base=4.2,rim=min(1.3,R_*.35),rad=6,h=.5,hot=1.25)
     return c.end()
+# ---- the ship menu: the signs of the overview card, and the power as bars of gold
+def letter(k):
+    """the letter of a reactor's class, drawn as strokes 7 units wide"""
+    W=7.4
+    if k=='A':return both(line([(-10.4,13.4),(0,-13.4),(10.4,13.4)],W),line([(-6,5),(6,5)],6.))
+    if k=='B':return lambda g:(g.set_line_width(W),g.set_line_join(1),*[(g.move_to(-8,a),g.line_to(x,a),g.curve_to(x+w,a,x+w,b,x,b),g.line_to(-8,b),g.close_path(),g.stroke()) for a,b,x,w in((-13,-.6,0,10),(-.6,13.2,1,12))])
+    if k=='C':return lambda g:(g.set_line_width(W),g.set_line_cap(1),g.new_sub_path(),g.arc(1.6,0,12.8,math.radians(46),math.radians(314)),g.stroke())
+    return line([(-12,13.2),(-12,-12.6),(0,5),(12,-12.6),(12,13.2)],6.8)
+def Class(k,t):
+    """a reactor looked at from its end: six clamps round a window, and the class in front of it"""
+    def f():
+        c=Cell(130+ord(k));r=np.hypot(c.X,c.Y);T=both(*[at(rr(-5.4,-35,10.8,12,1.8),0,0,60*i+30) for i in range(6)]);c.ground(np.maximum(c.field(T),31-r),1.5)
+        c.shape(T,'brass',base=1.,rad=3.4,h=.6);c.part(31-r,'brass',base=1.6,rad=4.4,h=.6);c.part(24.6-r,t,base=2.2,rim=1.5,rad=22,h=.28,hot=1.1);c.shape(letter(k),IVORY,base=7.4,rim=1.25,rad=3.,h=.55,hot=1.1);return c.end()
+    return f
+def Crew():
+    """three of a crew, the captain in front"""
+    c=Cell(140);B=lambda x,y,s:at(path(('m',-19,25),('c',-19,9,-12,3,-5,2.4),('l',5,2.4),('c',12,3,19,9,19,25)),x,y,0,s);H=lambda x,y,s:at(oval(0,-9.6,9.,10.6),x,y,0,s);P=((-19,-3,.86,MOSS),(19,-3,.86,GARNET),(0,4.4,1.06,AQUA))
+    c.ground(c.field(both(*[both(B(*p[:3]),H(*p[:3])) for p in P])),1.7)
+    for i,(x,y,s,t) in enumerate(P):
+        b=.9+(i==2)*2.6;c.shape(B(x,y,s),t,base=b,rim=1.9,rad=9,h=.45,seed=141+i,hot=1.08);c.shape(H(x,y,s),IVORY,base=b+2.2,rim=1.8,rad=8,h=.5,seed=144+i,hot=1.04)
+    return c.end()
+def Jump():
+    """from one world to the next in a leap"""
+    c=Cell(150);arc=lambda g:(g.set_line_width(5.6),g.set_line_cap(0),g.move_to(-20,2),g.curve_to(-15,-29,10,-32,18.6,-9.6),g.stroke());tip=poly_([(8.4,-11.4),(28,-15.4),(21.4,2.6)],.9);a=oval(-18.6,15,13.,13.);b=oval(19.4,18.4,9.6,9.6)
+    c.ground(c.field(both(arc,tip,a,b)),1.6);c.shape(arc,'brass',base=1.,rad=2.8,h=.8);c.shape(tip,GOLD,base=1.6,rim=1.6,rad=5,h=.55,hot=1.15);c.shape(a,AQUA,base=1.8,rim=2.1,rad=10,h=.55,seed=151,hot=1.2);c.shape(b,AMBER,base=1.8,rim=1.9,rad=8,h=.55,seed=152,hot=1.2);return c.end()
+def Arms():
+    """laser, ballistic, missile, in the order of the numbers beside them"""
+    c=Cell(160);S=('06262c','22b6c8','d4ffff');A=both(rr(-31,-4,16,33,2),poly_([(-31,-4),(-28,-12),(-18,-12),(-15,-4)],.6));lens=oval(-23,-17.6,6.6,9.4);case=rr(-8.4,0,16.8,29,1.6);slug=lambda g:(g.move_to(-7.4,2),g.curve_to(-7.2,-14,-4,-24,0,-29),g.curve_to(4,-24,7.2,-14,7.4,2),g.close_path(),g.fill())
+    fin=poly_([(13.4,17),(17,10),(29,10),(32.6,17),(32.6,29),(13.4,29)],.8);body=rr(16.4,-14,13.2,42,1.4);nose=lambda g:(g.move_to(16.4,-12),g.curve_to(16.6,-22,20,-27,23,-30),g.curve_to(26,-27,29.4,-22,29.6,-12),g.close_path(),g.fill())
+    c.ground(c.field(both(A,lens,case,slug,fin,body,nose)),1.6);c.shape(lens,S,base=.9,rim=1.4,rad=6,h=.6,hot=1.35);c.shape(A,'steel',base=1.8,rad=6,h=.55);c.shape(rr(-31,6,16,6,.5),S,base=4.6,rim=1.2,rad=3,h=.4,hot=1.3)
+    c.shape(slug,('4a1808','c8622e','ffc79a'),base=1.,rad=6,h=.7,vein=.15,hot=1.15);c.shape(case,'brass',base=1.5,rad=7,h=.7);c.shape(rr(-9.4,24.4,18.8,5.2,1.3),'brass',base=4.,rad=2.4,h=.8)
+    c.shape(fin,'brass',base=1.,rad=4,h=.5);c.shape(body,IVORY,base=2.2,rim=1.4,rad=6,h=.55);c.shape(nose,GARNET,base=2.4,rim=1.4,rad=6,h=.6,hot=1.2);c.shape(rr(16.4,2,13.2,5.4,.5),GARNET,base=4.8,rim=1.1,rad=3,h=.4,hot=1.15);return c.end()
+Weight=put((hoop(0,-18,9.4,6.6),'brass',dict(rad=3.3,h=.8)),(poly_([(-17,-9),(17,-9),(27,28),(-27,28)],1.6),'steel',dict(base=1.6,rad=8,h=.5)),(rr(-10.6,6,21.2,11.4,1.8),IVORY,dict(base=5.6,rim=1.6,rad=4,h=.4)),seed=170)
+Plating=put((poly_([(-30,-24),(30,-24),(30,24),(-30,24)],2.),'steel',dict(rad=4,h=.4)),(both(rr(-26.4,-20.6,25,19.4,1.4),rr(1.4,1.2,25,19.4,1.4)),IVORY,dict(base=2.4,rim=1.5,rad=6,h=.35)),(both(rr(1.4,-20.6,25,19.4,1.4),rr(-26.4,1.2,25,19.4,1.4)),AQUA,dict(base=2.4,rim=1.5,rad=6,h=.35)),seed=171)
+def Ingot():
+    """a bar of metal lying on its broad side, seen from a little above: the lit top and the sloping front. Rendered in grey; METAL has what it is dyed in"""
+    c=Cell(180);top=poly_([(-26.4,-2.6),(26.4,-2.6),(23.4,-8.4),(-23.4,-8.4)],.5);front=poly_([(-27,-2.6),(27,-2.6),(31,8.6),(-31,8.6)],.5);d=c.field(both(top,front));c.ground(d,.8);c.part(d,'steel',base=2,rad=1.2,h=.8,tint='c8c8c8',rough=.24,seam=False)
+    y=c.Y;e=np.clip(d/1.3,0,1);z=np.where(y<-2.4,6.4-.62*(-2.4-y),6.4-.17*(y+2.4));on=d>0;c.z=np.where(on,1.2+blur(z.astype(np.float32),.35*RI)*np.sqrt(np.clip(1-(1-e)**2,0,1)),c.z).astype(np.float32);c.col=np.where(on[...,None],np.clip(c.col*np.where(y<-2.6,1.3,1.)[...,None],0,1),c.col).astype(np.float32);return c.end()
+METAL=dict(Gold=('120700','7a4406','d8941e','ffd766','fff6cc'),GoldLit=('1c0c00','b06c10','ffc03c','fff0a4','ffffff'),Gain=('02100f','0c5a58','2cb4ac','8cf0e4','f0ffff'),Loss=('140202','6e0c0a','cc2a20','ff8a70','fff0e6'),Lead=('0a0a0a','24282a','474d50','7c8486','c0c6c8'))
+def dyed(out='/work/art/out/ic/ship/'):
+    """the grey bar in every metal: what was dark, middling and bright in it takes the metal's own dark, middle and bright colour"""
+    z=np.load(out+'Ingot.npz');im=z['im'];l=im[...,:3].astype(np.float32).mean(2);m=im[...,3]>200;lo,hi=np.percentile(l[m],(4,97));t=np.clip((l-lo)/(hi-lo),0,1)
+    for n,T in METAL.items():q=im.copy();q[...,:3]=np.dstack([np.interp(t,(0,.22,.5,.84,1),[int(h[i:i+2],16) for h in T]) for i in(0,2,4)]).round();np.savez_compressed(out+n+'.npz',im=q,box=z['box'])
+def Shelf():
+    """what a stack stands on"""
+    c=Cell(190);d=c.field(rr(-34,-2.3,68,4.6,1.2));c.ground(d,.8);c.part(d,'brass',base=1.,rad=2.3,h=.7);return c.end()
+SHIP=dict(ClassA=Class('A',MOSS),ClassB=Class('B',LAPIS),ClassC=Class('C',('3a0e00','b4500c','ffb468')),ClassM=Class('M',('4a0508','b81a20','ff8a6a')),Crew=Crew,Jump=Jump,Arms=Arms,Weight=Weight,Plating=Plating,Ingot=Ingot,Shelf=Shelf)
 # ---- rendering
 def sheets(jobs,samples=64,scale=3.,per=4,out='/work/art/out/ic/'):
     """jobs: [(name, function that returns a cell)]. One picture per name, scale px a unit, with its box in units"""
@@ -432,4 +479,5 @@ def contact(names,path,out='/work/art/out/ic/',cols=8,cell=240,bg=(64,50,38),z=1
 if __name__=='__main__':
     H={**HERO,**CARD,**SORTS};w=list(HERO) if sys.argv[1]=='all' else list(HORIZON) if sys.argv[1]=='horizon' else sys.argv[1].split(',');n=int(sys.argv[2]) if len(sys.argv)>2 else 64
     if w[0] in HORIZON:sheets([(k,HORIZON[k]) for k in w],n,out='/work/art/out/ic/horizon/');contact(w,'/work/tmp/icons.png','/work/art/out/ic/horizon/',cols=8,cell=200)
+    elif w[0] in SHIP or w[0]=='ship':w=list(SHIP) if w[0]=='ship' else w;sheets([(k,SHIP[k]) for k in w],n,out='/work/art/out/ic/ship/');dyed() if 'Ingot' in w else None;contact(w+list(METAL)*('Ingot' in w),'/work/tmp/icons.png','/work/art/out/ic/ship/',cols=5,cell=240,bg=(28,40,46))
     else:sheets([(k,H[k]) for k in w],n);contact(w,'/work/tmp/icons.png',cols=4)

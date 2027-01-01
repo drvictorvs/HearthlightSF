@@ -52,6 +52,7 @@ W=; for f in done/*.swf; do m=$(basename $f .swf); case ${m%_lrg} in datamenu|st
 if [ -n "$W" ]; then python3 widemenus.py done $W; fi        # the other menus: contents in the middle, a wide page around them
 if [ $# = 0 ]; then python3 widepage.py others done done; python3 widemenus.py dark researchmenu.swf researchmenu_lrg.swf; python3 widepage.py others dark dark done research; fi       # and their wide pages
 for d in done dark; do W=; for x in '' _lrg; do [ ! -f $d/chargenmenu$x.swf ] || W="$W chargenmenu$x.swf"; done; [ -z "$W" ] || python3 widecreator.py $d $W; done      # the character creator: its page goes on beyond the stage
+if [ -f done/spaceshipinfomenu.swf ]; then python3 shipmenu.py done; fi       # the ship menu's signs, and its power as bars of gold
 python3 drawcheck.py done                                   # "could crash" has to be 0
 if [ -f merged/missionmenu_lrg.swf ] && [ -f merged/shipcrewmenu_lrg.swf ]; then            # the lists with lower rows, in /work/core/compact
   python3 compact.py merged low; python3 resize.py low compact core; python3 crewlook.py compact; python3 room.py compact; python3 dress.py compact; python3 clear.py compact
