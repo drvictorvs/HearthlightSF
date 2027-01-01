@@ -244,10 +244,11 @@ def stored(W):
                 with open(p,'rb') as h:b=h.read(8);b+=h.read() if b[:3]==b'CWS' else b''
                 if b[:3]==b'CWS' and b[8:10]!=b'\x78\x01':write(p,b[:8]+zlib.compress(zlib.decompress(b[8:]),0))
 def pack(W,out):
-    # sorted by file name (qs), a menu and its patches lie side by side and share their pictures
+    # sorted by file name (qs), a menu and its patches lie side by side and share their pictures. The skill badges are in a .gfx too, too far from
+    # the .swf for that, so they go in by themselves. The archive has to stay under 500 MiB, the limit of where it is kept
     if os.path.exists(out):os.remove(out)
     z=lambda *a:subprocess.run(['7z','a','-t7z','-bd','-bso0',*a],cwd=W,check=True);rest=[x for x in sorted(os.listdir(W)) if x not in('fomod','Fireside video')]
-    z('-m0=lzma','-mx=5','-ms=on',out,'fomod');z('-m0=lzma','-mx=7','-mfb=96','-md=192m','-mqs=on','-ms=on','-mmt=2',out,*rest);z('-m0=copy',out,'Fireside video')
+    z('-m0=lzma','-mx=5','-ms=on',out,'fomod');z('-m0=lzma','-mx=5','-md=192m','-mqs=on','-ms=on','-mmt=2','-xr!skillpatches*',out,*rest);z('-m0=lzma','-mx=5','-ms=on',out,'-ir!Core/Interface/skillpatches*');z('-m0=copy',out,'Fireside video')
 OUT='/work/output/Hearthlight %s - Installer.7z'%V
 if __name__=='__main__':
     a=[x for x in sys.argv[1:] if x!='pack'];W=(a[0].rstrip('/') if a else PARTS.rstrip('/'))+'/';stored(W);docs(W);pages(W)
