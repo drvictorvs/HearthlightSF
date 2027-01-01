@@ -5,7 +5,7 @@ import sys,os,glob
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'out')+'/'
-GROUPS=('ic/kinds','ic','ic/signs','ic/ship','ic/horizon','ic/injector','ic/powers','mk')
+GROUPS=('ic/kinds','ic','ic/signs','ic/ship','ic/horizon','ic/injector','ic/powers','ic/factions','ic/badges','ic/skills','mk')
 def find(n):return sorted(glob.glob(glob.escape(OUT+n)+'/*.npz')) if os.path.isdir(OUT+n) else [OUT+n+'.npz']
 def picture(p,px):
     im=Image.fromarray(np.load(p)['im'],'RGBA') if p else None;k=px/max(im.size);w,h=(max(1,round(v*k)) for v in im.size)

@@ -1,4 +1,4 @@
-HEARTHLIGHT 2.25.2
+HEARTHLIGHT 2.26.0
 An interface theme for Starfield 1.16.244: walnut, brass, leather and
 lamplight, after old libraries and modern mountain lodges.
 
@@ -84,6 +84,15 @@ INVENTORY CATEGORIES
 The categories of the inventory, containers and trade have rendered icons
 too. The rarity of what is equipped shows in a row's letters and ground,
 not in its icon.
+
+SKILLS AND QUEST EMBLEMS
+Each skill has one picture for all its ranks. The badge shows the rank: a
+lighter ground and a brighter rim each time, a second line at rank 3 and a
+stone at rank 4. A skill you don't have is a casting of lead. The pictures
+show in every menu with the game's badges, also in Skill Menu UI Overhaul
+and Fields of Expertise. A skill that another mod adds shows its group's
+general picture. To see that mod's own pictures, let its skillpatches files
+win over Hearthlight's.
 
 FAVORITES MENU
 Weapons, powers and every kind of item have rendered icons. With StarUI

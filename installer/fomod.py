@@ -12,7 +12,7 @@ How the pages are made:
 - What is ticked when a page opens: see seen() below."""
 import os,sys,shutil,subprocess,zlib
 from xml.sax.saxutils import escape as X,quoteattr as Q
-V='2.25.2';HERE=os.path.dirname(os.path.abspath(__file__))+'/';ART=HERE+'pictures/';PARTS='/work/parts/'
+V='2.26.0';HERE=os.path.dirname(os.path.abspath(__file__))+'/';ART=HERE+'pictures/';PARTS='/work/parts/'
 L=lambda *n:[x+s for x in n for s in('','_lrg')]
 swf=lambda *n:['Interface/%s.swf'%x for x in n];gfx=lambda *n:['Interface/%s.gfx'%x for x in n]
 P='SFSE\\Plugins\\';I='Interface\\';D='Docs\\Hearthlight\\'
@@ -51,7 +51,7 @@ MODS={m.key:m for m in(
  Mod('Better Dialogue Controls','Better Dialogue Controls','Jonathan Feenstra',1223,swf(*L('dialoguemenu','shipdialoguemenu')),I+'Better Dialogue Controls.default.ini'),
  Mod('Enhanced Dialogue Interface','Enhanced Dialogue Interface','Seb263',871,['Interface/Enhanced Dialogue Interface - Preset.ini']+swf(*L('dialoguemenu')),I+'Enhanced Dialogue Interface.ini',made='2.0.1 for 120 frames per second',lic='LOOK',note='The mod reads the Preset.ini, which has Hearthlight\'s colors, after its own\nsettings. To change something, use your own\n"Enhanced Dialogue Interface - My Edits.ini", which wins over it.'),
  Mod('Planet Descriptions','Immersive Play - Planet Descriptions','fabs1',18091,swf('galaxystarmapmenu','planetinfocard','systeminfopanel'),loose=('galaxystarmapmenu.swf','planetinfocard.swf','systeminfopanel.swf'),note='The mod has no version for large text. With large text, the vanilla one is shown.'),
- Mod('Transit Report','Transit Report','JerKnuts',18687,swf('loadingmenu','fadermenu'),P+'LSCNativeBridge.dll',lic='GPL'),
+ Mod('Transit Report','Transit Report','JerKnuts',18687,swf('loadingmenu','fadermenu')+['Interface/TransitReport/Defaults/%s-coin.swf'%x for x in('constellation','crimson-fleet','freestar-collective','house-varuun','ryujin-industries','trackers-alliance','united-colonies')],P+'LSCNativeBridge.dll',lic='GPL'),
  Mod('Spacefaring Economy','Spacefaring Economy','rbt - S1NDERION',12022,swf(*L('spaceshipinfomenu')),'rbt_SpacefaringEconomy.esm',lic='CC'),
  Mod('OSF Settings','OSF Settings','ozooma10',18326,swf(*L('osfsettingsmenu')),P+'OSFSettings.dll',lic='GPL'),
  Mod('Transporter','Transporter','drvictorvs',0,swf(*L('transportercomponent','transportercountdown','transporter_sf_countdown')),P+'Transporter_SF.dll',lic='MINE'),
@@ -183,7 +183,7 @@ def note(m,files=None):
     if m.made:t+=['','Made from version %s.'%m.made]
     if m.note:t+=['',m.note]
     if m.lic=='GPL':t+=['','LICENSE','The files are under the GNU GPL 3.0 or later, like the original\'s code.' if m.key=='Transit Report' else 'The files are under the GNU GPL 3.0, like the original.',
-        {'Transit Report':'Changed: the look, the layout of the loading screen and its scripts, and\nHearthlight\'s own badge. The original\'s artwork is not included.','OSF Settings':'Changed: the color of the lettering. Its scripts are as they were.'}[m.key],'The source of the changes is at github.com/drvictorvs/HearthlightSF.','The license is in Docs\\Hearthlight\\GPL-3.0.txt.',{'Transit Report':'github.com/JerKnuts/Transit-Report','OSF Settings':'github.com/ozooma10/osf-settings'}[m.key]]
+        {'Transit Report':'Changed: the look, the layout of the loading screen and its scripts, and\nHearthlight\'s own badge and emblems of the factions (the seven coins). The\noriginal\'s artwork is not included.','OSF Settings':'Changed: the color of the lettering. Its scripts are as they were.'}[m.key],'The source of the changes is at github.com/drvictorvs/HearthlightSF.','The license is in Docs\\Hearthlight\\GPL-3.0.txt.',{'Transit Report':'github.com/JerKnuts/Transit-Report','OSF Settings':'github.com/ozooma10/osf-settings'}[m.key]]
     elif m.lic=='CC':t+=['','LICENSE','The files are under Creative Commons Attribution-ShareAlike 4.0, like the','original: creativecommons.org/licenses/by-sa/4.0','Changed: the look of the ship information menu.']
     elif m.lic=='OWN':t+=['','The two menu files are Hearthlight\'s own, made from the game\'s files. They load','the subtitles from the original mod and contain nothing of it.']
     elif m.lic=='HZ':t+=['','Changed: only the look. Shared with the author\'s permission.','','Horizon UI\'s own scripts are under the GNU GPL 3.0, and so are the changes to them.','github.com/moragar360/HorizonUI-Starfield','The source of the changes is at github.com/drvictorvs/HearthlightSF, in horizon-ui.','The license is in Docs\\Hearthlight\\GPL-3.0.txt.']
@@ -247,7 +247,7 @@ def pack(W,out):
     # sorted by file name (qs), a menu and its patches lie side by side and share their pictures
     if os.path.exists(out):os.remove(out)
     z=lambda *a:subprocess.run(['7z','a','-t7z','-bd','-bso0',*a],cwd=W,check=True);rest=[x for x in sorted(os.listdir(W)) if x not in('fomod','Fireside video')]
-    z('-m0=lzma','-mx=5','-ms=on',out,'fomod');z('-m0=lzma','-mx=5','-md=192m','-mqs=on','-ms=on','-mmt=2',out,*rest);z('-m0=copy',out,'Fireside video')
+    z('-m0=lzma','-mx=5','-ms=on',out,'fomod');z('-m0=lzma','-mx=7','-mfb=96','-md=192m','-mqs=on','-ms=on','-mmt=2',out,*rest);z('-m0=copy',out,'Fireside video')
 OUT='/work/output/Hearthlight %s - Installer.7z'%V
 if __name__=='__main__':
     a=[x for x in sys.argv[1:] if x!='pack'];W=(a[0].rstrip('/') if a else PARTS.rstrip('/'))+'/';stored(W);docs(W);pages(W)

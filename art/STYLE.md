@@ -50,6 +50,8 @@ Look on the sheet first. One concept has one picture in every menu. The folder i
 | Caution, error | `ic/signs/Required`, `ic/signs/Error` |
 | Oxygen | `ic/horizon/Tank`, not letters or lungs |
 | Crew | `ic/ship/Crew`; the ivory one in `ic/injector` is for item lists |
+| A skill | `ic/skills/<group>_<name>`, 82 of them, on a badge from `ic/badges/<group><rank>` |
+| A faction, missions, activities in the quest log | `ic/factions/<name>`, also for the loading screen of Transit Report (`menus/coins.py`) |
 | Food and drink items | `ic/food/Item<FormID>`, 277 of them, not on the sheet |
 
 `horizon-ui/signs.py` is the longest list of which picture stands for what, with sizes.
@@ -71,6 +73,8 @@ Look on the sheet first. One concept has one picture in every menu. The folder i
 6. Judge it beside its neighbours at its real size, then enlarged: `python3 art/catalogue.py out.png ic/horizon/Name ic/horizon/Heart ic/Cog px=24`. Try `ground=d9b67c` too if it can lie on a chosen row.
 7. Renew the sheet: `python3 art/catalogue.py docs/icons.jpg`.
 
+Skills and factions are in `art/skills.py`, with their own commands at the top. Their square is larger, 84 units: stay within 28 to the sides and 35 up and down. Hands, faces and animals, which plain outlines can't give, take their contours from the game's symbol (`art/trace.py`) and are then layered and modelled like the rest.
+
 Icons made from somebody's flat outline (weapons, powers, StarUI Injector's) come from `menus/icons.py`: `flat()` for signs, `casting()` for weapons, `medallion()` for powers. A new icon class in StarUI Injector stays flat until it has a picture there; the count in `menus/iconsin.py` has to follow.
 
 ## Put it into a menu
@@ -82,6 +86,7 @@ Icons made from somebody's flat outline (weapons, powers, StarUI Injector's) com
 | Inventory categories | `menus/sorticons.py` |
 | Afflictions and hazards | `menus/conditions.py` |
 | Ship screen | `menus/shipmenu.py` |
+| Skills and quest emblems, in every menu that shows them | `menus/skillicons.py` |
 | Horizon UI | `horizon-ui/signs.py` |
 | Small icons behind item names (font characters) | `menus/font/marks.py`, `boxes.py` |
 | HUD markers | `art/markers.py`, `menus/hl/markers3.py` |
@@ -102,6 +107,8 @@ Icons made from somebody's flat outline (weapons, powers, StarUI Injector's) com
 - Effect icons behind a name are no taller than a capital, sit in equal boxes with equal gaps, and never compete with the item's own icon.
 - HUD icons beside text that are one colour, such as the weapon on the health panel, take the colour and shadow of that text, not white.
 - **Ship screen:** power is plain flat rectangles with the colour, shading and material of gold, without frames or wires and not shaped like ingots. Added is aqua, removed garnet, unpowered lead, missing a dark hollow. The chosen system is brighter gold with a soft glow and a gold plate under its name. The bar is shaded as if lying and seen from a little above: a bright upper third, a thin line of light at the edge, and a darker front below it, not one smooth gradient. All are one grey `Bar`, dyed by `METAL` in `art/icons.py`. "Ship Overview" is a plain centred header like "Ship systems", with no strip behind it.
+- **Skills:** one picture for a skill, the same at every rank, with the idea of the game's symbol so that it is recognised. The badge has the group's shape (shield, coffin, oval, hexagon, tall hexagon) and colour (Combat garnet, Physical green, Science blue, Social gold, Technology violet), and it shows the rank: the ground gets lighter and the rim goes from bronze to gold, rank 3 has a second line, rank 4 a stone at the top. Not learned is a casting of lead on dark leather, dimmed if it can't be learned yet.
+- **Quest emblems** keep the faction's own device and colours and nearly its outline. Only the coloured set is ours: other menus dye the plain one.
 - Ornament stays calm: no leaves, scrolls or vines. No text on a border.
 - "New" in the inventory is the open crate; a red "!" read as a warning.
 - Labels on small items get dark signs, and long thin weapons are drawn stouter. Pale or thin ones vanished.

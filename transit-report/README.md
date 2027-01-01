@@ -8,4 +8,6 @@ Source of `loadingmenu.swf` and `fadermenu.swf` in Hearthlight's patch for [Tran
 
 `menus/hl/loading3.py` makes the changes and `menus/badgein.py` puts in the badge.
 
+The seven `Interface/TransitReport/Defaults/<faction>-coin.swf` show a faction's emblem from `art/skills.py` when the theme is a faction. `menus/coins.py` makes them from nothing of the original's: a stage of 512 x 512, the emblem, and a band of light that crosses it. The faction wallpapers stay Transit Report's own.
+
 The patch for OSF Settings changes two colours: the text fields `MenuLabelField` and `MenuBodyField` go from `FFFFFF` to `FFECD0`.
