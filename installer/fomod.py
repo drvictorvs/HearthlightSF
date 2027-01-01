@@ -12,7 +12,7 @@ How the pages are made:
 - What is ticked when a page opens: see seen() below."""
 import os,sys,shutil,subprocess,zlib
 from xml.sax.saxutils import escape as X,quoteattr as Q
-V='2.24.0';HERE=os.path.dirname(os.path.abspath(__file__))+'/';ART=HERE+'pictures/';PARTS='/work/parts/'
+V='2.24.1';HERE=os.path.dirname(os.path.abspath(__file__))+'/';ART=HERE+'pictures/';PARTS='/work/parts/'
 L=lambda *n:[x+s for x in n for s in('','_lrg')]
 swf=lambda *n:['Interface/%s.swf'%x for x in n];gfx=lambda *n:['Interface/%s.gfx'%x for x in n]
 P='SFSE\\Plugins\\';I='Interface\\';D='Docs\\Hearthlight\\'
@@ -93,7 +93,7 @@ MENUS=[
   one('Workbenches',MIDDLE,'The game\'s own five workbenches in Hearthlight\'s look.',('StarUI Workbench','StarUI Workbench in Hearthlight\'s look. Brings its own StarUI Workbench.ini.')),
   one('Outpost building and ship decoration',GAME,'The game\'s own building menu in Hearthlight\'s look.',('StarUI Outpost','StarUI Outpost in Hearthlight\'s look. Brings its own StarUI Outpost.ini.')),
   one('Ship builder',GAME,'The game\'s own ship builder in Hearthlight\'s look.',
-   ('Horizon Ship Builder','Horizon\'s ship builder in Hearthlight\'s look: parts list, power, statistics, colors, and its settings, which all keep working. It starts with the game\'s lettering.','horizonship'),
+   ('Horizon Ship Builder','Horizon\'s ship builder in Hearthlight\'s look: parts list, power, statistics, colors, Ship Services, and its settings, which all keep working. For the standalone Horizon UI - Ship Builder Reimagined and for the ship builder that comes with Horizon UI. It starts with the game\'s lettering.','horizonship'),
    ('StarUI Ship Builder','StarUI Ship Builder in Hearthlight\'s look. Brings its own StarUI Ship Builder.ini.')),
   one('Ship page',GAME,'The game\'s own ship page in Hearthlight\'s look.',('Spacefaring Economy','The ship page with the mod\'s trade figures, in Hearthlight\'s look.','economy'),pic='ship')]),
  ('Character and missions',[

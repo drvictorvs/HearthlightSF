@@ -1,4 +1,4 @@
-HEARTHLIGHT 2.24.0
+HEARTHLIGHT 2.24.1
 An interface theme for Starfield 1.16.244: walnut, brass, leather and
 lamplight, after old libraries and modern mountain lodges.
 
@@ -52,6 +52,9 @@ Hearthlight until there is a new version here.
   Health and oxygen have the cream of Hearthlight's own bars, and the
   jetpack has the blue of its boost bar. They still turn amber or red when
   they run low.
+  "Horizon Ship Builder" is for both of its versions: the standalone mod
+  "Horizon UI - Ship Builder Reimagined" and the ship builder in Horizon
+  UI's own installer. It doesn't need the rest of Horizon UI.
 
 LOAD ORDER
 Let Hearthlight win over all other interface mods, also over those whose

@@ -173,6 +173,18 @@ package
          block(to,x,y,w,h,r,GROUND,alpha,-1,-1);
       }
 
+      /** one step of a power meter in the ship list: a bead of glass, like the ones in the builder's own power panel */
+      public static function bead(to:*, x:Number, y:Number, w:Number, h:Number, r:Number, col:uint, a:Number) : void
+      {
+         var s:* = to is HearthlightInk ? to.g : to;
+         if(HearthlightLook.PLAIN)
+         {
+            box(s,x,y,w,h,r * 2,col,a);
+            return;
+         }
+         glass(s,x,y + h * 0.1,w,h * 0.8,col);
+      }
+
       /** whether a thin line in no colour of its own would run over the rim of the last piece */
       public static function edged(to:*, x:Number, y:Number, w:Number, h:Number, col:uint) : Boolean
       {

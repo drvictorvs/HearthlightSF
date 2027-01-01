@@ -26,6 +26,11 @@ def build(src,dst):
             E['card']=body(M['card'],'\n'.join(['getlocal0','pushscope','getlex '+INK,'getlocal1','getlocal2','getlocal3','getlocal 4','getlocal 5','getlocal 6','getlocal0',op,'callpropvoid '+PUB%'kitCard'+', 7','returnvoid']),12)
             E['outline']=first(M['outline'],'\n'.join(['getlex '+INK,'getlocal1','getlocal2','getlocal3','getlocal 4','getlocal 5','getlocal 7','callproperty '+PUB%'edged'+', 6','iffalse hlgo','returnvoid','hlgo:']),8)
             E=sg.builder(M,E)
+        if c=='HsbHangar':
+            t=E.get('paintSystems') or M['paintSystems'];L=t.split('\n')      # the steps of the power meters in Ship Services: flat boxes, and too high for the pen to see cells in them
+            e=next(i for i in range(next(i for i,l in enumerate(L) if '"PIP_EMPTY"' in l),len(L)) if L[i].startswith('callpropvoid') and '"fill"' in L[i])
+            s=max(i for i in range(e) if L[i]=='getlocal1' and next(l for l in L[i+1:] if not l.startswith('debug'))=='getlocal2')
+            L[s]='getlex '+INK;L[e]='callpropvoid '+PUB%'bead'+', 8';E['paintSystems']='\n'.join(L)
         if E:X[c]=E
     print({c:len(E) for c,E in X.items()},n,'pens')
     setmany(src,dst+'.1',X);print('graphics',look.dynamic(dst+'.1'),'colours',look.warm(dst+'.1',KIT),'pieces',look.add(dst+'.1',dst,signs=(sg.PARTS,sg.PSCALES)));os.remove(dst+'.1')
