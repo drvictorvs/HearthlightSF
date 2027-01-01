@@ -1,5 +1,5 @@
 """Hearthlight's pieces and colours for Horizon UI's menus"""
-import sys,os;H=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=['/work/core','/work/core/hl','/work/core/s1','/work/core/font',H+'/../skill-menu-ui-overhaul']
+import sys,os;H=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=['/work/core','/work/core/hl','/work/core/s1','/work/core/font',H+'/../skill-menu-ui-overhaul',H+'/../menus']
 import numpy as np,cv2
 import pieces as S,night
 # name: material, width, height, corner across and down
@@ -128,6 +128,36 @@ def picture(spec,w,h):
     a,sc=_pic('hide:9a9a9a',w,h);a=a.copy();hh,ww=a.shape[:2];y,x=np.mgrid[0:hh,0:ww].astype(np.float32);d=np.minimum(np.minimum(x,ww-1-x),np.minimum(y,hh-1-y))/sc
     a[...,3]*=np.clip((4.2-d)/1.2,0,1);return a,sc
 S.picture=picture
-def add(src,dst,plain=False,least=.6,root='HearthlightInk',only=None,more=()):
+# ---- modelled icons (signs.py)
+def icon_file(name):
+    """the rendered picture: ic/... and mk/... from the workshop, stone/<hazard> from the HUD's own shapes (menus/cardicons.py), gloss/<name>: the brass and the glass of a grey stone without the grey, for a stone in any colour"""
+    p='/work/art/out/%s.npz'%name
+    if 'TRY' in os.environ and not os.path.exists(p.replace('gloss/','ic/horizon/')) and name[0]!='s':return '/work/art/out/mk/48.npz'          # before every picture is rendered
+    if name[:6]=='stone/' or name[:6]=='gloss/':
+        p='/work/tmp/horizon/%s.npz'%name.replace('/','_')
+        if not os.path.exists(p):
+            if name[0]=='s':
+                import cardicons;im,box=cardicons.stone(name[6:]);im=im[...,[2,1,0,3]]
+            else:
+                z=np.load('/work/art/out/ic/horizon/%s.npz'%name[6:]);im=z['im'].astype(np.float32);box=z['box'];x,y,w,h=box;v,u=np.mgrid[0:im.shape[0],0:im.shape[1]].astype(np.float32);r=np.hypot(x+(u+.5)*w/im.shape[1],y+(v+.5)*h/im.shape[0]);L=im[...,:3].mean(-1);L=L/np.median(L[r<12]);k=np.clip((20.9-r)*2+.5,0,1)
+                a=np.where(L>1,np.clip((L-1)*.75,0,.9),np.clip((1-L)*.9,0,.9));q=np.dstack([np.repeat(np.where(L>1,255.,0.)[...,None],3,-1),a*255]);im=np.clip(im*(1-k[...,None])+q*k[...,None],0,255).round().astype(np.uint8)
+            np.savez(p,im=im,box=np.array(box,float))
+    return p
+_icons={}
+def icon(name,px):
+    if (name,px) not in _icons:
+        import iconsin;im,box=iconsin.picture(icon_file(name),px)
+        if name[:10]=='ic/powers/':im=im.astype(np.float32);im[...,:3]=255*(1-(1-im[...,:3]/255)**1.7);im=im.round().astype(np.uint8)   # a seal is dark glass: on a dark dish, this small, it needs more light
+        _icons[name,px]=im,box
+    return _icons[name,px]
+def sign_size(name,px):
+    a,(x,y,w,h)=icon(name,px);return a.shape[1]/4,a.shape[0]/4                # any unit will do: the pen gives it its size
+_painted=picture
+def picture(spec,w,h):
+    if spec[:5]=='icon:':_,n,px=spec.split(':');return icon(n,int(px))[0].astype(np.float32),4
+    return _painted(spec,w,h)
+S.picture=picture
+def add(src,dst,plain=False,least=.6,root='HearthlightInk',only=None,more=(),signs=None):
     d='/work/tmp/horizon/look/';os.makedirs(d,exist_ok=True);open(d+'HearthlightLook.as','w').write('package\n{\n   public class HearthlightLook\n   {\n      public static const PLAIN:Boolean = %s;\n      /** how solid a box has to be to count as a card */\n      public static const LEAST:Number = %s;\n%s   }\n}\n'%('true' if plain else 'false',least,''.join('      public static const %s:Number = %s;\n'%q for q in TUBE.items())))
+    import signs as sg;pics,txt=sg.library(*(signs or ({},)));more={**dict(more),**pics};open(d+'HearthlightSigns.as','w').write(txt)
     S.ROOT=root;S.AS=[S.HERE+'as3/',H+'/as3/',d];S.PIECES={k:v for k,v in {**PIECES,**dict(more)}.items() if only is None or k in only};S.FIELDS={};return S.add(src,dst)

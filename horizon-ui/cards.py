@@ -63,10 +63,26 @@ def hudscanner(M):
     t=E['hzsTPBegin'];a=t.rindex('pushbyte 0');E['hzsTPBegin']=t[:a]+'pushbyte 2'+t[a+10:];return E
 def scope(M):
     return {'hzpDraw':route(M['hzpDraw']),'hzpBarDraw':route(M['hzpBarDraw'])}
+def pictured(src,to):
+    """the quick menu with the rendered icons of Hearthlight's own favorites menu (menus/iconsin.py). Horizon paints the flat ones itself, by slot and by what is chosen"""
+    import shutil,glob;sys.path.insert(0,H+'/../menus');import iconsin as I
+    a,b="""         if (icon != symbolInstance || !rendered)""","""      private function paint():void""";p=I.HERE+'HearthlightIcon.as';t=open(p).read();assert t.count(a)==1 and t.count(b)==1
+    d='/work/tmp/horizon/favorites/';shutil.rmtree(d,ignore_errors=True);shutil.copytree(I.HERE,d);open(d+'HearthlightIcon.as','w').write(t.replace(a,'         if (false)').replace(b,'      public function get modelled():Boolean\n      {\n         return rendered && symbolInstance != null;\n      }\n\n'+b))
+    I.HERE=d;shutil.copyfile(src,to);L=sorted(os.path.basename(x)[:-4] for g in('weapons','injector','food') for x in glob.glob(I.IC+g+'/*.npz'))+['P_'+I.POWER.get(n,n) for n in sorted(os.path.basename(x)[:-4] for x in glob.glob(I.IC+'powers/*.npz'))]
+    I.favorites(to,L)
+    a,b='/work/tmp/horizon/untinted/','/work/tmp/horizon/tinted/';[shutil.rmtree(x,ignore_errors=True) or os.makedirs(x) for x in(a,b)];n=os.path.basename(src);shutil.copyfile(to,a+n)
+    import subprocess;subprocess.run([sys.executable,'/work/core/safe.py',a,b],check=True,cwd='/work/core',stdout=subprocess.DEVNULL);assert os.path.exists(b+n);shutil.copyfile(b+n,to)        # a tint on every picture: the game can't draw them without
+    return to
 KIND={'hudmessagesmenu':('HUDMessagesMenu',messages),'dialoguemenu':('DialogueMenu',dialogue),'favoritesmenu':('FavoritesMenu',quick),'monoclemenu':('MonocleMenu',scanner),'scopemenu':('ScopeMenu',scope)}
 def build(src,dst,plain=False,kind=None):
     kind=kind or os.path.basename(src).split('.')[0].replace('_lrg','');cls,f=KIND[kind]
-    setmany(src,dst+'.1',{cls:f(methods(src,cls))})
+    import signs as sg
+    own,table={'hudmessagesmenu':(sg.messages,(sg.MESSAGES,)),'dialoguemenu':(sg.dialogue,(sg.DIALOGUE,sg.DSCALES)),'monoclemenu':(sg.scanner,(sg.MARKS,sg.SCALES)),'favoritesmenu':(sg.quick,None)}.get(kind,(None,None)) if not plain else (None,None)
+    M=methods(src,cls);E=f(M)
+    if own:E=own(M,E)
+    if kind=='favoritesmenu':src=pictured(src,dst+'.0')
+    setmany(src,dst+'.1',{cls:E})
+    if kind=='favoritesmenu':os.remove(src)
     if kind in('hudmessagesmenu','dialoguemenu','scopemenu'):print('shapes',look.sprites(dst+'.1'))
-    print('colours',look.warm(dst+'.1'),'pieces',look.add(dst+'.1',dst,plain,least=.25 if kind=='scopemenu' else .6));os.remove(dst+'.1')
+    print('colours',look.warm(dst+'.1'),'pieces',look.add(dst+'.1',dst,plain,least=.25 if kind=='scopemenu' else .6,signs=table));os.remove(dst+'.1')
 if __name__=='__main__':build(sys.argv[1],sys.argv[2],'plain' in sys.argv);print(os.path.getsize(sys.argv[2])>>10,'KB')

@@ -1,8 +1,10 @@
 package
 {
+   import flash.display.DisplayObject;
    import flash.display.Graphics;
    import flash.display.Sprite;
    import flash.geom.ColorTransform;
+   import flash.geom.Rectangle;
 
    /**
     * Hearthlight's pen for Horizon UI. Horizon draws its cards and its settings window by script, as flat rounded boxes. Its drawing functions are given one of these in place of a
@@ -404,6 +406,84 @@ package
          p.alpha = Math.max(0,Math.min(1,a));
          p.visible = true;
          return p;
+      }
+
+      // ---- signs: Hearthlight's modelled icons in place of the flat ones ----
+
+      /**
+       * Lays the picture that stands for a flat icon, with its middle at x, y; k is Horizon's own scale for the icon and col its colour. HearthlightSigns has the list, written by look.py.
+       * Says no where there is none, or where Horizon draws on something that isn't a pen: then the flat one is drawn.
+       */
+      public static function sign(to:*, kind:String, x:Number, y:Number, k:Number, a:Number, col:uint) : Boolean
+      {
+         var p:HearthlightInk = to as HearthlightInk;
+         if(p == null || HearthlightLook.PLAIN)
+         {
+            return false;
+         }
+         var s:Array = HearthlightSigns.LIST[kind] as Array;
+         if(s == null)
+         {
+            s = HearthlightSigns.LIST[kind + hue(col)] as Array;
+         }
+         if(s == null)
+         {
+            s = HearthlightSigns.LIST[kind.substr(0,2)] as Array;      // what Horizon draws for a name it doesn't know
+         }
+         if(s == null)
+         {
+            return false;
+         }
+         var size:Number = s[1] * k;
+         var L:Array = HearthlightSigns.ART[s[0]] as Array;
+         var i:int = 0;
+         while(i < L.length - 1 && L[i][0] < size * 0.84)
+         {
+            i++;
+         }
+         x += s[2] * k;
+         y += s[3] * k;
+         if(s.length > 4)
+         {
+            box(p.g,x - s[4] * k,y - s[4] * k,2 * s[4] * k,2 * s[4] * k,2 * s[4] * k,col,a);      // a stone in a colour of the player's choice, under clear glass
+         }
+         lay(p.ink,p.lids++,L[i][1] as Class,x - L[i][2] * size / 2,y - L[i][3] * size / 2,L[i][2] * size,L[i][3] * size,a);
+         return true;
+      }
+
+      /** the same for a sprite that holds nothing but the icon. 'keep': it has a disc of its own under the icon, which stays */
+      public static function sole(s:Sprite, kind:String, x:Number, y:Number, k:Number, a:Number, col:uint, keep:Boolean) : Boolean
+      {
+         if(s == null || HearthlightLook.PLAIN)
+         {
+            return false;
+         }
+         var p:HearthlightInk = pen(s,false) as HearthlightInk;
+         p.clear();
+         if(!sign(p,kind,x,y,k,a,col))
+         {
+            return false;
+         }
+         if(!keep)
+         {
+            s.graphics.clear();
+         }
+         return true;
+      }
+
+      public static function arms(host:Sprite, flat:DisplayObject, weapon:String, box:Rectangle) : void
+      {
+         HearthlightArms.over(host,flat,weapon,box);
+      }
+
+      /** what a colour says on the scanner: blue for the player's own ship, violet for a companion's, grey for what isn't known yet, and warm for everything else */
+      private static function hue(c:uint) : String
+      {
+         var r:int = c >> 16 & 255;
+         var g:int = c >> 8 & 255;
+         var b:int = c & 255;
+         var most:int = Math.max(r,g,b);
+         return b > r + 32 && g >= r ? ":blue" : (b > g + 20 ? ":violet" : (most < 0xD0 && most - Math.min(r,g,b) < 0x48 ? ":grey" : ":warm"));
       }
 
       // ---- bars: Hearthlight's glass tube in brass over the liquid that Horizon draws ----

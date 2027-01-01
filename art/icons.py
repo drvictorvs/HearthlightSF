@@ -281,6 +281,126 @@ def Crate():
     for q in S:c.shape(spark(*q),('8a5a10','f6c84a','fff6cc'),base=3.4,rad=4,h=.7,hot=1.2)
     return c.end()
 SORTS=dict(Crate=Crate,Throwables=Grenade,Ammo=Ammo,Notes=Notes,Resources=Resources,All=All)
+# ---- what Horizon UI shows besides: signs of the body, things one can look at, places, parts of a ship. Seen at 12 to 40 units, so there is little detail and the outlines are bold
+ROSE=('6a1c20','d8686a','ffd0c0');GOLD=('8a5a10','f6c84a','fff6cc');LAPIS=('0c1e5a','3a66d8','cfdcff');EBONY=('0c0806','2a1a12','5a4030')
+def path(*C,w=0):
+    """a closed curve: ('m'|'l', x, y) or ('c', six numbers)"""
+    def f(g):
+        for q in C:{'m':g.move_to,'l':g.line_to,'c':g.curve_to}[q[0]](*q[1:])
+        g.close_path()
+        if w:g.set_line_join(1);g.set_line_width(2*w);g.stroke_preserve()
+        g.fill()
+    return f
+def hoop(x,y,r,w,a=0,b=360):
+    def f(g):g.new_sub_path();g.set_line_width(w);g.set_line_cap(1);g.arc(x,y,r,math.radians(a),math.radians(b));g.stroke()
+    return f
+def put(*L,w=1.7,seed=60):
+    """a design as a list of (outline, material, options)"""
+    def f():
+        c=Cell(seed);D=[c.field(q[0]) for q in L];c.ground(np.maximum.reduce(D),w)
+        for d,q in zip(D,L):c.part(d,q[1],**{**dict(base=1.),**q[2]})
+        return c.end()
+    return f
+HEART=path(('m',0,27),('c',-9,19,-28,7,-28,-9),('c',-28,-19,-21,-25,-14,-25),('c',-7,-25,-2.4,-21,0,-15.6),('c',2.4,-21,7,-25,14,-25),('c',21,-25,28,-19,28,-9),('c',28,7,9,19,0,27))
+DROP=lambda s=1.,x=0,y=0:at(path(('m',0,-29),('c',4,-18,19,-5,19,10),('c',19,21,10.6,29,0,29),('c',-10.6,29,-19,21,-19,10),('c',-19,-5,-4,-18,0,-29)),x,y,0,s)
+Heart=put((HEART,GARNET,dict(rim=3.2,rad=13,h=.42,hot=1.15)),seed=61)
+Tank=put((rr(-3.4,-28,6.8,12,1.4),'brass',dict(rad=2.6,h=.8)),(line([(-9.4,-27),(9.4,-27)],5.4),'brass',dict(base=2.,rad=2.7,h=.8)),(rr(-13.6,-19,27.2,48.4,11),IVORY,dict(base=1.4,rim=2.2,rad=12,h=.55)),(rr(-13.6,-4,27.2,15.4,.6),AQUA,dict(base=3.4,rim=2.,rad=11,h=.5,hot=1.25)),seed=62)
+def jets(lit):
+    nozzle=mirror(poly_([(8.4,10),(18.6,10),(21,20),(6,20)],.8));L=[(rr(-7,-15,14,22,2),'brass',dict(rad=4,h=.5)),(nozzle,'brass',dict(rad=3.6,h=.7)),(mirror(rr(5,-28,17,39.4,8)),IVORY,dict(base=1.6,rim=2.,rad=8,h=.6)),(mirror(rr(5,-12,17,7.4,.6)),AQUA,dict(base=3.6,rim=1.7,rad=5,h=.5,hot=1.25)),(oval(0,-4,3.4,3.4),AQUA,dict(base=3,rad=3,h=.5,hot=1.3,seam=False))]
+    if lit:L=[(mirror(path(('m',7,20),('l',20,20),('c',20,25,16,29,13.5,34),('c',11,29,7,25,7,20))),('a83a00','ffae2c','fff6c8'),dict(base=.8,rad=5,h=.5,hot=1.4))]+L
+    return put(*L,seed=63)
+def Person():
+    c=Cell(64);sh=path(('m',-27,29),('c',-27,12,-19,4.4,-7,3.4),('l',7,3.4),('c',19,4.4,27,12,27,29));head=oval(0,-13.4,12.4,14.6);c.ground(c.field(both(sh,head)),1.7)
+    c.shape(sh,AQUA,base=.9,rim=2.2,rad=12,h=.45);c.shape(path(('m',-9.4,2.6),('l',9.4,2.6),('l',0,16.4)),'brass',base=3.,rad=3,h=.5);c.shape(head,IVORY,base=3.6,rim=2.,rad=11,h=.5,hot=1.04);return c.end()
+def Planet():
+    c=Cell(65);r=np.hypot(c.X,c.Y);a=math.radians(-22);u,v=c.X*math.cos(a)+c.Y*math.sin(a),-c.X*math.sin(a)+c.Y*math.cos(a);e=np.hypot(u/32.5,v/9.6);d=(3.-np.abs(e-1)*np.hypot(u,v)/np.maximum(e,.01)).astype(np.float32);e=np.minimum(d,np.where((v<0)&(r<20.4),-9.,9.)).astype(np.float32)
+    c.ground(np.maximum(20.4-r,d*.6),1.5);c.part(d,'brass',base=.8,rad=2.,h=.8);c.part(20.4-r,AQUA,base=1.6,rim=2.2,rad=17,h=.5,hot=1.15,ext=30);c.part(e,'brass',base=7.,rad=2.,h=.8);return c.end()
+def Sun():
+    c=Cell(66);ray=lambda g:[(poly(g,[(34*math.sin(t),-34*math.cos(t)),(18*math.sin(t+.25),-18*math.cos(t+.25)),(18*math.sin(t-.25),-18*math.cos(t-.25))]),g.fill()) for t in [math.radians(45*i) for i in range(8)]];r=np.hypot(c.X,c.Y)
+    c.ground(np.maximum(c.field(ray),18-r),1.5);c.shape(ray,GOLD,rad=3,h=.7,hot=1.15);c.part(18-r,TOPAZ,base=1.6,rim=2.6,rad=14,h=.5,hot=1.25);return c.end()
+Moon=put((path(('m',9,-28),('c',-10,-27,-24,-14,-24,1),('c',-24,17,-11,29,4,29),('c',14,29,22,24,26,16),('c',12,21,-3,13,-5,-2),('c',-6,-13,0,-22,9,-28)),IVORY,dict(rim=2.6,rad=10,h=.5)),seed=67)
+def Clock():
+    c=Cell(68);r=np.hypot(c.X,c.Y);c.ground(30-r,1.5);c.part(30-r,IVORY,rim=4.6,rad=22,h=.14);T=both(*[line([(19*math.sin(t),-19*math.cos(t)),(22*math.sin(t),-22*math.cos(t))],3.,0) for t in [math.pi/2*i for i in range(4)]]);c.shape(T,'brass',base=3.6,rad=1.4,h=.6,seam=False)
+    c.shape(both(line([(0,0),(0,-16)],4.6),line([(0,0),(11,7)],4.6)),EBONY,base=4.,rad=2.2,h=.4,seam=False);c.shape(oval(0,0,4,4),'brass',base=5.4,rad=3,h=.6);return c.end()
+SHACKLE=lambda x,y,s:at(both(hoop(0,-8,10.4,6.6,180,360),line([(-10.4,-8),(-10.4,2)],6.6,0),line([(10.4,-8),(10.4,2)],6.6,0)),x,y,0,s)
+def padlock(x,y,s,b=1.):return [(SHACKLE(x,y,s),'steel',dict(base=b,rad=3.3*s,h=.8)),(at(rr(-18,0,36,27,5),x,y,0,s),GOLD,dict(base=b+1.,rim=2.4*s,rad=9*s,h=.45)),(at(both(oval(0,10.4,4.4,4.4),poly_([(-2,11),(2,11),(3.4,20.6),(-3.4,20.6)],.4)),x,y,0,s),'dark',dict(base=b+3,rad=2,h=.1,seam=False))]
+def door(lock):
+    L=[(rr(-23,-30,46,60,4),'brass',dict(rad=3.4,h=.6)),(rr(-18.4,-25.4,17.6,55,1.4),IVORY,dict(base=1.,rim=1.3,rad=7,h=.34)),(rr(.8,-25.4,17.6,55,1.4),IVORY,dict(base=1.,rim=1.3,rad=7,h=.34,seed=7)),(mirror(rr(4.2,-19,10.8,16,1.6)),AQUA,dict(base=3.6,rim=1.5,rad=4,h=.4,hot=1.2))]
+    return put(*(L+(padlock(11,9,.86,5.) if lock else [(mirror(rr(2.4,6,3.4,9,1)),'brass',dict(base=3.6,rad=1.6,h=.7))])),seed=69)
+Lock=put(*padlock(0,-1,1.1),seed=70)
+Terminal=put((rr(-9,16,18,10,1),'brass',dict(rad=3,h=.5)),(rr(-18,24,36,6.4,2.4),'brass',dict(base=1.4,rad=3,h=.6)),(rr(-30,-27,60,46,5),IVORY,dict(base=1.6,rim=2.2,rad=7,h=.3)),(rr(-24,-21.4,48,31,3),('06262c','1c7f8c','a6f0ee'),dict(base=3.2,rim=2.,rad=12,h=.26,hot=1.15)),(both(rr(-17.6,-14.6,20,3.8,1),rr(-17.6,-7.4,31,3.8,1),rr(-17.6,-.2,13,3.8,1)),('5aa6a0','bff4ea','ffffff'),dict(base=5.4,rad=1.6,h=.3,seam=False)),(oval(20,14.2,2.6,2.6),GARNET,dict(base=4.,rad=2,h=.6,hot=1.4)),seed=71)
+Turret=put((both(line([(-8,10),(-22,28)],6.6),line([(8,10),(22,28)],6.6),line([(0,8),(0,29)],6.6)),'brass',dict(rad=3.2,h=.7)),(both(line([(4,-12.6),(31,-12.6)],5.2,0),line([(4,-3),(31,-3)],5.2,0)),'steel',dict(base=1.4,rad=2.6,h=.9)),(rr(-25,-23,35,31,8),IVORY,dict(base=1.8,rim=2.3,rad=12,h=.5)),(oval(-7.4,-7.6,8.6,8.6),GARNET,dict(base=5.2,rim=2.2,rad=6,h=.5,hot=1.25)),seed=72)
+Bone=put((at(both(rr(-16,-5.2,32,10.4,4),mirror(oval(19.4,-7.6,9.4,9)),mirror(oval(19.4,7.6,9.4,9))),0,0,-45,1.),IVORY,dict(rim=2.,rad=8,h=.6)),seed=74)
+Lungs=put((mirror(path(('m',5,-5),('c',10,-15,16,-17,20,-9),('c',26,2,29,14,28,23),('c',27,29,20,28,13,24),('c',7,21,5,18,5,10))),ROSE,dict(rim=2.2,rad=9,h=.5,hot=1.08)),(both(line([(0,-29),(0,-12)],7.4),line([(0,-12),(-9,-2)],5.6),line([(0,-12),(9,-2)],5.6)),IVORY,dict(base=2.4,rim=1.1,rad=3.4,h=.7)),seed=75)
+def Brain():
+    c=Cell(76);L=both(oval(-10.4,-13,12.4,11.4),oval(-18,1.4,11.6,12.6),oval(-9.6,14.6,12,11.4),rr(-14,-18,13.4,38,6));R=lambda g:(g.save(),g.scale(-1,1),L(g),g.restore());c.ground(c.field(both(L,R)),1.7)
+    for f,k in((L,3),(R,9)):c.shape(f,ROSE,base=1.,rim=2.,rad=10,h=.45,seed=k,hot=1.08)
+    c.shape(mirror(both(hoop(12,-9,6.6,2.6,70,250),hoop(13,5,7.,2.6,120,300),hoop(8.6,18,5.4,2.4,200,350))),('4a1014','8a3236','b0585a'),base=4.6,rad=1.2,h=.2,seam=False);return c.end()
+Stomach=put((path(('m',-3,-30),('l',6,-30),('c',5,-21,8,-17,14,-16),('c',26,-14,31,-2,27,11),('c',22,26,2,32,-11,24),('c',-17,20,-20,20,-22,27),('l',-30,25),('c',-29,12,-20,7,-11,10),('c',-2,13,6,10,5,1),('c',4,-8,-5,-12,-3,-30)),ROSE,dict(rim=2.4,rad=10,h=.5,hot=1.08)),seed=77)
+def Germ():
+    c=Cell(78);S=both(*[both(line([(0,0),(25*math.cos(t),25*math.sin(t))],4.4),oval(27*math.cos(t),27*math.sin(t),4.8,4.8)) for t in [math.radians(45*i+22.5) for i in range(8)]]);r=np.hypot(c.X,c.Y);c.ground(np.maximum(c.field(S),18.6-r),1.6);c.shape(S,MOSS,base=.8,rad=3.,h=.7,hot=1.1)
+    c.part(18.6-r,MOSS,base=1.8,rim=2.2,rad=15,h=.5,hot=1.12,seed=5);c.shape(both(oval(-5,-6,4.4,4.4),oval(7,-1,3.4,3.4),oval(-1.6,7.4,3.8,3.8)),('0a1808','24401a','4a7030'),base=6.2,rad=2,h=.2,seam=False);return c.end()
+Water=put((DROP(),AQUA,dict(rim=2.6,rad=13,h=.5,hot=1.2)),seed=79);Blood=put((DROP(),GARNET,dict(rim=2.6,rad=13,h=.5,hot=1.2)),seed=80)
+def Thirst():
+    """the same drop, nearly empty"""
+    c=Cell(81);d=c.field(DROP());c.ground(d);c.part(d,EBONY,base=.8,rim=3.,rad=8,h=.06,hot=.9,vein=0);lo=np.minimum(d-3.,(c.Y-17.)).astype(np.float32);c.part(lo,AQUA,base=1.4,rad=5,h=.4,hot=1.3,seam=False);c.shape(line([(-13.6,14),(13.6,-3)],5.6),AMBER,base=3.,rim=1.3,rad=3,h=.6,hot=1.15);return c.end()
+Pill=put((at(rr(-28,-12.4,56,24.8,12.4),0,0,-45,1.),IVORY,dict(rim=2.2,rad=10,h=.6)),(at(lambda g:(g.rectangle(0,-30,60,60),g.clip(),g.new_path(),rr(-28,-12.4,56,24.8,12.4)(g),g.reset_clip()),0,0,-45,1.),GARNET,dict(rim=2.2,rad=10,h=.6,hot=1.15)),seed=82)
+Plus=put((both(rr(-9.4,-28,18.8,56,4),rr(-28,-9.4,56,18.8,4)),MOSS,dict(rim=2.8,rad=8,h=.5,hot=1.12)),seed=83)
+def Hunger():
+    """the plate that has nothing on it"""
+    c=Cell(84);r=np.hypot(c.X,c.Y);c.ground(30-r,1.5);c.part(30-r,IVORY,base=.9,rim=2.,rad=7,h=.5);c.part(19.6-r,('7a5a34','c8a674','f0dcb4'),base=2.,rim=1.6,rad=14,h=.1,seam=False);c.shape(line([(-22,22),(22,-22)],8.4),GARNET,base=4.,rim=1.7,rad=4,h=.5,hot=1.2);return c.end()
+Paw=put((path(('m',0,0),('c',9,0,19,11,19,20),('c',19,28,11,29,0,26),('c',-11,29,-19,28,-19,20),('c',-19,11,-9,0,0,0)),AMBER,dict(rim=2.2,rad=9,h=.5,hot=1.1)),(both(at(oval(0,0,6.6,9.4),-22,-3,-24),at(oval(0,0,7,10.4),-8.6,-18,-8),at(oval(0,0,7,10.4),8.6,-18,8),at(oval(0,0,6.6,9.4),22,-3,24)),AMBER,dict(rim=1.9,rad=6,h=.5,hot=1.1,seed=4)),seed=85)
+def Leaf():
+    c=Cell(86);leaf=path(('m',26,-28),('c',3,-30,-23,-18,-24,4),('c',-24.4,13,-21,18,-17,21),('c',-2,27,22,20,26,-28));stem=line([(15,-16),(-10,10),(-27,28)],4.2);c.ground(c.field(both(leaf,stem)),1.7);c.shape(leaf,MOSS,rim=2.2,rad=12,h=.42,hot=1.12);c.shape(both(stem,line([(-1,0),(-3,-13)],2.8),line([(-1,0),(13,1)],2.8)),'brass',base=4.4,rad=2,h=.7);return c.end()
+def Ore():
+    """a crystal: one stone with five faces"""
+    c=Cell(87);P=[(-25,24),(-20,-6),(-4,-29),(13,-20),(26,8),(22,24)];d=c.field(poly_(P,1.));c.ground(d);c.part(d,('1a2a6a','6a86e0','e0eaff'),base=.9,rim=2.3,rad=12,h=.35,hot=1.12);M=(-2,-4);f=np.ones_like(c.z)
+    for i,k in enumerate((1.08,1.34,1.02,.7,.6,.82)):
+        a,b=P[i],P[(i+1)%6];s=lambda p,q:(q[0]-p[0])*(c.Y-p[1])-(q[1]-p[1])*(c.X-p[0]);f=np.where((s(M,a)>=0)&(s(b,M)>=0),k,f)
+    m=(d>2.3)[...,None];c.col=np.where(m,np.clip(c.col*blur(f.astype(np.float32),.12*RI)[...,None],0,1),c.col).astype(np.float32);c.part(np.minimum(c.field(both(*[line([M,q],1.7,0) for q in P])),d-.6),'brass',base=4.2,rad=.9,h=.8,seam=False);return c.end()
+Cave=put((path(('m',-31,28),('l',-27,-2),('l',-17,-20),('l',-3,-28),('l',14,-23),('l',26,-6),('l',31,28),w=1.),('3a2c20','9a7c5a','e8d4b0'),dict(rim=2.4,rad=12,h=.4)),(path(('m',-15,29),('l',-15,10),('c',-15,-10,15,-10,15,10),('l',15,29)),('060403','160e0a','2a1c14'),dict(base=4.,rim=2.2,rad=8,h=.02,vein=0)),seed=88)
+House=put((line([(10,-29),(10,-18)],4.),'brass',dict(rad=2.,h=.8)),(oval(10,-29,4.2,4.2),GARNET,dict(base=1.6,rad=3.4,h=.7,hot=1.4)),(rr(-4,-21,28,50,2),IVORY,dict(base=1.2,rim=2.,rad=8,h=.34)),(rr(-26,-2,26,31,2),'brass',dict(base=2.4,rad=6,h=.4)),(both(*[rr(x,y,7.4,6.4,1) for x in(1.4,12) for y in(-15,-4.6,5.8)],rr(-20,5,13.6,6.4,1)),AQUA,dict(base=4.4,rim=1.1,rad=3,h=.4,hot=1.3)),(rr(5,17,9.4,12,1),EBONY,dict(base=3.8,rim=1.3,rad=3,h=.1,vein=0)),seed=89)
+def Coin():
+    c=Cell(90);r=np.hypot(c.X,c.Y);c.ground(30-r,1.5);c.part(30-r,'brass',base=.9,rad=4.4,h=.7);c.part(22.6-r,GOLD,base=2.6,rim=1.6,rad=14,h=.2,seam=False,hot=1.05);c.shape(both(hoop(0,0,10.4,5.4,48,312),line([(0,-17),(0,17)],4.4)),EBONY,base=4.2,rad=2.2,h=.4,seam=False);return c.end()
+Cuffs=put((line([(-7,5),(7,-5)],6.),'brass',dict(rad=2.6,h=.8)),(hoop(-15,10,12,7),'steel',dict(base=1.4,rad=3.5,h=.9)),(hoop(15,-10,12,7),'steel',dict(base=1.4,rad=3.5,h=.9)),seed=91)
+X=both(line([(-19,-19),(19,19)],12.6),line([(19,-19),(-19,19)],12.6));Cross=put((X,GARNET,dict(rim=2.8,rad=6,h=.5,hot=1.2)),seed=92);Tick=put((line([(-23,1),(-7,18),(23,-18)],12.),MOSS,dict(rim=2.8,rad=6,h=.5,hot=1.2)),seed=93)
+def Info():
+    c=Cell(94);r=np.hypot(c.X,c.Y);c.ground(30-r,1.5);c.part(30-r,AQUA,base=.8,rim=3.6,rad=15,h=.26);c.shape(both(rr(-4.2,-4.4,8.4,22,1.6),oval(0,-13.4,4.9,4.9)),IVORY,base=4.,rim=1.4,rad=3.4,h=.5);return c.end()
+def Query():
+    c=Cell(95);r=np.hypot(c.X,c.Y);c.ground(30-r,1.5);c.part(30-r,AQUA,base=.8,rim=3.6,rad=15,h=.26);c.shape(both(lambda g:(g.set_line_width(7.4),g.set_line_cap(1),g.set_line_join(1),g.move_to(-9,-8),g.curve_to(-8,-21,10,-19,9,-7.6),g.curve_to(8.6,-1,0,-1,0,6.4),g.stroke()),oval(0,15.6,4.4,4.4)),IVORY,base=4.,rim=1.3,rad=3.,h=.5);return c.end()
+Pause=put((mirror(rr(5.4,-26,15,52,3.4)),IVORY,dict(rim=2.4,rad=6,h=.5)),seed=96)
+Gem=put((poly_([(0,-30),(28,0),(0,30),(-28,0)]),AMETHYST,dict(rim=4.2,rad=16,h=.45,hot=1.15)),(oval(0,0,6,6),IVORY,dict(base=7.,rim=1.6,rad=4,h=.5)),w=2.,seed=100)
+STAR8=lambda R,w=.44:poly_([((R if i%2==0 else R*w)*math.sin(math.radians(36*i)),-(R if i%2==0 else R*w)*math.cos(math.radians(36*i))) for i in range(10)],1.)
+Star=put((at(STAR8(31,.5),0,2),TOPAZ,dict(rim=3.,rad=10,h=.5,hot=1.25)),seed=101)
+# the kinds of a ship's parts
+Gun=put((rr(-26,-4,24,26,4),'brass',dict(rad=4,h=.5)),(line([(-6,-9),(30,-9)],7.4,0),'steel',dict(base=1.2,rad=3.6,h=.9)),(line([(-6,2.6),(30,2.6)],7.4,0),'steel',dict(base=1.2,rad=3.6,h=.9)),(rr(-29,-19,33,30,6),IVORY,dict(base=1.8,rim=2.2,rad=10,h=.45)),(both(rr(25,-14,6.4,10,1.4),rr(25,-2.4,6.4,10,1.4)),GARNET,dict(base=2.6,rim=1.4,rad=3,h=.6,hot=1.2)),seed=102)
+Engine=put((path(('m',12,-13),('c',26,-12,31,-5,34,0),('c',31,5,26,12,12,13)),('a83a00','ffae2c','fff6c8'),dict(rad=7,h=.5,hot=1.4)),(poly_([(-4,-12),(14,-21),(14,21),(-4,12)],1.2),'brass',dict(base=1.4,rad=7,h=.55)),(rr(-31,-18,31,36,7),IVORY,dict(base=1.8,rim=2.2,rad=12,h=.5)),(rr(-20,-18,8,36,.6),AQUA,dict(base=4.,rim=1.5,rad=10,h=.5,hot=1.2)),seed=103)
+def Reactor():
+    c=Cell(104);E=[lambda g,a=a:(g.save(),g.rotate(math.radians(a)),g.scale(1,.37),g.new_sub_path(),g.arc(0,0,29,0,7),g.restore(),g.set_line_width(4.4),g.stroke()) for a in(0,60,120)];c.ground(c.field(both(*E)),1.6)
+    for e in E:c.shape(e,'brass',base=1.2,rad=2.2,h=.8)
+    c.part(9.6-np.hypot(c.X,c.Y),AQUA,base=3.,rim=2.,rad=7,h=.6,hot=1.4);return c.end()
+def GravDrive():
+    c=Cell(105);r=np.hypot(c.X,c.Y);T=both(*[at(rr(-4.6,-33,9.2,12,1.6),0,0,60*i) for i in range(6)]);c.ground(np.maximum(c.field(T),27-r),1.5);c.shape(T,'brass',base=1.,rad=3.4,h=.6);c.part(27-r,IVORY,base=1.4,rim=2.2,rad=6,h=.5);c.part(17.6-r,LAPIS,base=2.2,rim=2.2,rad=15,h=.5,hot=1.3);return c.end()
+Shield=put((path(('m',0,-31),('c',8,-25,17,-22.6,26,-22),('c',27,6,18,23,0,32),('c',-18,23,-27,6,-26,-22),('c',-17,-22.6,-8,-25,0,-31)),AQUA,dict(rim=3.4,rad=13,h=.42,hot=1.1)),seed=106)
+Fuel=put((both(rr(-16,-29,32,7,2),rr(-16,22,32,7,2)),'brass',dict(rad=3,h=.6)),(rr(-20,-24,40,48,9),AMBER,dict(base=1.4,rim=2.4,rad=14,h=.5,hot=1.05)),(DROP(.44,0,2),IVORY,dict(base=6.,rim=1.3,rad=5,h=.4)),seed=107)
+Cargo=put((rr(-29,-20,58,41,3.4),('3a1d0a','a8662e','ecb878'),dict(rim=2.4,rad=8,h=.3)),(both(rr(-17,-20,7,41,.6),rr(10,-20,7,41,.6)),'brass',dict(base=3.2,rad=3,h=.5)),(rr(-6.4,-7,12.8,13,2),IVORY,dict(base=4.,rim=1.6,rad=4,h=.5)),seed=108)
+Cockpit=put((path(('m',-31,14),('c',-27,-4,-12,-21,10,-21),('l',31,-21),('l',31,20),('l',-26,20),w=.8),IVORY,dict(rim=2.3,rad=10,h=.45)),(path(('m',-19.6,6),('c',-15,-5,-5,-13.6,9,-14),('l',9,6)),AQUA,dict(base=4.4,rim=2.,rad=8,h=.45,hot=1.25)),(rr(14,-12,10.6,12,1.6),AQUA,dict(base=4.4,rim=1.7,rad=4,h=.45,hot=1.2)),seed=109)
+Hab=put((rr(-31,-19,62,39,10),IVORY,dict(rim=2.4,rad=11,h=.4)),(both(oval(-15,-1,6.8,6.8),oval(15,-1,6.8,6.8)),AQUA,dict(base=4.4,rim=2.,rad=5,h=.5,hot=1.25)),(rr(-5.6,-9,11.2,28,1.6),'wood:7a3c18',dict(base=3.8,rim=1.6,rad=4,h=.4)),seed=110)
+Bay=put((rr(-30,-25,60,50,3),'brass',dict(rad=4,h=.5)),(rr(-24,-19,48,44,1.4),EBONY,dict(base=1.,rad=5,h=.04,vein=0)),(poly_([(-13,2),(13,2),(24,25),(-24,25)],.6),IVORY,dict(base=1.8,rim=1.7,rad=6,h=.3)),(both(rr(-8.6,8,17.2,3.2,.6),rr(-12,16,24,3.2,.6)),GARNET,dict(base=4.,rad=1.6,h=.4,seam=False)),seed=111)
+Docker=put((hoop(0,0,23.6,11),'brass',dict(rad=5.4,h=.6)),(oval(0,0,18,18),EBONY,dict(rad=8,h=.04,vein=0)),(both(rr(-4.4,-31,8.8,11,1.4),rr(-4.4,20,8.8,11,1.4),rr(-31,-4.4,11,8.8,1.4),rr(20,-4.4,11,8.8,1.4)),GARNET,dict(base=4.,rim=1.3,rad=3,h=.5,hot=1.1)),(oval(0,0,10,10),AQUA,dict(base=1.6,rim=2.2,rad=8,h=.5,hot=1.25)),seed=112)
+Legs=put((rr(-23,-28,46,15,3.4),IVORY,dict(rim=2.,rad=6,h=.45)),(both(line([(0,-14),(0,22)],9.4,0),line([(-17,-12),(0,10)],5.4),line([(17,-12),(0,10)],5.4)),'steel',dict(base=1.2,rad=4,h=.8)),(rr(-20,19,40,10,4),'brass',dict(base=2.,rad=4.4,h=.65)),seed=113)
+Truss=put((both(line([(-26,-23),(26,-23)],9),line([(-26,23),(26,23)],9),line([(-26,-23),(-26,23)],9),line([(26,-23),(26,23)],9),line([(-26,-23),(26,23)],7.4),line([(26,-23),(-26,23)],7.4)),'brass',dict(rad=4,h=.7)),(both(*[oval(x,y,5.6,5.6) for x in(-26,26) for y in(-23,23)],oval(0,0,5.6,5.6)),AQUA,dict(base=4.,rim=1.4,rad=4,h=.5,hot=1.2)),seed=114)
+Gear=put((at(both(rr(-4.6,-12,9.2,42,3.4),hoop(0,-18,10.4,9.4,-50,230)),0,0,45),'steel',dict(rad=4.4,h=.7)),(at(rr(-5.4,4,10.8,26,4),0,0,45),'wood:7a3c18',dict(base=2.4,rim=1.7,rad=4,h=.6)),seed=115)
+def ship(t,seed):return put((mirror(path(('m',5,-3),('l',29,15),('l',29,24),('l',5,19),w=.8)),t,dict(rim=1.9,rad=7,h=.35)),(mirror(rr(2.4,20,7.6,9.4,1.4)),'brass',dict(rad=3,h=.7)),(path(('m',0,-32),('c',5.4,-24,9,-12,9,2),('l',9,23),('l',-9,23),('l',-9,2),('c',-9,-12,-5.4,-24,0,-32)),IVORY,dict(base=2.,rim=1.9,rad=8,h=.6)),(oval(0,-8.6,4.4,8),t,dict(base=5.4,rim=1.5,rad=4,h=.5,hot=1.25)),seed=seed)
+QuestNew=put((poly_([(32*math.cos(math.radians(60*i)),32*math.sin(math.radians(60*i))) for i in range(6)]),AQUA,dict(rim=4.,rad=14,h=.36,hot=1.2)),(both(rr(-4,-14,8,28,1.4),rr(-14,-4,28,8,1.4)),IVORY,dict(base=6.,rim=1.3,rad=3,h=.5)),w=2.4,seed=116)
+Fire=put((path(('m',2,-31),('c',5,-17,22,-9,22,10),('c',22,23,12,30,0,30),('c',-12,30,-22,23,-22,10),('c',-22,2,-18,-5,-12,-11),('c',-11,-5,-8,-2,-5,-2),('c',-6,-12,-4,-22,2,-31)),('8a1c04','f0641a','ffd08a'),dict(rim=2.4,rad=11,h=.5,hot=1.2)),(path(('m',1,2),('c',3,8,11,12,11,19),('c',11,25,6,28,0,28),('c',-6,28,-11,25,-11,19),('c',-11,14,-3,10,1,2)),TOPAZ,dict(base=5.,rim=1.2,rad=6,h=.45,hot=1.35)),seed=123)
+Eye=put((path(('m',-32,0),('c',-20,-20,20,-20,32,0),('c',20,20,-20,20,-32,0)),IVORY,dict(rim=2.6,rad=9,h=.4)),(oval(0,0,12,12),AQUA,dict(base=4.,rim=2.,rad=8,h=.5,hot=1.25)),(oval(0,0,5,5),'dark',dict(base=7.4,rad=2,h=.1,seam=False)),seed=124)
+CargoLock=put((rr(-30,-22,56,39,3.4),('3a1d0a','a8662e','ecb878'),dict(rim=2.4,rad=8,h=.3)),(both(rr(-19,-22,7,39,.6),rr(8,-22,7,39,.6)),'brass',dict(base=3.2,rad=3,h=.5)),*padlock(14,10,.8,5.),seed=125)
+def chevrons(n,up,t):return put(*[(line([(-25,y+10),(0,y-10),(25,y+10)] if up else [(-25,y-10),(0,y+10),(25,y-10)],11.4),t,dict(rim=2.7,rad=5,h=.5,hot=1.2)) for y in((0,) if n==1 else (-13,13))],seed=117+n)
+Station=put((both(line([(0,-31),(0,31)],6.6),line([(-22,0),(22,0)],6.)),'brass',dict(rad=3,h=.7)),(lambda g:(g.save(),g.scale(1,.46),g.new_sub_path(),g.arc(0,0,26,0,7),g.restore(),g.set_line_width(8),g.stroke()),IVORY,dict(base=1.4,rim=1.8,rad=4,h=.6)),(oval(0,0,8.4,10),AQUA,dict(base=3.4,rim=1.9,rad=6,h=.5,hot=1.3)),seed=120)
+Blank=put((oval(0,0,26,26),('3c3c3c','808080','c4c4c4'),dict(rim=5.4,rad=20,h=.5,hot=1.1,vein=0)),w=2.4,seed=97)
+HORIZON=dict(ShipOther=ship(AMETHYST,121),ShipPale=ship(('4a4238','a89a84','ece2cc'),122),QuestNew=QuestNew,Up1=chevrons(1,1,MOSS),Up2=chevrons(2,1,MOSS),Down1=chevrons(1,0,GARNET),Down2=chevrons(2,0,GARNET),Station=Station,Blank=Blank,Fire=Fire,Eye=Eye,CargoLock=CargoLock,Heart=Heart,Tank=Tank,Jets=jets(0),JetsLit=jets(1),Person=Person,Planet=Planet,Sun=Sun,Moon=Moon,Clock=Clock,Lock=Lock,Door=door(0),DoorLock=door(1),Terminal=Terminal,Turret=Turret,Ship=ship(AQUA,73),Bone=Bone,Lungs=Lungs,Brain=Brain,Stomach=Stomach,Germ=Germ,Water=Water,Blood=Blood,Thirst=Thirst,Pill=Pill,Plus=Plus,Hunger=Hunger,
+    Paw=Paw,Leaf=Leaf,Ore=Ore,Cave=Cave,House=House,Coin=Coin,Cuffs=Cuffs,Cross=Cross,Tick=Tick,Info=Info,Query=Query,Pause=Pause,Gem=Gem,Star=Star,Gun=Gun,Engine=Engine,Reactor=Reactor,GravDrive=GravDrive,Shield=Shield,Fuel=Fuel,Cargo=Cargo,Cockpit=Cockpit,Hab=Hab,Bay=Bay,Docker=Docker,Legs=Legs,Truss=Truss,Gear=Gear)
 def medallion(cov,seed=1):
     """a power's sign inlaid in gold on a dish of night blue enamel, with a stone in its middle"""
     c=Cell(seed);r=np.hypot(c.X,c.Y);c.ground(35.2-r,.9);c.part(35.2-r,('04080f','0d2030','2c5a70'),base=.6,rim=2.4,rad=24,h=.16,hot=.8,tint='c8974e',vein=0)
@@ -307,7 +427,9 @@ def sheets(jobs,samples=64,scale=3.,per=4,out='/work/art/out/ic/'):
 def contact(names,path,out='/work/art/out/ic/',cols=8,cell=240,bg=(64,50,38),z=1.):
     T=np.zeros((-(-len(names)//cols)*cell,cols*cell,3),np.float32)+bg
     for i,n in enumerate(names):
-        q=np.load(out+n+'.npz')['im'];q=cv2.resize(q,None,fx=z,fy=z,interpolation=cv2.INTER_AREA) if z!=1 else q;h,w=q.shape[:2];y=i//cols*cell+(cell-h)//2;x=i%cols*cell+(cell-w)//2;a=q[...,3:]/255.;T[y:y+h,x:x+w]=T[y:y+h,x:x+w]*(1-a)+q[...,:3]*a
+        q=np.load(out+n+'.npz')['im'];k=min(z,(cell-6)/max(q.shape[:2]));q=cv2.resize(q,None,fx=k,fy=k,interpolation=cv2.INTER_AREA) if k!=1 else q;h,w=q.shape[:2];y=i//cols*cell+(cell-h)//2;x=i%cols*cell+(cell-w)//2;a=q[...,3:]/255.;T[y:y+h,x:x+w]=T[y:y+h,x:x+w]*(1-a)+q[...,:3]*a
     cv2.imwrite(path,T[...,::-1].astype(np.uint8))
 if __name__=='__main__':
-    H={**HERO,**CARD,**SORTS};w=list(HERO) if sys.argv[1]=='all' else sys.argv[1].split(',');sheets([(k,H[k]) for k in w],int(sys.argv[2]) if len(sys.argv)>2 else 64);contact(w,'/work/tmp/icons.png',cols=4)
+    H={**HERO,**CARD,**SORTS};w=list(HERO) if sys.argv[1]=='all' else list(HORIZON) if sys.argv[1]=='horizon' else sys.argv[1].split(',');n=int(sys.argv[2]) if len(sys.argv)>2 else 64
+    if w[0] in HORIZON:sheets([(k,HORIZON[k]) for k in w],n,out='/work/art/out/ic/horizon/');contact(w,'/work/tmp/icons.png','/work/art/out/ic/horizon/',cols=8,cell=200)
+    else:sheets([(k,H[k]) for k in w],n);contact(w,'/work/tmp/icons.png',cols=4)

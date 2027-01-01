@@ -57,7 +57,9 @@ def build(src,dst,plain=False):
     for f,n in(('hzOnJetpack',2),('hz41VitCol',1),('hzJ19Sync',1)):
         t=E.get(f,M[f]);assert t.count(own%'HZ_ACCENT')==n,f;t=t.replace(own%'HZ_ACCENT',blue);E[f]=t.replace(own%'HZ_AMB',blue,1) if f=='hzJ19Sync' else t
     import cards;E.update(cards.hudscanner(M))
+    import signs
+    if not plain:signs.hud(M,E)
     setmany(src,dst+'.1',{CLS:E})
     print('colours',look.warm(dst+'.1'));print('lettering',look.lettering(dst+'.1'))
-    print('pieces',look.add(dst+'.1',dst,plain));os.remove(dst+'.1')
+    print('pieces',look.add(dst+'.1',dst,plain,signs=None if plain else (signs.HUD,signs.SCALES)));os.remove(dst+'.1')
 if __name__=='__main__':build(sys.argv[1],sys.argv[2],'plain' in sys.argv);print(os.path.getsize(sys.argv[2])>>10,'KB')

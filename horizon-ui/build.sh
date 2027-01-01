@@ -28,4 +28,5 @@ for f in $F; do case $f in
   *) python3 "$H/cards.py" $T/d/$f "$O/wood/$f";;
 esac; done
 # 3. checks
+for d in wood plain; do python3 "$H/balance.py" "$O/$d"/*; done          # no method may leave the stack uneven
 python3 steady.py "$SRC" "$O/wood" all; python3 drawcheck.py "$O/wood"; python3 drawcheck.py "$O/plain"

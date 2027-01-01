@@ -1,4 +1,4 @@
-HEARTHLIGHT 2.23.1
+HEARTHLIGHT 2.24.0
 An interface theme for Starfield 1.16.244: walnut, brass, leather and
 lamplight, after old libraries and modern mountain lodges.
 
@@ -44,10 +44,11 @@ Hearthlight until there is a new version here.
   its HUD and the F11 window. The hand scanner needs that HUD: its cards are
   drawn there. The other parts go with any choice. Each part needs the same
   part of Horizon's installer.
-  The settings in F11 keep working, with two differences. Cyan and slate,
+  The settings in F11 keep working, with three differences. Cyan and slate,
   the first of its colors, are called brass and leather here. It starts with
   the game's lettering, and Exo 2 and the others are under Appearance >
-  Typography.
+  Typography. Its icons are modeled ones with colors of their own; in the
+  minimalistic look they stay flat and follow your colors.
   Health and oxygen have the cream of Hearthlight's own bars, and the
   jetpack has the blue of its boost bar. They still turn amber or red when
   they run low.

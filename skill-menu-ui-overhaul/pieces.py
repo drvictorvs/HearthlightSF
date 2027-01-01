@@ -33,7 +33,7 @@ def compiled():
         for f in glob.glob(d+'*.as'):
             if d==HERE+'as3/' and ROOT!='HearthlightSkin' and not f.endswith('HearthlightPiece.as'):continue
             shutil.copy(f,W+'src/')
-    for n,(s,w,h,cx,cy) in {**PIECES,**FIELDS}.items():open(W+'src/Hearthlight%s.as'%n,'w').write('package\n{\n   public class Hearthlight%s extends HearthlightPiece\n   {\n      public function Hearthlight%s()\n      {\n         super(%s,%s,%s,%s);\n      }\n   }\n}\n'%(n,n,w,h,cx,cy))
+    for n,(s,w,h,cx,cy) in {**PIECES,**FIELDS}.items():open(W+'src/Hearthlight%s.as'%n,'w').write('package\n{\n   public class Hearthlight%s extends HearthlightPiece\n   {\n      public function Hearthlight%s()\n      {\n         super(%s,%s,%s,%s);\n      }\n   }\n}\n'%(n,n,w,h,cx or 0,cy or 0))
     r=subprocess.run(['java','-Xmx1g','-jar',FLEX+'/lib/mxmlc.jar','+flexlib='+FLEX+'/frameworks','-load-config=','-external-library-path='+PG,'-library-path=','-source-path='+W+'src','-static-link-runtime-shared-libraries=true','-debug=false','-optimize=true','-target-player=11.1.0','-swf-version=14','-output',W+'skin.swf',W+'src/'+ROOT+'.as'],capture_output=True,text=True)
     if not os.path.exists(W+'skin.swf'):raise SystemExit(r.stdout+r.stderr)
     hd,ts=unpack(open(W+'skin.swf','rb').read());L=[b for t,b,_ in ts if t==82];assert L;return L
@@ -43,8 +43,9 @@ def add(src,dst):
         a,sc=picture(s,w,h);a=D.size(a,round(w*sc),round(h*sc));ref,t=D.pic(M,a);out.append(t);L=[]
         def shp(r):k=next(M.ids);out.append(rect_shape(k,ref,r,(0,0,w,h)));L.append(k)
         shp((0,0,w,h));o=.5
+        whole=cx is None                                                       # a picture that is only shown whole
         X=((0,cx),(cx-o,w-2*cx+2*o),(w-cx,cx)) if cx else ((0,w/3),(w/3,w/3),(w*2/3,w/3));Y=((0,cy),(cy-o,h-2*cy+2*o),(h-cy,cy)) if cy else None
-        for r in range(3):
+        for r in range(0 if whole else 3):
             for c in range(3):
                 if Y:shp((X[c][0],Y[r][0],X[c][1],Y[r][1]))
                 else:shp((X[c][0],0,X[c][1],h) if r==1 else (X[c][0],0,.1,.1))      # only as tall as it is: the middle row does all

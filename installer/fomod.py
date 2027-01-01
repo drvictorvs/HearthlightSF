@@ -12,7 +12,7 @@ How the pages are made:
 - What is ticked when a page opens: see seen() below."""
 import os,sys,shutil,subprocess,zlib
 from xml.sax.saxutils import escape as X,quoteattr as Q
-V='2.23.1';HERE=os.path.dirname(os.path.abspath(__file__))+'/';ART=HERE+'pictures/';PARTS='/work/parts/'
+V='2.24.0';HERE=os.path.dirname(os.path.abspath(__file__))+'/';ART=HERE+'pictures/';PARTS='/work/parts/'
 L=lambda *n:[x+s for x in n for s in('','_lrg')]
 swf=lambda *n:['Interface/%s.swf'%x for x in n];gfx=lambda *n:['Interface/%s.gfx'%x for x in n]
 P='SFSE\\Plugins\\';I='Interface\\';D='Docs\\Hearthlight\\'
@@ -112,14 +112,14 @@ MENUS=[
  ('HUD',[
   LOOK,
   one('Container list, item card and messages',GAME,'The game\'s own HUD in Hearthlight\'s look.',
-   ('Horizon UI','Horizon\'s whole HUD and its F11 window, in the look that you picked above. Its bars have Hearthlight\'s brass, glass and liquid.\n\nEverything in F11 keeps working, also other colors and fonts. It starts with the game\'s lettering. Horizon\'s cards take the place of the watch and the health panel, so the choice below only shows if you turn on the game\'s watch in F11.','horizon'),
+   ('Horizon UI','Horizon\'s whole HUD and its F11 window, in the look that you picked above. With wood and brass, its bars are glass tubes with liquid and its icons are modeled like Hearthlight\'s own; minimalistic keeps both flat.\n\nEverything in F11 keeps working, also other colors and fonts. The modeled icons keep their own colors. It starts with the game\'s lettering. Horizon\'s cards take the place of the watch and the health panel, so the choice below only shows if you turn on the game\'s watch in F11.','horizon'),
    ('StarUI HUD','StarUI HUD in Hearthlight\'s look. Brings its own StarUI HUD.ini.','hud'),pic='hudgame',flag=('List',)),
   one('Watch and health',GAME,'The game\'s own watch and health panel in Hearthlight\'s look.',('Suit Protection Meter','Its watch and health panel in Hearthlight\'s look, for normal text. With large text, the vanilla one is shown, because the mod has none.'),pic='hudgame',flag=('Watch',)),
   one('Subtitles',GAME,'The game\'s own subtitles and notices in Hearthlight\'s look.',
    ('Horizon UI subtitles','Horizon\'s subtitles, messages and reactions, in the look that you picked above.','horizontalk'),
    ('Enhanced Subtitles','The mod\'s subtitles, with Hearthlight\'s messages and quest notices around them. Brings its own Enhanced Subtitles - My Edits.ini for the colors of the text.'),flag=('Messages',)),
   one('Favorites',GAME,'The game\'s own favorites menu in Hearthlight\'s look.',
-   ('Horizon UI quick menu','Horizon\'s quick menu in Hearthlight\'s look.','horizonfav'),
+   ('Horizon UI quick menu','Horizon\'s quick menu in Hearthlight\'s look, with Hearthlight\'s modeled icons.','horizonfav'),
    ('Faster Favorites Menu','Its favorites menu in Hearthlight\'s look.')),
   one('Hand scanner',GAME,'The game\'s own hand scanner in Hearthlight\'s look.',('Horizon UI scanner','Horizon\'s hand scanner in Hearthlight\'s look. Its cards are drawn by Horizon\'s HUD, so pick Horizon UI for the container list, item card and messages too.','horizonscan')),
   one('Cockpit',GAME,'The game\'s own cockpit HUD in Hearthlight\'s look.',('Ship HUD Tweaks','Its cockpit HUD in Hearthlight\'s look.')),

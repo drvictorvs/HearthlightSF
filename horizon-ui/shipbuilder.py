@@ -3,6 +3,7 @@ Its panels are all drawn by one kit of parts (HsbKit). The pen takes the place o
 import sys,os,re;H=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[H,'/work/core','/work/core/hl','/work/core/s1','/work/core/font',H+'/../skill-menu-ui-overhaul']
 from pmethods import *
 import look
+import signs as sg
 # ours for the kit's colours; the first six are told apart by the pen. The ship's own paints are not touched
 KIT={0x0B1016:0x161A1B,0x192027:0x1D1915,0x0E1419:0x120E0B,0x060A0E:0x120E0B,0x142D33:0x4A2618,0x1A2128:0x2E2018,0xE8C547:0xE2AE5E,0x4FD1BE:0xE2AE5E,
  0x22292E:0x46341F,0x3A444B:0x6A4F2E,0x181E24:0x1F1A15,0x1F2429:0x2A2118,0xF2F4F5:0xFFEED0,0xB4BBC0:0xDCC8A4,0x8A9298:0xB9A27F,0x5C646A:0x8A7558,0x59626A:0x8A7558,
@@ -24,7 +25,8 @@ def build(src,dst):
             op=next(l for l in M['card'].split('\n') if l.startswith('getproperty') and '"opacity"' in l)
             E['card']=body(M['card'],'\n'.join(['getlocal0','pushscope','getlex '+INK,'getlocal1','getlocal2','getlocal3','getlocal 4','getlocal 5','getlocal 6','getlocal0',op,'callpropvoid '+PUB%'kitCard'+', 7','returnvoid']),12)
             E['outline']=first(M['outline'],'\n'.join(['getlex '+INK,'getlocal1','getlocal2','getlocal3','getlocal 4','getlocal 5','getlocal 7','callproperty '+PUB%'edged'+', 6','iffalse hlgo','returnvoid','hlgo:']),8)
+            E=sg.builder(M,E)
         if E:X[c]=E
     print({c:len(E) for c,E in X.items()},n,'pens')
-    setmany(src,dst+'.1',X);print('graphics',look.dynamic(dst+'.1'),'colours',look.warm(dst+'.1',KIT),'pieces',look.add(dst+'.1',dst));os.remove(dst+'.1')
+    setmany(src,dst+'.1',X);print('graphics',look.dynamic(dst+'.1'),'colours',look.warm(dst+'.1',KIT),'pieces',look.add(dst+'.1',dst,signs=(sg.PARTS,sg.PSCALES)));os.remove(dst+'.1')
 if __name__=='__main__':build(sys.argv[1],sys.argv[2]);print(os.path.getsize(sys.argv[2])>>10,'KB')
