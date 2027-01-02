@@ -99,6 +99,7 @@ def main(W,have):
             m=k.split('/')[-1].replace('_lrg','')[:-4]
             if k.startswith('interface/') and m in wide:
                 q=open(f,'rb').read();q=zlib.decompress(q[8:]) if q[:3]==b'CWS' else q;c+=1;assert b'HearthlightWide' in q or b'HearthlightPage' in q or m=='workshopbuildermenu','no wide layout: %s/%s'%(p,k)
+    sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))+'/../menus'];import blocknames as N;B=[p for p in N.files([W]) if N.doubles(N.movie(p)[1])];assert not B,B;print('every script block has a name of its own')
     print('wide layout in all',c,'versions of the',len(wide),'menus that the plugin frees')
     def show(title,picks):
         print('\n'+title)

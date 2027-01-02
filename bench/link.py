@@ -7,6 +7,16 @@ def imports(ts):
     for t,v,_ in ts:
         if t in(57,71):r.append(v[:v.index(b'\0')].decode())
     return r
+def read(ts):
+    """the script blocks that the game reads: a second one of the same name in a movie is skipped there (menus/blocknames.py)"""
+    seen=set();r=[]
+    for x in ts:
+        if x[0]==82:
+            n=x[1][4:x[1].index(b'\0',4)]
+            if n and n in seen:print('  the game skips a script block named',n.decode());continue
+            seen.add(n)
+        r.append(x)
+    return r
 def symbols_(ts):
     r=[]
     for t,v,_ in ts:
@@ -64,7 +74,7 @@ def join(load,entry,skip=('fonts_en.swf','invmenufix.swf','hudmenufix.swf'),firs
             b=load(k)
             if b is None:print('  not found:',u);continue
             seen.add(k);walk(k);order.append(k)
-    walk(entry);hd,ts=unpack(main);DEF=(2,22,32,83,39,46,84,6,20,21,35,36,90,48,75,37);n=[1];cls={};parts=[]
+    walk(entry);hd,ts=unpack(main);ts=read(ts);DEF=(2,22,32,83,39,46,84,6,20,21,35,36,90,48,75,37);n=[1];cls={};parts=[]
     def number(q):
         d={}
         for t,v,_ in q:
@@ -73,7 +83,7 @@ def join(load,entry,skip=('fonts_en.swf','invmenufix.swf','hudmenufix.swf'),firs
     m0=number(ts)
     for i,s in symbols_(ts):cls.setdefault(s,m0.get(i,0))
     for k in order:
-        q=unpack(load(k))[1];o=number(q);parts.append((k,q,o))
+        q=read(unpack(load(k))[1]);o=number(q);parts.append((k,q,o))
         for i,s in symbols_(q):
             if i in o:cls.setdefault(s,o[i])
     assert n[0]<65000

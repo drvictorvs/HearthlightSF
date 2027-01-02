@@ -57,10 +57,11 @@ for d in done dark; do W=; for x in '' _lrg; do [ ! -f $d/chargenmenu$x.swf ] ||
 if [ -f done/spaceshipinfomenu.swf ]; then python3 shipmenu.py done; fi       # the ship menu's signs, and its power as bars of gold
 if [ $# = 0 ]; then python3 skillicons.py done; python3 skillicons.py /work/core/skilltextures textures; fi       # skills and quest emblems (art/skills.py); the folder Textures goes beside Interface
 if [ $# = 0 ]; then python3 coins.py /work/core/coins; fi     # the same emblems for the Transit Report patch
+python3 blocknames.py done dark                             # every script block needs a name of its own, or the game skips it
 python3 drawcheck.py done                                   # "could crash" has to be 0
 if [ -f merged/missionmenu_lrg.swf ] && [ -f merged/shipcrewmenu_lrg.swf ]; then            # the lists with lower rows, in /work/core/compact
   python3 compact.py merged low; python3 resize.py low compact core; python3 crewlook.py compact; python3 room.py compact; python3 dress.py compact; python3 clear.py compact
   rm -f safe/*; python3 safe.py compact safe; [ -z "$(ls safe)" ] || cp safe/* compact/
-  python3 lighter.py compact; python3 steady.py "$GAME" compact; python3 widemenus.py compact missionmenu.swf missionmenu_lrg.swf shipcrewmenu.swf shipcrewmenu_lrg.swf
+  python3 lighter.py compact; python3 steady.py "$GAME" compact; python3 widemenus.py compact missionmenu.swf missionmenu_lrg.swf shipcrewmenu.swf shipcrewmenu_lrg.swf; python3 blocknames.py compact
   python3 drawcheck.py compact
 fi

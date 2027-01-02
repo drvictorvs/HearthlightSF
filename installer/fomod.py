@@ -14,7 +14,7 @@ How the pages are made:
 - What is ticked when a page opens: see seen() below."""
 import os,sys,shutil,subprocess,zlib
 from xml.sax.saxutils import escape as X,quoteattr as Q
-V='2.27.1';HERE=os.path.dirname(os.path.abspath(__file__))+'/';ART=HERE+'pictures/';PARTS='/work/parts/'
+V='2.27.2';HERE=os.path.dirname(os.path.abspath(__file__))+'/';ART=HERE+'pictures/';PARTS='/work/parts/'
 L=lambda *n:[x+s for x in n for s in('','_lrg')]
 swf=lambda *n:['Interface/%s.swf'%x for x in n];gfx=lambda *n:['Interface/%s.gfx'%x for x in n]
 P='SFSE\\Plugins\\';I='Interface\\';D='Docs\\Hearthlight\\'
@@ -246,6 +246,11 @@ def pages(W,art=ART):
     write(W+'fomod/info.xml',crlf('<?xml version="1.0" encoding="UTF-8"?>\n<fomod>\n  <Name>Hearthlight</Name>\n  <Author>drvictorvs</Author>\n  <Version>%s</Version>\n  <Description>An interface theme for Starfield: walnut, brass, leather and lamplight.</Description>\n  <Groups>\n    <element>User Interface</element>\n  </Groups>\n</fomod>\n'%V))
     for n in used|{'header'}:shutil.copyfile(art+n+'.png',W+'fomod/images/%s.png'%n)
     shutil.copyfile(art+'header.png',W+'fomod/screenshot.png');return W
+def blocknames(W):
+    """no movie may have two script blocks of one name, or the game skips the second (menus/blocknames.py, beside this file in /work/core)"""
+    sys.path[:0]=[HERE,HERE+'../menus'];import blocknames as N
+    for p in N.files([W]):
+        if N.run(p):print('script blocks renamed:',os.path.relpath(p,W))
 def stored(W):
     """menus uncompressed: the archive finds the pictures that several of them share"""
     for a,_,F in os.walk(W):
@@ -262,5 +267,5 @@ def pack(W,out):
     z('-m0=lzma','-mx=5','-ms=on',out,'fomod');z('-m0=lzma','-mx=5','-md=192m','-mqs=on','-ms=on','-mmt=2','-xr!skillpatches*',out,*rest);z('-m0=lzma','-mx=5','-ms=on',out,'-ir!Skill icons/Interface/skillpatches*');z('-m0=copy',out,'Fireside video')
 OUT='/work/output/Hearthlight %s - Installer.7z'%V
 if __name__=='__main__':
-    a=[x for x in sys.argv[1:] if x!='pack'];W=(a[0].rstrip('/') if a else PARTS.rstrip('/'))+'/';stored(W);docs(W);pages(W)
+    a=[x for x in sys.argv[1:] if x!='pack'];W=(a[0].rstrip('/') if a else PARTS.rstrip('/'))+'/';blocknames(W);stored(W);docs(W);pages(W)
     if 'pack' in sys.argv:pack(W,OUT);print(OUT,os.path.getsize(OUT)>>20,'MB')

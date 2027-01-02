@@ -27,6 +27,7 @@ for f in $F; do case $f in
   spaceshipeditormenu*) python3 "$H/shipbuilder.py" $T/d/$f "$O/wood/$f";;
   *) python3 "$H/cards.py" $T/d/$f "$O/wood/$f";;
 esac; done
-# 3. checks
+# 3. a name of its own for every script block, and checks
+python3 blocknames.py "$O/wood" "$O/plain"
 for d in wood plain; do python3 "$H/balance.py" "$O/$d"/*; done          # no method may leave the stack uneven
 python3 steady.py "$SRC" "$O/wood" all; python3 drawcheck.py "$O/wood"; python3 drawcheck.py "$O/plain"

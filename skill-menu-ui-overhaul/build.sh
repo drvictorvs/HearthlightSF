@@ -21,5 +21,6 @@ python3 lighter.py $T/d
 # 2. the panels, rows and gauges that the mod draws by script
 for f in $F; do python3 "$H/script.py" $T/d/$f $T/$f; python3 "$H/pieces.py" $T/$f "$O/$f"; done
 for f in $F; do python3 plates.py "$O/$f"; done              # the gold under the chosen skill, in place of the square tile
-# 3. checks
+# 3. a name of its own for every script block, and checks
+python3 blocknames.py "$O"
 python3 steady.py "$SRC" "$O" all; python3 drawcheck.py "$O"
