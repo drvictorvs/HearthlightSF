@@ -9,10 +9,12 @@ How the pages are made:
 - The character creator has a light and a dark version for each of its two owners. Flags bring in the one that fits both choices.
 - The HUD has two looks, wood and brass or minimalistic, and the choice goes for every version of it. Flags bring in the files that fit both choices, out of "HUD look"
   (menus/minimal.py parts PARTS makes that folder). What both looks share is in the mod's own folder.
+- Skills, factions and inventory categories have modeled icons or the earlier ones. The signs of the categories are part of the three menus, so "Category icons" has those
+  menus for each look (menus/flatsorts.py makes the earlier ones). The factions' coins come with Transit Report only if the modeled emblems are picked too.
 - What is ticked when a page opens: see seen() below."""
 import os,sys,shutil,subprocess,zlib
 from xml.sax.saxutils import escape as X,quoteattr as Q
-V='2.26.0';HERE=os.path.dirname(os.path.abspath(__file__))+'/';ART=HERE+'pictures/';PARTS='/work/parts/'
+V='2.27.0';HERE=os.path.dirname(os.path.abspath(__file__))+'/';ART=HERE+'pictures/';PARTS='/work/parts/'
 L=lambda *n:[x+s for x in n for s in('','_lrg')]
 swf=lambda *n:['Interface/%s.swf'%x for x in n];gfx=lambda *n:['Interface/%s.gfx'%x for x in n]
 P='SFSE\\Plugins\\';I='Interface\\';D='Docs\\Hearthlight\\'
@@ -89,7 +91,7 @@ LOOK=('Look of the HUD','SelectExactlyOne',[
  Opt('Minimalistic','The same HUD without wood, leather and glass: dark see-through grounds, thin brass lines and slim bars. Everything stays in its place, with its icons and colors.\n\nThis goes for the container list, the item card, the watch, the health panel, the notices, hiding and the enemy\'s health, in the version you pick below, vanilla or a mod\'s. Also for the messages of ChronoMark MK II, and for Horizon UI\'s cards, its F11 window and its subtitles.\n\nThe favorites menu, conversations, the cockpit, the grav jump gauge, the menus and the key caps keep wood and brass, whichever mod they are from.\n\n'+GAME,'HUD look/Minimalistic/Minimalistic choice','hudminimal',marks=(choice('Minimalistic HUD'),),flag=('HUD','Minimalistic'))])
 MENUS=[
  ('Items, building and ships',[
-  one('Inventory, containers and trade',EDGE,'The game\'s own inventory in Hearthlight\'s look.',('StarUI Inventory','StarUI Inventory in Hearthlight\'s look. Brings its own StarUI Inventory.ini.'),pic='inventory'),
+  one('Inventory, containers and trade',EDGE,'The game\'s own inventory in Hearthlight\'s look.',('StarUI Inventory','StarUI Inventory in Hearthlight\'s look. Brings its own StarUI Inventory.ini.'),pic='inventory',flag=('Items',)),
   one('Workbenches',MIDDLE,'The game\'s own five workbenches in Hearthlight\'s look.',('StarUI Workbench','StarUI Workbench in Hearthlight\'s look. Brings its own StarUI Workbench.ini.')),
   one('Outpost building and ship decoration',GAME,'The game\'s own building menu in Hearthlight\'s look.',('StarUI Outpost','StarUI Outpost in Hearthlight\'s look. Brings its own StarUI Outpost.ini.')),
   one('Ship builder',GAME,'The game\'s own ship builder in Hearthlight\'s look.',
@@ -132,7 +134,7 @@ MENUS=[
   one('Dialogue by radio',GAME,'The game\'s own dialogue with other ships in Hearthlight\'s look.',
    ('Better Dialogue Controls','Its dialogue with other ships in Hearthlight\'s look. It goes with any choice for the conversations.','','Patches/Better Dialogue Controls/Radio',BDC('shipdialoguemenu'))),
   one('Star map',GAME,'The game\'s own star map and planet cards in Hearthlight\'s look.',('Planet Descriptions','The star map and planet cards with its descriptions, in Hearthlight\'s look, for normal text. With large text, the vanilla ones are shown, because the mod has none.')),
-  one('Loading screen',GAME,'The game\'s own loading screen in Hearthlight\'s look.',('Transit Report','Its loading screen with statistics, experience, clock and badge, in Hearthlight\'s look.','transit'),pic='loading')]),
+  one('Loading screen',GAME,'The game\'s own loading screen in Hearthlight\'s look.',('Transit Report','Its loading screen with statistics, experience, clock and badge, in Hearthlight\'s look. With the modeled faction icons, its badges match them.','transit'),pic='loading',flag=('Loading',))]),
 ]
 def extra(k,text,pic='',flag=()):
     q=MODS[k];return Opt(q.name,'%s\n\nNeeds %s%s. Let Hearthlight win over it.'%(text,q.needs,' (Nexus mod %d)'%q.nexus if q.nexus else ''),'Patches/'+k,pic,k,files=q.files,flag=flag)
@@ -147,6 +149,13 @@ FIRST=('Look and screen',[ALWAYS_ON,
   Opt('Libre Franklin','The open typeface of the same family. Includes the icon characters of IconSortingTags (Nexus mod 312) too.','Choices/Libre Franklin',marks=(choice('Libre Franklin'),))]),
  ('The game\'s text','SelectExactlyOne',[Opt('Sentence case','The game\'s text and the labels of its menus with fewer capitals, for %s. The game reads only the files of its own language. Japanese and Chinese have no capitals. Expansions and creations keep their own text.\n\nAfter a game update that brings new text, pick the other one until Hearthlight is updated, or new lines are missing.','Sentence case text',default=True),
   Opt('As in the game','The game\'s own text and labels, or those of another mod.','Choices/Game text',marks=(choice('Game text'),))])])
+ICONS=('Icons',[
+ ('Skill icons','SelectExactlyOne',[Opt('Modeled','A modeled badge for each of the 84 skills, in the colors of its group. The badge shows the rank: a lighter ground and a brighter rim each time, a second line at rank 3 and a stone at rank 4.\n\nFor the skill menu, whichever version you pick, and everywhere else the game shows a skill.\n\nA skill that another mod adds shows its group\'s general picture.','Skill icons','iconskills',default=True),
+  Opt('As in the game','The game\'s own flat badges, with another drawing for each rank, or those of another mod.','Choices/Skill icons of the game','iconskillsold',marks=(choice('Skill icons of the game'),))]),
+ ('Faction icons','SelectExactlyOne',[Opt('Modeled','Modeled emblems of the factions for the mission log and the mission board. If you pick Transit Report for the loading screen, its badges get them too.','Faction icons','iconfactions',default=True,flag=('Emblems','Modeled')),
+  Opt('As in the game','The game\'s own flat emblems, or those of another mod. Transit Report keeps its own badges.','Choices/Faction icons of the game','iconfactionsold',marks=(choice('Faction icons of the game'),),flag=('Emblems','Game'))]),
+ ('Category icons in the inventory','SelectExactlyOne',[Opt('Modeled','Modeled icons for the categories of the inventory, containers and trade, in the version of these menus that you pick on the next page. They keep their own colors. The rarity of what is equipped shows in a row\'s letters and ground.',pic='iconsort',default=True,flag=('Signs','Modeled')),
+  Opt('One color','The game\'s own flat icons in one color. A row\'s icon takes the color of the rarity of what is equipped.\n\nGoes for the version of these menus that you pick on the next page.','Choices/Category icons in one color','iconsortold',marks=(choice('Category icons in one color'),),flag=('Signs','Flat'))])])
 BLIND=('Your mods can\'t be seen',[('Please read this','SelectAll',[Opt('The next pages can\'t preselect your mods','Your mod manager doesn\'t tell this installer which files your mods have. So on the next pages most menus start at "Vanilla", even if you have a mod for them. Only mods with an esm are recognized. Pick the others yourself.\n\nMod Organizer 2 can change that, and you only need to do it once: close this installer, open Settings > Plugins > Fomod Installer, set use_any_file to true, and install Hearthlight again.\n\nVortex has no such setting.')])])
 LAST=('Extras',[('Menus that only these mods have','SelectAny',[extra('OSF Settings','Its page with cream lettering in place of white. The rest already takes this look from the game\'s settings menu.','osf'),
   extra('Transporter','The menus of the Transporter mod.','transporter'),extra('ChronoMark MK II','Its calls and messages in Hearthlight\'s look.',flag=('ChronoMark','Yes')),
@@ -154,9 +163,11 @@ LAST=('Extras',[('Menus that only these mods have','SelectAny',[extra('OSF Setti
  ('Light, shaders and themes','SelectAny',[Opt('Hearthlight FX','Lamplight follows the mouse across the menus, and the view behind them is blurred.\n\nNeeds SFSE, Address Library for SFSE and OSF UI 2.x.','Hearthlight FX','fx',marks=(P+'OSFUI.dll',)),
   Opt('Warm tone shaders','The grays the menus still draw by themselves take a warm tone, and 1080p menu videos get a frosted pane.\n\nNeeds Luma (build ebe4a52) and Starfield Shader Injector. Leave this out with any other build of Luma. The installer can\'t tell the build, so this is preselected only if it was your choice the last time.','Warm tone shaders','shaders',marks=('shadersfx\\ScaleformComposite\\ScaleformComposite_1FEAC_ps.bin',)),
   Opt('Theme for Liftoff','Liftoff\'s progress box, drawn to match the loading screen.\n\nNeeds Liftoff 1.2.0 or later.','Liftoff theme','liftoff',marks=(P+'Liftoff.dll',))])])
-STEPS=[FIRST,BLIND,*MENUS,LAST]
+STEPS=[FIRST,ICONS,BLIND,*MENUS,LAST]
 # flags -> folder, for the menus that two choices decide. The second flag is that of the menu's own group
 BOTH=[((('Pages','Dark'),('Creator','Vanilla')),'Dark pages/Character creator'),((('Pages','Light'),('Creator','CharGenMenu')),'Patches/CharGenMenu/Light paper'),((('Pages','Dark'),('Creator','CharGenMenu')),'Patches/CharGenMenu/Dark leather')]
+BOTH+=[((('Signs','Flat'),('Items','Vanilla')),'Category icons/One color/Vanilla'),*[((('Signs',a),('Items','StarUI Inventory')),'Category icons/%s/StarUI Inventory'%b) for a,b in(('Modeled','Modeled'),('Flat','One color'))],
+ ((('Emblems','Modeled'),('Loading','Transit Report')),'Faction icons for Transit Report')]
 for _flag,_part,*_mods in(('List','Container list','Horizon UI','StarUI HUD'),('Watch','Watch and health','Suit Protection Meter'),('Messages','Subtitles','Horizon UI subtitles','Enhanced Subtitles')):
     BOTH+=[((('HUD','Minimalistic'),(_flag,'Vanilla')),'HUD look/Minimalistic/'+_part)]
     for _mod in _mods:BOTH+=[((('HUD','Wood'),(_flag,_mod)),'HUD look/Wood and brass/'+_mod),((('HUD','Minimalistic'),(_flag,_mod)),'HUD look/Minimalistic/'+_mod)]
@@ -183,7 +194,7 @@ def note(m,files=None):
     if m.made:t+=['','Made from version %s.'%m.made]
     if m.note:t+=['',m.note]
     if m.lic=='GPL':t+=['','LICENSE','The files are under the GNU GPL 3.0 or later, like the original\'s code.' if m.key=='Transit Report' else 'The files are under the GNU GPL 3.0, like the original.',
-        {'Transit Report':'Changed: the look, the layout of the loading screen and its scripts, and\nHearthlight\'s own badge and emblems of the factions (the seven coins). The\noriginal\'s artwork is not included.','OSF Settings':'Changed: the color of the lettering. Its scripts are as they were.'}[m.key],'The source of the changes is at github.com/drvictorvs/HearthlightSF.','The license is in Docs\\Hearthlight\\GPL-3.0.txt.',{'Transit Report':'github.com/JerKnuts/Transit-Report','OSF Settings':'github.com/ozooma10/osf-settings'}[m.key]]
+        {'Transit Report':'Changed: the look, the layout of the loading screen and its scripts, and\nHearthlight\'s own badge, and its own emblems of the factions (the seven coins)\nif you picked the modeled faction icons. The original\'s artwork is not included.','OSF Settings':'Changed: the color of the lettering. Its scripts are as they were.'}[m.key],'The source of the changes is at github.com/drvictorvs/HearthlightSF.','The license is in Docs\\Hearthlight\\GPL-3.0.txt.',{'Transit Report':'github.com/JerKnuts/Transit-Report','OSF Settings':'github.com/ozooma10/osf-settings'}[m.key]]
     elif m.lic=='CC':t+=['','LICENSE','The files are under Creative Commons Attribution-ShareAlike 4.0, like the','original: creativecommons.org/licenses/by-sa/4.0','Changed: the look of the ship information menu.']
     elif m.lic=='OWN':t+=['','The two menu files are Hearthlight\'s own, made from the game\'s files. They load','the subtitles from the original mod and contain nothing of it.']
     elif m.lic=='HZ':t+=['','Changed: only the look. Shared with the author\'s permission.','','Horizon UI\'s own scripts are under the GNU GPL 3.0, and so are the changes to them.','github.com/moragar360/HorizonUI-Starfield','The source of the changes is at github.com/drvictorvs/HearthlightSF, in horizon-ui.','The license is in Docs\\Hearthlight\\GPL-3.0.txt.']
@@ -248,7 +259,7 @@ def pack(W,out):
     # the .swf for that, so they go in by themselves. The archive has to stay under 500 MiB, the limit of where it is kept
     if os.path.exists(out):os.remove(out)
     z=lambda *a:subprocess.run(['7z','a','-t7z','-bd','-bso0',*a],cwd=W,check=True);rest=[x for x in sorted(os.listdir(W)) if x not in('fomod','Fireside video')]
-    z('-m0=lzma','-mx=5','-ms=on',out,'fomod');z('-m0=lzma','-mx=5','-md=192m','-mqs=on','-ms=on','-mmt=2','-xr!skillpatches*',out,*rest);z('-m0=lzma','-mx=5','-ms=on',out,'-ir!Core/Interface/skillpatches*');z('-m0=copy',out,'Fireside video')
+    z('-m0=lzma','-mx=5','-ms=on',out,'fomod');z('-m0=lzma','-mx=5','-md=192m','-mqs=on','-ms=on','-mmt=2','-xr!skillpatches*',out,*rest);z('-m0=lzma','-mx=5','-ms=on',out,'-ir!Skill icons/Interface/skillpatches*');z('-m0=copy',out,'Fireside video')
 OUT='/work/output/Hearthlight %s - Installer.7z'%V
 if __name__=='__main__':
     a=[x for x in sys.argv[1:] if x!='pack'];W=(a[0].rstrip('/') if a else PARTS.rstrip('/'))+'/';stored(W);docs(W);pages(W)

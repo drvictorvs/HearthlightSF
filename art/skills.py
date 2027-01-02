@@ -201,11 +201,21 @@ def badge(cat,n):
         return c.end()
     return f
 BADGES={'%s%d'%(k,n):badge(k,n) for k in OUT for n in range(5)}
+def plate(cat,e=4.8):
+    """the gold behind the chosen skill: the badge's own shape, e units larger all around, shaded like the bars of gold. Rendered in grey, then dyed by icons.METAL"""
+    def big(g):x,y=OUT_R[cat];g.save();g.scale(1+e/x,1+e/y);OUT[cat](g);g.restore()
+    def f():
+        c=Cell(360);d=c.field(big);c.ground(d,.9);c.part(d,'steel',base=2,rad=1.4,h=.9,tint='c8c8c8',rough=.24,seam=False)
+        t=np.clip(d/1.6,0,1);c.z=np.where(d>0,4.4+1.3*np.sqrt(1-(1-t)**2)+.13*np.clip(d-1.6,0,9),c.z).astype(np.float32)       # a rounded edge, and a face that rises a little towards the badge, so that its upper side is lit
+        k=1.3-.55*np.clip((c.Y+34)/56,0,1);c.col=np.where((d>0)[...,None],np.clip(c.col*k[...,None],0,1),c.col).astype(np.float32);return c.end()
+    return f
+OUT_R=dict(Combat=(26.4,35.4),Physical=(25,34.2),Science=(26.6,35.4),Social=(25,34.2),Technology=(25,34.8))
+PLATES={k:plate(k) for k in OUT}
 # ---- the emblems in the quest log
 F={}
 disc=lambda t,**o:(oval(0,0,30,30),t,dict(dict(rim=2.8,rad=24,h=.2),**o))
 arc=lambda y,r:within(oval(0,y,r,r),oval(0,0,27.2,27.2))
-F['Constellation']=P(disc(LAPIS),(arc(40,30),GOLD,dict(rim=.9,rad=4)),(arc(44,29),AMBER,dict(rim=.9,rad=4,hot=1.1)),(arc(47,27),GARNET,dict(rim=.9,rad=5,hot=1.15)),*[(spark(x,y,r,.3),IVORY,dict(rim=.8,rad=3,h=.6,hot=1.25)) for x,y,r in((0,-16,7.6),(0,-1,6.4),(-15,5,5.6),(15,5,5.6))])
+F['Constellation']=P(disc(LAPIS),(arc(41.4,30),GOLD,dict(rim=.9,rad=4)),(arc(45.2,29),AMBER,dict(rim=.9,rad=4,hot=1.1)),(arc(48,27),GARNET,dict(rim=.9,rad=5,hot=1.15)),*[(spark(x,y,r,.34),IVORY,dict(rim=q,rad=3,h=.6,hot=1.25)) for x,y,r,q in((0,-16.6,6.8,.8),(0,-1.2,5.6,.8),*((m*a,b,r,.8 if r>4 else .55) for m in(1,-1) for a,b,r in((9.8,-7.2,3.8),(16.8,5,4.7),(6.7,6.4,3.6))))])     # eight stars, as on the game's
 hexa=lambda r,x=0,y=0:poly_([(x+r*math.sin(math.radians(a)),y-r*math.cos(math.radians(a))) for a in range(0,360,60)],.9)
 F['Blackfleet']=P((hexa(31),('0c0204','34080c','8a2a28'),dict(rim=2.8,rad=12,h=.25)),(Fig('BlackfleetIcon',[1],1.42)([1],keep=(-2,-8,2,-4),fill=True),GARNET,dict(rim=1.5,rad=8,hot=1.2)),(mirror(hexa(5.4,7.4,4.6)),'dark'),(poly_([(-4,14),(0,10.4),(4,14),(4,17.6),(0,15.4),(-4,17.6)],.3),'dark'))
 F['Freestar']=P(disc(('0a0806','2e2a2a','8a8688')),(Fig('FreestarIcon',[1],1.2,0,0)([1],keep=(-5,4,5,9)),GOLD,dict(rim=1.3,rad=6,hot=1.1)),(poly_([((8.6 if i%2==0 else 3.6)*math.sin(math.pi*i/5),-16-(8.6 if i%2==0 else 3.6)*math.cos(math.pi*i/5)) for i in range(10)],.5),GOLD,dict(rim=1.1,rad=3,hot=1.3)))
@@ -214,13 +224,15 @@ F['NoFaction']=P((rr(-27,-27,54,54,12),('06181e','14424e','5ab0bc'),dict(rim=1.,
 F['RyujinIndustries']=P((rr(-28,-28,56,56,6),GARNET,dict(rim=2.8,rad=14,h=.25,hot=1.1)),(Fig('RyujinIndustriesColorIcon',[2],1.02)([2],keep=(-10,-18,10,16)),IVORY,dict(rim=1.2,rad=4,hot=1.1)))
 F['TerranArmada']=P((Fig('TerranArmadaColorIcon',[2],1.08)([1,2,3,4,5],fill=True),('06101c','1a3c54','6a9cb8'),dict(rim=3.,rad=10,h=.25)),(Fig('TerranArmadaColorIcon',[2],1.08)([3,4]),FIRE,dict(rim=1.,rad=4,hot=1.1)),(spark(0,-18,7.4,.3),IVORY,dict(rim=.9,rad=3,hot=1.3)))
 F['TrackersAlliance']=P(disc(IVORY),(hoop(0,0,23.4,2.8),LAPIS,dict(rim=.6,rad=1.4)),(path(('m',0,29),('c',-7,18,-15.6,10,-15.6,-3),('c',-15.6,-12,-9,-18.6,0,-18.6),('c',9,-18.6,15.6,-12,15.6,-3),('c',15.6,10,7,18,0,29)),GARNET,dict(rim=1.4,rad=7,hot=1.15)),(oval(0,-3,10,10),LAPIS,dict(rim=1.2,rad=6,hot=1.1)),(oval(0,-3,4.4,4.4),IVORY,dict(rim=.9,rad=3)),(curve(3.6,(3,-8),(10,-12),(18,-19)),GARNET,dict(rim=.7,rad=2)),(at(poly_([(0,-9),(5.4,6),(0,3.4),(-5.4,6)],.6),20,-20,48),LAPIS,dict(rim=1.,rad=3)))
-F['UnitedColonies']=P(disc(('0e1418','3c4c58','a0b4c0')),(path(('m',0,-28),('c',1.4,-4,6,14,18,21),('c',8,28,-8,28,-18,21),('c',-6,14,-1.4,-4,0,-28)),AQUA,dict(rim=.8,rad=6,h=.3)),(Fig('UnitedColoniesColorIcon',[2],1.14)([2],box=(-20,-12,-2.5,8)),IVORY,dict(rim=1.,rad=3,hot=1.15)),(Fig('UnitedColoniesColorIcon',[2],1.14)([2],box=(2.5,-12,20,5)),IVORY,dict(rim=1.,rad=3,hot=1.15)),(spark(0,10,12,.28),IVORY,dict(rim=1.,rad=3,hot=1.25)))
+SLATE=('0c1420','33455e','86a4c8');UCBLUE=('2a4264','7792bc','cfe2ff');ICE=('4880b8','a4ccfa','e6f2ff');PEARL=('6076a0','d6e6ff','f2f8ff');SILVER='c8dcec'      # United Colonies: slate, steel blue, ice blue and white, and the lines inside are silver
+UCF=Fig('UnitedColoniesColorIcon',[2],1.1)
+F['UnitedColonies']=P(disc(UCBLUE,rad=6,vein=.3),(oval(0,0,24.4,24.4),SLATE,dict(rim=.8,rad=18,h=.15,tint=SILVER,vein=.3)),(within(path(('m',0,-25),('c',1.2,-4,5.4,13,16,19),('c',8,26,-8,26,-16,19),('c',-5.4,13,-1.2,-4,0,-25)),oval(0,0,24,24)),ICE,dict(rim=.7,rad=6,h=.3,tint=SILVER,vein=.3)),*[(UCF([2],box=b),PEARL,dict(rim=.7,rad=3,hot=1.15,tint=SILVER,vein=0)) for b in((-20,-12,-2.5,8),(2.5,-12,20,5))],(spark(0,8.6,11.4,.28),PEARL,dict(rim=.8,rad=3,hot=1.25,tint=SILVER,vein=0)))
 F['Varuun']=P((Fig('VaruunIcon',[1],1.8)([1],grow=1.2),('1a1030','6e58a8','d8c8f8'),dict(rim=1.3,rad=5,h=.6,hot=1.35)))
 F['VaruunCoin']=P(disc(('03060a','101c22','5a7078')),(Fig('VaruunIcon',[1],1.5)([1],grow=1.),('1a1030','6e58a8','d8c8f8'),dict(rim=1.2,rad=5,h=.6,hot=1.35)))          # coins for the round dish on the loading screen
 F['RyujinCoin']=P(disc(GARNET,rad=14,hot=1.1),(Fig('RyujinIndustriesColorIcon',[2],.98)([2],keep=(-10,-18,10,16)),IVORY,dict(rim=1.2,rad=4,hot=1.1)))
 F['Activities']=P((Fig('ActivitiesIcon',[1],1.95)([1]),MOSS,dict(rim=1.9,rad=6,hot=1.1)))
 if __name__=='__main__':
-    w=sys.argv[1];n=int(sys.argv[2]) if len(sys.argv)>2 else 48;G=(('skills',SKILLS,4.2),('badges',BADGES,6.),('factions',F,4.))
+    w=sys.argv[1];n=int(sys.argv[2]) if len(sys.argv)>2 else 48;G=(('skills',SKILLS,4.2),('badges',BADGES,6.),('factions',F,4.),('plates',PLATES,6.))
     for g,Dd,z in G:
         k=list(Dd) if w in(g,'all') and not(w=='all' and g!='skills') else [q for q in w.split(',') if q in Dd]
         if not k:continue

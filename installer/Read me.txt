@@ -1,4 +1,4 @@
-HEARTHLIGHT 2.26.0
+HEARTHLIGHT 2.27.0
 An interface theme for Starfield 1.16.244: walnut, brass, leather and
 lamplight, after old libraries and modern mountain lodges.
 
@@ -12,6 +12,8 @@ Install the archive with your mod manager. The pages ask for:
                       pick after it is then ultrawide. Needs SFSE
   Look                main menu video, dark leather or light paper,
                       lettering, the game's text in sentence case or not
+  Icons               modeled or earlier icons for the skills, the factions
+                      and the categories of the inventory
   One choice for      "Vanilla" is the game's own menu in Hearthlight's
   each menu           look. The others are named after the mod whose menu
                       they are, and need that mod
@@ -20,10 +22,11 @@ Install the archive with your mod manager. The pages ask for:
                       tone shaders (need Luma build ebe4a52 and Starfield
                       Shader Injector), a theme for Liftoff 1.2.0 or later
 
-What you pick is what you get: no choice changes another one. Two things
+What you pick is what you get: no choice changes another one. A few things
 depend on two choices each. The character creator has its own and the paper
 or leather of the first page. The HUD has its look and the versions of its
-parts.
+parts. The category icons go with the inventory you pick, and the faction
+icons also show in Transit Report's loading screen if you pick that.
 
 LOOK OF THE HUD
 Wood and brass, like the menus, or minimalistic: dark see-through grounds,
@@ -77,22 +80,23 @@ over Better Dialogue Controls.
   Component UI Overhaul and Suit Protection Meter. For these, the installer
   goes by what you picked the last time. The first time, it assumes them if
   another mod supplies their menu.
-  Ultrawide, the look of the HUD, compact rows, light paper, Libre Franklin and the other things
-  that don't depend on a mod stay as you picked them the last time.
+  Ultrawide, the icons, the look of the HUD, compact rows, light paper,
+  Libre Franklin and the other things that don't depend on a mod stay as
+  you picked them the last time.
 
 INVENTORY CATEGORIES
-The categories of the inventory, containers and trade have rendered icons
-too. The rarity of what is equipped shows in a row's letters and ground,
-not in its icon.
+With the modeled icons, the rarity of what is equipped shows in a row's
+letters and ground. The earlier icons have one color, and it follows the
+rarity.
 
 SKILLS AND QUEST EMBLEMS
-Each skill has one picture for all its ranks. The badge shows the rank: a
-lighter ground and a brighter rim each time, a second line at rank 3 and a
-stone at rank 4. A skill you don't have is a casting of lead. The pictures
+With the modeled icons, each skill has one picture for all its ranks. The
+badge shows the rank: a lighter ground and a brighter rim each time, a
+second line at rank 3 and a stone at rank 4. A skill you don't have is a casting of lead. The pictures
 show in every menu with the game's badges, also in Skill Menu UI Overhaul
 and Fields of Expertise. A skill that another mod adds shows its group's
-general picture. To see that mod's own pictures, let its skillpatches files
-win over Hearthlight's.
+general picture. To see that mod's own pictures, pick "As in the game" for
+the skill icons. The chosen skill lies on gold with either choice.
 
 FAVORITES MENU
 Weapons, powers and every kind of item have rendered icons. With StarUI

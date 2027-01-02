@@ -1,9 +1,9 @@
-"""python3 badge.py skillsmenu.swf ... (in place). The outline of a skill badge under the pointer turns amber, and the glow of one that is ready for its next rank green.
-Both are blue in skillpatches.swf, the game's library of badges, and the plate with the badge's name is grey: it turns to brass. Here the skill menu's own class for a badge colours all three, so that library stays as it is."""
+"""python3 badge.py skillsmenu.swf ... (in place). The glow of a skill badge that is ready for its next rank turns green. It is blue in skillpatches.swf, the game's
+library of badges, and the plate with the badge's name is grey: it turns to brass. Here the skill menu's own class for a badge colours both, so that library stays as it is. What marks the chosen skill is made by plates.py."""
 import sys,os;sys.path[:0]=['/work/core','/work/core/hl','/work/core/s1','/work/core/font']
 import pcode as P
 from textwrap import dedent
-CLS='PatchClip';TONE={'SkillHighlight_mc':(0,0,0,255,190,92),'Highlight_mc':(0,0,0,143,208,110),'SkillNameplate_mc':(1.22,.96,.64,0,0,0)}
+CLS='PatchClip';TONE={'Highlight_mc':(0,0,0,143,208,110),'SkillNameplate_mc':(1.22,.96,.64,0,0,0)}
 def ctor(t):
     """the constructor: the method that switches the outline off"""
     L=t.split('\n');k=next(i for i,l in enumerate(L) if '"SkillHighlight_mc"' in l and L[i+1].strip()=='pushfalse');s=max(j for j in range(k) if L[j].strip()=='method');n=len(L[s])-len(L[s].lstrip());e=next(j for j in range(s,len(L)) if L[j].strip()=='end ; method' and len(L[j])-len(L[j].lstrip())==n);return dedent('\n'.join(L[s:e+1]))+'\n'

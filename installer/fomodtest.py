@@ -79,6 +79,9 @@ def main(W,have):
         for g,part in HUD.items():
             m=picks.get(('HUD',g) if part else ('Extras',g),['Vanilla']);m=(opt['HUD',g,m[0]].flag[1] if m[0]!='Vanilla' else 'Vanilla') if part else MK if MK in m else ''
             if m and not(look=='Wood and brass' and m=='Vanilla'):f='HUD look/%s/%s'%(look,part if m=='Vanilla' else m);want.update({k:f for k in P.T[f]})
+        signs=picks['Icons','Category icons in the inventory'][0];items=picks['Items, building and ships','Inventory, containers and trade'][0]
+        if (signs,items)!=('Modeled','Vanilla'):f='Category icons/%s/%s'%(signs,items);want.update({k:f for k in P.T[f]})
+        if picks['Icons','Faction icons'][0]=='Modeled' and picks['Dialogue and travel','Loading screen'][0]=='Transit Report':f='Faction icons for Transit Report';want.update({k:f for k in P.T[f]})
         assert all(r[k][0]==want.get(k,'Core') for k in r) and not set(want)-set(r),'not what was picked'
         return r
     PAGES=next(g for s,g,t,N in groups if 'Dark leather' in N)

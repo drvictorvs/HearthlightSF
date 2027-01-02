@@ -52,6 +52,7 @@ Look on the sheet first. One concept has one picture in every menu. The folder i
 | Crew | `ic/ship/Crew`; the ivory one in `ic/injector` is for item lists |
 | A skill | `ic/skills/<group>_<name>`, 82 of them, on a badge from `ic/badges/<group><rank>` |
 | A faction, missions, activities in the quest log | `ic/factions/<name>`, also for the loading screen of Transit Report (`menus/coins.py`) |
+| The chosen skill | `ic/plates/<group>`, rendered grey and dyed gold by `menus/plates.py` |
 | Food and drink items | `ic/food/Item<FormID>`, 277 of them, not on the sheet |
 
 `horizon-ui/signs.py` is the longest list of which picture stands for what, with sizes.
@@ -87,6 +88,8 @@ Icons made from somebody's flat outline (weapons, powers, StarUI Injector's) com
 | Afflictions and hazards | `menus/conditions.py` |
 | Ship screen | `menus/shipmenu.py` |
 | Skills and quest emblems, in every menu that shows them | `menus/skillicons.py` |
+| The chosen skill, in the three skill menus | `menus/plates.py` |
+| Inventory menus with the earlier, flat category icons | `menus/flatsorts.py` |
 | Horizon UI | `horizon-ui/signs.py` |
 | Small icons behind item names (font characters) | `menus/font/marks.py`, `boxes.py` |
 | HUD markers | `art/markers.py`, `menus/hl/markers3.py` |
@@ -108,7 +111,9 @@ Icons made from somebody's flat outline (weapons, powers, StarUI Injector's) com
 - HUD icons beside text that are one colour, such as the weapon on the health panel, take the colour and shadow of that text, not white.
 - **Ship screen:** power is plain flat rectangles with the colour, shading and material of gold, without frames or wires and not shaped like ingots. Added is aqua, removed garnet, unpowered lead, missing a dark hollow. The chosen system is brighter gold with a soft glow and a gold plate under its name. The bar is shaded as if lying and seen from a little above: a bright upper third, a thin line of light at the edge, and a darker front below it, not one smooth gradient. All are one grey `Bar`, dyed by `METAL` in `art/icons.py`. "Ship Overview" is a plain centred header like "Ship systems", with no strip behind it.
 - **Skills:** one picture for a skill, the same at every rank, with the idea of the game's symbol so that it is recognised. The badge has the group's shape (shield, coffin, oval, hexagon, tall hexagon) and colour (Combat garnet, Physical green, Science blue, Social gold, Technology violet), and it shows the rank: the ground gets lighter and the rim goes from bronze to gold, rank 3 has a second line, rank 4 a stone at the top. Not learned is a casting of lead on dark leather, dimmed if it can't be learned yet.
-- **Quest emblems** keep the faction's own device and colours and nearly its outline. Only the coloured set is ours: other menus dye the plain one.
+- **The chosen skill** lies on a larger piece of gold in the shape of its badge, nothing else: no square tile, no glow.
+- **Quest emblems** keep the faction's own device, all of it (Constellation has eight stars), its colours and nearly its outline. A faction's colours are part of its design: compare the finished render with the game's emblem side by side. The light here is warm and pulls blues to green and white to cream, so give cool colours more blue than they should have in the end. United Colonies is slate, steel blue, ice blue and white, with silver lines inside and brass only at the edge.
+- **New icons are a choice:** in the installer the modeled ones are picked from the start, and the earlier ones stay available. Only the coloured set is ours: other menus dye the plain one.
 - Ornament stays calm: no leaves, scrolls or vines. No text on a border.
 - "New" in the inventory is the open crate; a red "!" read as a warning.
 - Labels on small items get dark signs, and long thin weapons are drawn stouter. Pale or thin ones vanished.

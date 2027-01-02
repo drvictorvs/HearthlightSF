@@ -4,7 +4,7 @@
 # the mission log and crew list with lower rows in /work/core/compact, and the dark pages in /work/core/dark.
 set -e
 cd /work/core
-rm -rf /work/core/live/Interface/* /work/core/new/Interface/* /work/core/merged /work/core/done /work/core/safe /work/core/low /work/core/compact /work/core/dark
+rm -rf /work/core/live/Interface/* /work/core/new/Interface/* /work/core/merged /work/core/done /work/core/safe /work/core/low /work/core/compact /work/core/dark /work/core/flat
 mkdir -p merged done dark
 GAME='/work/input/mods/Vanilla Interface/interface'
 python3 s1/stage2.py "$@"                                   # colours, lettering, buttons
@@ -26,8 +26,8 @@ python3 clear.py done                                       # finer rims where l
 rm -f safe/*; python3 safe.py done safe; [ -z "$(ls safe)" ] || cp safe/* done/          # again, for the new pictures
 python3 lighter.py done                                     # large grainy pictures lose their last bit
 python3 steady.py "$GAME" done                              # every place keeps its one child, as in the game's own file
-for x in '' _lrg; do                                        # the badges' blue outline and grey name plate; the game's file with the subtitles of Enhanced Subtitles
-  [ ! -f done/skillsmenu$x.swf ] || python3 badge.py done/skillsmenu$x.swf
+for x in '' _lrg; do                                        # the gold under the chosen skill, the badges' grey name plate; the game's file with the subtitles of Enhanced Subtitles
+  [ ! -f done/skillsmenu$x.swf ] || { python3 badge.py done/skillsmenu$x.swf; python3 plates.py done/skillsmenu$x.swf; }
 done
 if [ -f done/hudmessagesmenu.gfx ] && [ -f done/hudmessagesmenu_lrg.gfx ]; then mkdir -p subtitles; python3 subtitles.py done subtitles; fi
 if [ -n "$(ls dark)" ]; then                                # the same menus on dark leather
@@ -46,6 +46,7 @@ python3 conditions.py done; python3 cardicons.py done; rm -f safe/*; python3 saf
 W=; for m in inventorymenu containermenu bartermenu; do for x in '' _lrg; do [ ! -f done/$m$x.swf ] || W="$W $m$x.swf"; done; done
 if [ -n "$W" ]; then python3 wide.py done $W; fi             # inventory, containers and trade on screens wider than 16:9 (needs the Flex SDK, see README.md)
 if [ -n "$W" ]; then python3 sorticons.py done; rm -f safe/*; python3 safe.py done safe; [ -z "$(ls safe)" ] || cp safe/* done/; python3 steady.py "$GAME" done; fi       # the categories' signs; needs the Flex SDK too
+if [ $# = 0 ]; then python3 flatsorts.py "$GAME" done flat; fi     # the same three with the flat signs, for the installer; for StarUI Inventory: flatsorts.py ITS_INTERFACE_FOLDER DONE OUT
 if [ -f done/inventorymenu.swf ]; then python3 widepage.py done/inventorymenu.swf done; fi      # and the frame they load there
 for f in invitemcard fanfaremenu; do for x in .swf .gfx _lrg.swf _lrg.gfx; do [ ! -f done/$f$x ] || python3 cardpanel.py done/$f$x; done; done      # the item card's lower panel at every height (needs the Flex SDK too); last, so nothing takes its frames apart
 W=; for f in done/*.swf; do m=$(basename $f .swf); case ${m%_lrg} in datamenu|statusmenu|skillsmenu|missionmenu|shipcrewmenu|researchmenu|pausebackgroundassets|workshopbuildermenu|*craftingmenu) W="$W $m.swf";; esac; done
