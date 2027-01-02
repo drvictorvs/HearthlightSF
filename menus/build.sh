@@ -46,6 +46,7 @@ python3 conditions.py done; python3 cardicons.py done; rm -f safe/*; python3 saf
 W=; for m in inventorymenu containermenu bartermenu; do for x in '' _lrg; do [ ! -f done/$m$x.swf ] || W="$W $m$x.swf"; done; done
 if [ -n "$W" ]; then python3 wide.py done $W; fi             # inventory, containers and trade on screens wider than 16:9 (needs the Flex SDK, see README.md)
 if [ -n "$W" ]; then python3 sorticons.py done; rm -f safe/*; python3 safe.py done safe; [ -z "$(ls safe)" ] || cp safe/* done/; python3 steady.py "$GAME" done; fi       # the categories' signs; needs the Flex SDK too
+for x in missionmenu missionmenu_lrg missionboard missionboard_lrg; do [ ! -f done/$x.swf ] || python3 undye.py done/$x.swf; done     # also on Compact Mission Menu's
 if [ $# = 0 ]; then python3 flatsorts.py "$GAME" done flat; fi     # the same three with the flat signs, for the installer; for StarUI Inventory: flatsorts.py ITS_INTERFACE_FOLDER DONE OUT
 if [ -f done/inventorymenu.swf ]; then python3 widepage.py done/inventorymenu.swf done; fi      # and the frame they load there
 for f in invitemcard fanfaremenu; do for x in .swf .gfx _lrg.swf _lrg.gfx; do [ ! -f done/$f$x ] || python3 cardpanel.py done/$f$x; done; done      # the item card's lower panel at every height (needs the Flex SDK too); last, so nothing takes its frames apart
