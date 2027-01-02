@@ -214,9 +214,9 @@ PLATES={k:plate(k) for k in OUT}
 # ---- the emblems in the quest log
 F={}
 disc=lambda t,**o:(oval(0,0,30,30),t,dict(dict(rim=2.8,rad=24,h=.2),**o))
-arc=lambda y,r:within(oval(0,y,r,r),oval(0,0,27.2,27.2))
+arc=lambda y,r,x=0:within(oval(x,y,r,r),oval(0,0,27.2,27.2))
 SLATE=('0c1420','33455e','86a4c8');UCBLUE=('2a4264','7792bc','cfe2ff');ICE=('4880b8','a4ccfa','e6f2ff');PEARL=('6076a0','d6e6ff','f2f8ff');SILVER='c8dcec'      # United Colonies: slate, steel blue, ice blue and white, and the lines inside are silver
-NAVY=('04163a','174682','5f90cc');F['Constellation']=P(disc(NAVY,vein=.3),(arc(41.4,30),GOLD,dict(rim=.9,rad=4)),(arc(44.4,30.4),AMBER,dict(rim=.8,rad=4,hot=1.1)),(arc(46.6,30),GARNET,dict(rim=.9,rad=7,hot=1.1)),*[(spark(x,y,r,.34),PEARL,dict(rim=q*.85,rad=3,h=.6,hot=1.3,tint=SILVER,vein=0)) for x,y,r,q in((0,-16.6,6.8,.8),(0,-1.2,5.6,.8),*((m*a,b,r,.8 if r>4 else .55) for m in(1,-1) for a,b,r in((9.8,-7.2,3.8),(16.8,5,4.7),(6.7,6.4,3.6))))])     # eight stars, white on navy, and mostly red below, as on the game's
+NAVY=('04163a','174682','5f90cc');F['Constellation']=P(disc(NAVY,vein=.3),(arc(41,30),GOLD,dict(rim=.8,rad=3)),(arc(42.3,28.2),('8a3210','f07c46','ffd0a8'),dict(rim=.7,rad=5,hot=1.05)),(arc(40.1,22.6,-6),('5a0818','cc2440','ff9a9a'),dict(rim=.8,rad=8,hot=1.)),*[(spark(x,y,r,.34),PEARL,dict(rim=q*.85,rad=3,h=.6,hot=1.3,tint=SILVER,vein=0)) for x,y,r,q in((0,-16.6,6.8,.8),(0,-1.2,5.6,.8),*((m*a,b,r,.8 if r>4 else .55) for m in(1,-1) for a,b,r in((9.8,-7.2,3.8),(16.8,5,4.7),(6.7,6.4,3.6))))])     # eight stars, white on navy, and below them the red off to the left in an orange crescent, as on the game's
 hexa=lambda r,x=0,y=0:poly_([(x+r*math.sin(math.radians(a)),y-r*math.cos(math.radians(a))) for a in range(0,360,60)],.9)
 F['Blackfleet']=P((hexa(31),('0c0204','34080c','8a2a28'),dict(rim=2.8,rad=12,h=.25)),(Fig('BlackfleetIcon',[1],1.42)([1],keep=(-2,-8,2,-4),fill=True),GARNET,dict(rim=1.5,rad=8,hot=1.2)),(mirror(hexa(5.4,7.4,4.6)),'dark'),(poly_([(-4,14),(0,10.4),(4,14),(4,17.6),(0,15.4),(-4,17.6)],.3),'dark'))
 F['Freestar']=P(disc(('0a0806','2e2a2a','8a8688')),(Fig('FreestarIcon',[1],1.2,0,0)([1],keep=(-5,4,5,9)),GOLD,dict(rim=1.3,rad=6,hot=1.1)),(poly_([((8.6 if i%2==0 else 3.6)*math.sin(math.pi*i/5),-16-(8.6 if i%2==0 else 3.6)*math.cos(math.pi*i/5)) for i in range(10)],.5),GOLD,dict(rim=1.1,rad=3,hot=1.3)))
